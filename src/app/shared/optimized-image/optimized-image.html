@@ -1,0 +1,24 @@
+<div
+  class="optimized-image"
+  [class.optimized-image--fade]="fadeIn()"
+  [class.optimized-image--loaded]="loaded()"
+  [style.aspect-ratio]="aspectRatio()"
+>
+  @for (options of [image()]; track options.key) {
+    <!-- NgOptimizedImage accepts an absent srcset but declares a string input. -->
+    <img
+      #img
+      [ngSrc]="options.src"
+      [ngSrcset]="options.widths!"
+      [sizes]="options.sizes"
+      [alt]="alt()"
+      [loading]="options.loading"
+      [priority]="options.priority"
+      decoding="async"
+      fill
+      disableOptimizedSrcset
+      draggable="false"
+      (load)="reveal($event)"
+    />
+  }
+</div>
