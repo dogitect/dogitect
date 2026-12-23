@@ -1,0 +1,59 @@
+# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files
+
+# Dependencies
+/node_modules
+.pnp.*
+
+# Build output and tool caches
+/dist
+/out-tsc
+/bazel-out
+/.angular/cache
+/.angular/analysis
+/.wrangler
+.sass-cache/
+*.tsbuildinfo
+/typings
+
+# Generated site assets and content
+/public/images-responsive/
+/.angular/index.html
+/.angular/site/
+/public/content/insights/
+/public/content/solutions/
+
+# Test and development artifacts
+/coverage
+__screenshots__/
+/connect.lock
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Logs and temporary files
+*.log
+bun-debug.log*
+logs/
+/tmp
+*.tmp
+*.temp
+*.swp
+*~
+
+# IDEs and editors
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# System files
+.DS_Store
+Thumbs.db

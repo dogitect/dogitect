@@ -1,0 +1,103 @@
+{
+  "name": "dogitect",
+  "version": "2.0.0",
+  "description": "DOGITECT — Leon Xia, AI & Cloud Solutions Architect.",
+  "author": "Leon Xia",
+  "license": "MIT",
+  "scripts": {
+    "ng": "ng",
+    "validate-content": "bun run scripts/validate-content.ts",
+    "content:build": "bun run scripts/build-content.ts",
+    "images:format": "bun run scripts/format-images.ts",
+    "images:sync": "bun run scripts/sync-images.ts",
+    "prestart": "bun run content:build --drafts",
+    "prebuild": "bun run content:build",
+    "prebuild:dev": "bun run content:build --local",
+    "prebuild:watch": "bun run prebuild:dev",
+    "start": "ng serve --open",
+    "build": "ng build --configuration production",
+    "deploy": "bun run build && bun run images:sync && wrangler deploy",
+    "build:dev": "ng build --configuration development",
+    "build:watch": "ng build --configuration development --watch",
+    "test": "ng test",
+    "test:browser": "node scripts/browser/check-browser.mts",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "type-check": "tsc6 --noEmit --declaration --isolatedDeclarations -p tsconfig.app.json && tsc6 --noEmit --declaration --isolatedDeclarations -p tsconfig.spec.json && tsc6 -p scripts/tsconfig.json && tsc6 -p scripts/browser/tsconfig.json && tsc6 -p workers/tsconfig.json",
+    "preanalyze": "bun run prebuild",
+    "analyze": "ng build --configuration production --stats-json --output-path .angular/analysis && bun run scripts/analyze-build.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky"
+  },
+  "private": true,
+  "packageManager": "bun@1.5.0",
+  "dependencies": {
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/router": "^22.3.4",
+    "dompurify": "^3.5.2",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.9.1"
+  },
+  "devDependencies": {
+    "@angular-eslint/builder": "^22.9.0",
+    "@angular-eslint/eslint-plugin": "^22.9.0",
+    "@angular-eslint/eslint-plugin-template": "^22.9.0",
+    "@angular-eslint/schematics": "^22.9.0",
+    "@angular-eslint/template-parser": "^22.9.0",
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@eslint/js": "^10.0.1",
+    "@types/mdast": "4.0.4",
+    "@types/node": "^26.6.12",
+    "@typescript-eslint/eslint-plugin": "^8.77.0",
+    "@typescript-eslint/parser": "^8.77.0",
+    "angular-eslint": "^22.9.0",
+    "axe-core": "4.11.1",
+    "bun-types": "^1.5.0",
+    "esbuild": "0.28.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.1",
+    "husky": "^9.1.7",
+    "jsdom": "^31.3.0",
+    "lint-staged": "^17.7.1",
+    "mermaid": "13.0.0",
+    "playwright-core": "1.66.1",
+    "prettier": "^3.10.3",
+    "rehype-sanitize": "^6.0.0",
+    "rehype-stringify": "^10.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "sharp": "0.35.6",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.77.0",
+    "unified": "^11.0.5",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  },
+  "lint-staged": {
+    "{src,scripts,workers}/**/*.{ts,mts}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "public/analytics.js": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "src/**/*.html": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "{src,scripts,workers}/**/*.{scss,json}": [
+      "prettier --write"
+    ]
+  }
+}
