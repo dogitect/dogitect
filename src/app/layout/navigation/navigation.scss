@@ -1,0 +1,154 @@
+@use "../../../styles/animations" as animations;
+@use "../../../styles/responsive" as responsive;
+
+// Copyright 2026 Leon Xia. MIT License.
+
+.navigation {
+  --navigation-inset-top: var(--space-md);
+  --navigation-inset-inline: var(--space-xl);
+  --navigation-menu-top: calc(
+    var(--navigation-inset-top) + env(safe-area-inset-top, 0px) + 44px +
+      var(--space-sm)
+  );
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: calc(var(--navigation-inset-top) + env(safe-area-inset-top, 0px))
+    calc(var(--navigation-inset-inline) + env(safe-area-inset-right, 0px))
+    var(--navigation-inset-top)
+    calc(var(--navigation-inset-inline) + env(safe-area-inset-left, 0px));
+  pointer-events: none;
+
+  @include responsive.phone-only {
+    --navigation-inset-top: var(--space-sm);
+    --navigation-inset-inline: var(--space-md);
+  }
+
+  &__toggle {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    padding: 12px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    z-index: 1001;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+
+    &-line {
+      display: block;
+      width: 20px;
+      height: 1.5px;
+      background-color: var(--color-on-background);
+      transition:
+        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-origin: center;
+    }
+
+    &--open &-line {
+      &:nth-child(1) {
+        transform: translateY(6.5px) rotate(45deg);
+      }
+
+      &:nth-child(2) {
+        opacity: 0;
+        transform: scaleX(0);
+      }
+
+      &:nth-child(3) {
+        transform: translateY(-6.5px) rotate(-45deg);
+      }
+    }
+
+    &:hover &-line {
+      background-color: var(--color-on-background);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+      border-radius: 0;
+    }
+  }
+
+  &__menu {
+    position: fixed;
+    inset: var(--navigation-menu-top)
+      calc(var(--navigation-inset-inline) + env(safe-area-inset-right, 0px))
+      auto auto;
+    z-index: 1001;
+    background: var(--color-background);
+    border: none;
+    margin: 0;
+    width: max-content;
+    max-height: calc(
+      100dvh - var(--navigation-menu-top) - env(safe-area-inset-bottom, 0px)
+    );
+    padding: var(--space-sm) 0;
+    overflow: auto;
+    pointer-events: auto;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+      @starting-style {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__item {
+    position: relative;
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: var(--space-sm) var(--space-md);
+    color: var(--color-on-background);
+    text-decoration: none;
+    cursor: pointer;
+    border-radius: 0;
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+    background-color: transparent;
+    @include animations.hover-transition(background-color);
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--color-overlay-heavy);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: -2px;
+    }
+  }
+}

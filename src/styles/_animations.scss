@@ -1,0 +1,11 @@
+// Copyright 2026 Leon Xia. MIT License.
+
+/**
+ * Smooth transition for hover effects.
+ * @param {string} $properties - CSS properties to animate
+ */
+@mixin hover-transition($properties...) {
+  transition-property: $properties;
+  transition-duration: var(--duration-normal);
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}

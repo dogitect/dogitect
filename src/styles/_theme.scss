@@ -1,0 +1,65 @@
+// Copyright 2026 Leon Xia. MIT License.
+
+@use "responsive" as responsive;
+
+:root {
+  --color-background: #000000;
+  --color-surface: #1c1c1e;
+
+  --color-on-background: #f5f5f7;
+  --color-on-surface: #e5e5e7;
+  --color-on-surface-variant: #98989d;
+
+  --color-primary-variant: #e5e5e7;
+  --color-card: #0e0e10;
+  --color-card-hover: #161618;
+  --color-accent: #8ab4f8;
+  --color-accent-variant: #aecbfa;
+
+  --color-divider: rgba(84, 84, 88, 0.65);
+  --color-error: #ff453a;
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+  --space-4xl: 80px;
+
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-subtitle: var(--font-size-lg);
+  --font-size-section: 1.375rem;
+  --font-size-title: 2.25rem;
+  --font-size-display: 3rem;
+
+  @include responsive.tablet-only {
+    --font-size-title: 2rem;
+    --font-size-display: 2.5rem;
+  }
+
+  @include responsive.phone-only {
+    --font-size-subtitle: var(--font-size-base);
+    --font-size-section: 1.25rem;
+    --font-size-title: 1.75rem;
+    --font-size-display: 2.25rem;
+  }
+
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+
+  --radius-sm: 4px;
+  --radius-full: 9999px;
+
+  --icon-2xl: 64px;
+
+  --color-overlay-heavy: rgba(0, 0, 0, 0.95);
+
+  --color-glass-faint: rgba(255, 255, 255, 0.08);
+  --color-glass-border: rgba(255, 255, 255, 0.2);
+  --color-glass-border-hover: rgba(255, 255, 255, 0.3);
+}

@@ -1,0 +1,44 @@
+<header class="navigation">
+  <button
+    #toggle
+    type="button"
+    class="navigation__toggle"
+    [class.navigation__toggle--open]="isMenuOpen()"
+    [attr.popovertarget]="supportsPopover ? 'main-navigation' : null"
+    [attr.aria-expanded]="supportsPopover ? null : isMenuOpen()"
+    aria-controls="main-navigation"
+    aria-label="Toggle navigation menu"
+    (click)="toggleFallback()"
+  >
+    <span class="navigation__toggle-line"></span>
+    <span class="navigation__toggle-line"></span>
+    <span class="navigation__toggle-line"></span>
+  </button>
+
+  <nav
+    #menu
+    id="main-navigation"
+    class="navigation__menu"
+    [attr.popover]="supportsPopover ? 'auto' : null"
+    [hidden]="!supportsPopover && !isMenuOpen()"
+    aria-label="Main navigation"
+    (toggle)="updatePopoverState($event)"
+  >
+    <ul class="navigation__list">
+      @for (item of navItems; track item.label) {
+        <li class="navigation__item">
+          <a
+            class="navigation__link"
+            [routerLink]="item.href"
+            routerLinkActive
+            [routerLinkActiveOptions]="{ exact: item.exact }"
+            ariaCurrentWhenActive="page"
+            (click)="closeOnNavigation($event)"
+          >
+            {{ item.label }}
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+</header>

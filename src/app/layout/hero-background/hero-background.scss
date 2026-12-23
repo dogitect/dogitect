@@ -1,0 +1,49 @@
+@use "../../../styles/responsive" as responsive;
+
+// Copyright 2026 Leon Xia. MIT License.
+
+.hero-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  overflow: hidden;
+  background-color: transparent;
+
+  &__image {
+    position: absolute;
+    top: calc((100% - var(--home-hero-photo-height, 100%)) / 2);
+    left: 0;
+    width: 100%;
+    height: var(--home-hero-photo-height, 100%);
+    z-index: 0;
+    mask-image: var(--home-hero-photo-mask, none);
+    --optimized-image-height: 100%;
+    --optimized-image-bg: transparent;
+  }
+
+  &__slogan {
+    position: absolute;
+    bottom: calc(var(--space-xl) + env(safe-area-inset-bottom, 0px));
+    left: calc(var(--space-2xl) + env(safe-area-inset-left, 0px));
+    z-index: 10;
+
+    @include responsive.tablet-down {
+      left: 0;
+      right: 0;
+      bottom: calc(var(--space-xl) + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      justify-content: center;
+      padding: 0 calc(var(--space-lg) + env(safe-area-inset-right, 0px)) 0
+        calc(var(--space-lg) + env(safe-area-inset-left, 0px));
+    }
+  }
+
+  &__slogan-text {
+    font-size: var(--font-size-display);
+    line-height: 1.1;
+    text-align: center;
+  }
+}
