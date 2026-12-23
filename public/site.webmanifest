@@ -1,0 +1,43 @@
+{
+  "name": "DOGITECT — AI & Cloud Solutions Architect",
+  "short_name": "DOGITECT",
+  "description": "Leon Xia is an AI & Cloud Solutions Architect.",
+  "icons": [
+    {
+      "src": "favicon.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#000000",
+  "background_color": "#000000",
+  "display": "standalone",
+  "start_url": "./",
+  "scope": "./",
+  "shortcuts": [
+    {
+      "name": "Solutions",
+      "short_name": "Solutions",
+      "description": "Selected solutions by Leon Xia, AI & Cloud Solutions Architect.",
+      "url": "/solutions"
+    },
+    {
+      "name": "Insights",
+      "short_name": "Insights",
+      "description": "Insights from Leon Xia, AI & Cloud Solutions Architect.",
+      "url": "/insights"
+    },
+    {
+      "name": "About",
+      "short_name": "About",
+      "description": "About Leon Xia",
+      "url": "/about"
+    },
+    {
+      "name": "Contact",
+      "short_name": "Contact",
+      "description": "Contact Leon Xia",
+      "url": "/contact"
+    }
+  ]
+}
