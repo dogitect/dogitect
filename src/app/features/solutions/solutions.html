@@ -1,0 +1,75 @@
+@if (loading()) {
+  <p class="solutions__status" role="status">Loading solutions.</p>
+} @else if (loadError(); as message) {
+  <div class="solutions__status">
+    <p role="alert">{{ message }}</p>
+    <button type="button" (click)="retry()">Try again</button>
+  </div>
+} @else if (cases().length === 0) {
+  <p class="solutions__status">No solutions yet.</p>
+} @else {
+  @let reading = readingLayout();
+  <div class="solutions" [class.solutions--reading]="reading">
+    <h1 class="visually-hidden">Solutions</h1>
+    @if (!reading) {
+      <div class="scroll-spacer" [style.height.vh]="totalCases() * 100"></div>
+    }
+    <div
+      [class.cards-viewport]="!reading"
+      [attr.tabindex]="reading ? null : 0"
+      [attr.aria-keyshortcuts]="reading ? null : 'j k ArrowUp ArrowDown'"
+      [attr.role]="reading ? null : 'region'"
+      [attr.aria-label]="reading ? null : 'Solution cards'"
+    >
+      @for (item of cases(); track item.slug; let i = $index) {
+        @let style = reading ? null : cardStyles()[i];
+        @let inactive = !reading && i !== activeIndex();
+        <article
+          [class]="reading ? 'reading-case' : 'solution-card'"
+          [attr.data-solution]="item.slug"
+          [attr.id]="reading ? 'solution-' + item.slug : null"
+          [style.transform]="style?.transform"
+          [style.opacity]="style?.opacity"
+          [style.z-index]="style?.zIndex"
+          [style.box-shadow]="style?.boxShadow"
+          [style.pointer-events]="inactive ? 'none' : null"
+          [attr.inert]="inactive ? '' : null"
+        >
+          <div
+            [class]="
+              reading ? 'reading-case__media' : 'solution-card__background'
+            "
+          >
+            <app-optimized-image
+              [src]="item.imagePath"
+              [alt]="item.title"
+              [priority]="i === 0"
+              [loading]="!reading && isNearby(i) ? 'eager' : 'lazy'"
+              [sizes]="reading ? 'min(56rem, 100vw)' : '100vw'"
+            />
+          </div>
+          <div
+            [class]="reading ? 'reading-case__copy' : 'solution-card__content'"
+          >
+            <h2 class="solution-card__title">{{ item.title }}</h2>
+            <p class="solution-card__subtitle">{{ item.subtitle }}</p>
+            <p class="solution-card__description">{{ item.description }}</p>
+            <a
+              class="solution-card__action"
+              [routerLink]="['/solutions', item.slug]"
+              [attr.aria-label]="'Read More — ' + item.title"
+              >Read More</a
+            >
+          </div>
+        </article>
+      }
+    </div>
+    @if (!reading) {
+      <div class="nav-indicator" role="status" aria-live="polite">
+        <span class="nav-indicator__current">{{ activeIndex() + 1 }}</span>
+        <span class="nav-indicator__separator">/</span>
+        <span class="nav-indicator__total">{{ totalCases() }}</span>
+      </div>
+    }
+  </div>
+}

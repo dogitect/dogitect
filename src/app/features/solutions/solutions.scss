@@ -1,0 +1,215 @@
+// Copyright 2026 Leon Xia. MIT License.
+
+@use "../../../styles/responsive" as responsive;
+
+.solutions {
+  position: relative;
+  background: var(--color-background);
+}
+
+.scroll-spacer {
+  position: relative;
+  pointer-events: none;
+}
+
+.cards-viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+}
+
+.solution-card {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: var(--color-background);
+  transition: box-shadow 0.3s ease;
+}
+
+.solution-card__background {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+
+  app-optimized-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    --optimized-image-height: 100%;
+  }
+}
+
+.solution-card__content {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 50%;
+  min-width: 0;
+  padding: 2rem 2.25rem 3.5rem 3.5rem;
+
+  @include responsive.tablet-down {
+    padding: 2rem 1.5rem 3.25rem 2.25rem;
+  }
+
+  @media (orientation: portrait) {
+    width: 45%;
+  }
+}
+
+.solution-card[data-solution="ai-work-agent"] {
+  --optimized-image-position: right center;
+}
+
+.solution-card[data-solution="google-cloud-compute-platform"] {
+  --optimized-image-position: 60% center;
+}
+
+.solution-card__title {
+  margin: 0 0 var(--space-sm);
+  color: var(--color-on-background);
+  font-size: var(--font-size-title);
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.solution-card__subtitle {
+  max-width: 28em;
+  margin: 0 0 var(--space-md);
+  color: var(--color-on-surface);
+  font-size: var(--font-size-subtitle);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.solution-card__description {
+  max-width: 50ch;
+  margin: 0;
+  color: color-mix(
+    in srgb,
+    var(--color-on-surface),
+    var(--color-on-surface-variant)
+  );
+}
+
+.solution-card__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 220px;
+  min-height: 52px;
+  margin-top: 1.5rem;
+  padding: 0.25em 0;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  color: var(--color-on-background);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:any-link:hover {
+    border-color: var(--color-on-background);
+    color: var(--color-background);
+    background: var(--color-on-background);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-on-background);
+    outline-offset: 3px;
+  }
+
+  @include responsive.phone-only {
+    min-height: 48px;
+    margin-top: 1.25rem;
+  }
+}
+
+.nav-indicator {
+  position: fixed;
+  top: 50%;
+  right: calc(2.75rem + env(safe-area-inset-right, 0px));
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--color-on-surface);
+  transform: translateY(-50%);
+}
+
+.nav-indicator__current {
+  color: var(--color-on-background);
+  line-height: 1;
+}
+
+.nav-indicator__separator,
+.nav-indicator__total {
+  line-height: 1;
+}
+
+.nav-indicator__separator {
+  margin: 0;
+}
+
+.solutions--reading {
+  max-width: 56rem;
+  margin-inline: auto;
+  padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+}
+
+.reading-case__media {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  --optimized-image-position: 90% center;
+  background: var(--color-surface);
+
+  app-optimized-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    --optimized-image-height: 100%;
+  }
+}
+
+.reading-case__copy {
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem 1.25rem 2.5rem;
+  padding-left: calc(1.25rem + env(safe-area-inset-left, 0px));
+  padding-right: calc(1.25rem + env(safe-area-inset-right, 0px));
+
+  @include responsive.tablet-up {
+    // Keep the full-width article link clear of the fixed signature.
+    padding-inline: 3.5rem;
+  }
+
+  .solution-card__action {
+    width: 100%;
+  }
+}
+
+.solutions__status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  p {
+    margin: 0;
+  }
+}
