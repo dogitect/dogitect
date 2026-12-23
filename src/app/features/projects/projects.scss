@@ -1,0 +1,351 @@
+// Copyright 2026 Leon Xia. MIT License.
+
+.projects {
+  --inset: clamp(1rem, 1.9vw, 2.5rem);
+  --bottom: max(3rem, 7dvh);
+  --expanded-grow: 2.45;
+  --motion: 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  min-height: 100dvh;
+  background: var(--color-background);
+  color: white;
+}
+
+.project {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+
+  &--expanded {
+    flex-grow: var(--expanded-grow);
+  }
+
+  h2 {
+    margin: max(5rem, 10dvh) var(--inset) 0;
+    font-size: clamp(1.125rem, 1.65vw, 1.5rem);
+    font-weight: 600;
+    color: inherit;
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+  }
+}
+
+.project__art {
+  --optimized-image-height: 100%;
+  // Clip the full portrait as the panel opens so cover never zooms or pans down.
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: calc(100vw * var(--expanded-grow) / (4 + var(--expanded-grow)));
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgb(1 6 22 / 39%) 15%,
+      transparent 57%,
+      rgb(0 4 20 / 62%)
+    );
+  }
+}
+
+.project__toggle {
+  display: block;
+  border: none;
+  background: none;
+  text-align: left;
+  color: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible::after {
+    outline: 2px solid currentColor;
+    outline-offset: -5px;
+  }
+}
+
+.project__expand {
+  position: absolute;
+  width: 2rem;
+  left: var(--inset);
+  bottom: var(--bottom);
+  stroke-width: 1.25;
+}
+
+.project--expanded .project__expand {
+  opacity: 0;
+  transform: rotate(45deg);
+}
+
+.project__reveal {
+  display: contents;
+}
+
+.project__details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  width: min(32vw, 26rem);
+  margin: var(--space-lg) var(--inset) var(--bottom);
+  pointer-events: none;
+
+  p {
+    color: inherit;
+    margin: 0;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  &[inert] {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(0.75rem);
+  }
+}
+
+.project__visit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  min-height: 3rem;
+  padding: 0.625rem 1.25rem;
+  border: 1px solid currentColor;
+  color: inherit;
+  background-color: rgb(0 7 30 / 58%);
+  font-weight: 500;
+  pointer-events: auto;
+
+  svg {
+    width: 1.125rem;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-background);
+    background-color: white;
+    border-color: white;
+  }
+
+  &:focus-visible {
+    outline-color: white;
+    outline-offset: 4px;
+  }
+}
+
+// Stack the same five controls vertically when a column would clip its title.
+@media (width < 64rem), (width < 1024px), (orientation: portrait) {
+  .projects {
+    --inset: clamp(1.25rem, 5vw, 3rem);
+    --bottom: 1.5rem;
+    --rail: clamp(4rem, 10dvh, 6rem);
+    --signature: calc(2.5rem + env(safe-area-inset-bottom, 0px));
+    --open: max(17rem, 100dvh - 4 * var(--rail) - var(--signature));
+    flex-direction: column;
+
+    // Fit five lines of copy without stretching the illustration on short phones.
+    @media (height < 36.5rem) {
+      --bottom: 1rem;
+    }
+  }
+
+  .project {
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 0fr;
+
+    &:last-child {
+      --extra: var(--signature);
+      padding-bottom: var(--extra);
+    }
+
+    &--expanded {
+      grid-template-rows: auto 1fr;
+    }
+
+    h2 {
+      margin: 0 var(--inset);
+      font-size: var(--font-size-section);
+    }
+  }
+
+  .project__toggle {
+    display: flex;
+    align-items: center;
+    min-height: var(--rail);
+    padding-right: 2.25rem;
+  }
+
+  .project__expand {
+    left: auto;
+    right: var(--inset);
+    top: calc(var(--rail) / 2 - 0.875rem);
+    width: 1.75rem;
+  }
+
+  .project:first-of-type .project__expand {
+    position: static;
+    flex: none;
+    margin-left: var(--space-md);
+  }
+
+  @media (width >= 768px) {
+    .project__expand {
+      right: 5rem;
+    }
+  }
+
+  // The open row can grow past the viewport when the reader enlarges text.
+  .project__reveal {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: clip;
+  }
+
+  .project__details {
+    min-height: calc(var(--open) - var(--rail) - var(--bottom));
+    gap: var(--bottom);
+    width: auto;
+    max-width: 32rem;
+    margin-top: 0;
+  }
+
+  .project__art {
+    --optimized-image-position: 50% 15%;
+    width: 100%;
+    min-height: calc(var(--open) + var(--extra, 0px));
+
+    @media (width >= 36rem) {
+      --optimized-image-position: 50% 32%;
+    }
+
+    &::after {
+      background: linear-gradient(
+        180deg,
+        rgb(1 6 22 / 72%) 7rem,
+        transparent 16rem,
+        rgb(0 4 20 / 34%)
+      );
+    }
+
+    // Leave room for the Visit Project link beside the face on short screens.
+    @media (height < 42rem) {
+      --optimized-image-position: 50% 8%;
+
+      app-optimized-image {
+        margin-left: auto;
+        width: min(64%, 18rem);
+        mask-image: linear-gradient(90deg, transparent, black 36%);
+      }
+
+      &::after {
+        background: linear-gradient(
+          155deg,
+          rgb(1 6 22 / 86%) 35%,
+          transparent 78%
+        );
+      }
+    }
+
+    // Crossfade a close-up over the fixed portrait without moving it on tap.
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      left: 64%;
+      translate: -50% 0;
+      height: var(--rail);
+      width: min(72vw, 3.25 * var(--rail));
+      background: var(--portrait) center 45% / cover;
+      mask-image: linear-gradient(
+        90deg,
+        transparent,
+        black 45% 55%,
+        transparent
+      );
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: opacity 240ms ease;
+      }
+    }
+  }
+
+  .project--expanded .project__art::before {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project {
+    transition:
+      flex-grow var(--motion),
+      grid-template-rows var(--motion);
+  }
+
+  .project__expand {
+    transition:
+      opacity 180ms,
+      transform 350ms;
+  }
+
+  .project__details {
+    transition:
+      opacity 260ms ease 130ms,
+      transform 400ms ease 130ms;
+
+    &[inert] {
+      transition:
+        opacity 100ms,
+        visibility 0s 100ms;
+    }
+  }
+
+  .project__visit {
+    transition:
+      color 180ms,
+      background-color 180ms;
+
+    svg {
+      transition: transform 200ms;
+    }
+
+    &:hover svg {
+      transform: translate(2px, -2px);
+    }
+  }
+}

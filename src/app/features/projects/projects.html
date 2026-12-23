@@ -1,0 +1,62 @@
+<section class="projects">
+  <h1 class="visually-hidden">{{ heading }}</h1>
+  @for (project of projects; track project.title; let index = $index) {
+    @let expanded = activeIndex() === index;
+    <article
+      class="project"
+      [class.project--expanded]="expanded"
+      (pointermove)="onPointerMove($event, index)"
+    >
+      <div
+        class="project__art"
+        [style.--portrait]="'url(' + project.closeUp + ')'"
+      >
+        <app-optimized-image
+          [src]="project.artwork"
+          alt=""
+          [priority]="true"
+          [fadeIn]="false"
+          sizes="(max-width: 1023px) 100vw, (orientation: portrait) 100vw, max(38vw, 60vh)"
+        />
+      </div>
+      <h2>
+        <button
+          class="project__toggle"
+          type="button"
+          [attr.aria-expanded]="expanded"
+          [attr.aria-controls]="'project-' + index"
+          (click)="activeIndex.set(index)"
+        >
+          {{ project.title }}
+          <svg class="project__expand" aria-hidden="true" viewBox="0 0 32 32">
+            <circle cx="16" cy="16" r="15" />
+            <path d="M9 16h14m-7-7v14" />
+          </svg>
+        </button>
+      </h2>
+      <div class="project__reveal">
+        <div
+          class="project__details"
+          [id]="'project-' + index"
+          [inert]="!expanded"
+        >
+          <p>{{ project.description }}</p>
+          <a
+            class="project__visit"
+            href="https://github.com/{{ project.repository }}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Visit Project
+            <span class="visually-hidden">
+              — {{ project.title }} (opens in a new tab)</span
+            >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M5 19 19 5M6 5h13v13" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </article>
+  }
+</section>

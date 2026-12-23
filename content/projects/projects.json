@@ -1,0 +1,32 @@
+[
+  {
+    "title": "Ariadne",
+    "description": "An online architecture design tool for AI and cloud solutions architects, featuring an intuitive visual workspace and extensible component libraries.",
+    "repository": "dogitect/ariadne",
+    "artwork": "images/projects/ariadne.avif"
+  },
+  {
+    "title": "Hermes",
+    "description": "An intelligent customer support system that understands enquiries and assists teams in delivering consistent, context-aware responses.",
+    "repository": "dogitect/hermes",
+    "artwork": "images/projects/hermes.avif"
+  },
+  {
+    "title": "Athena",
+    "description": "A knowledge and asset management platform for game developers, designed to organise characters, narratives, worlds and creative resources.",
+    "repository": "dogitect/athena",
+    "artwork": "images/projects/athena.avif"
+  },
+  {
+    "title": "Thoth",
+    "description": "An AI-powered image translation tool that combines multilingual text translation with adaptive typography and layout reconstruction.",
+    "repository": "dogitect/thoth",
+    "artwork": "images/projects/thoth.avif"
+  },
+  {
+    "title": "Atlas",
+    "description": "A lightweight, elastic computing platform built on Google Cloud, designed to provide flexible resources for application workloads.",
+    "repository": "dogitect/atlas",
+    "artwork": "images/projects/atlas.avif"
+  }
+]

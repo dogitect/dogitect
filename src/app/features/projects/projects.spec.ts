@@ -1,0 +1,63 @@
+// Copyright 2026 Leon Xia. MIT License.
+
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
+import { Projects } from './projects';
+
+describe('Projects', () => {
+  it('shows the first of five projects and exposes only its visit link', async () => {
+    const fixture = TestBed.createComponent(Projects);
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('h1')?.textContent).toBe('Projects');
+    const cards = host.querySelectorAll('article');
+    expect(cards).toHaveLength(5);
+    const destinations = Array.from(
+      host.querySelectorAll<HTMLAnchorElement>('article a'),
+      (link) => link.href
+    );
+    expect(new Set(destinations).size).toBe(cards.length);
+    for (const [index, card] of cards.entries()) {
+      const toggle = card.querySelector('button');
+      expect(toggle?.getAttribute('aria-expanded')).toBe(String(index === 0));
+      const panel = card.querySelector<HTMLElement>('[id]');
+      expect(panel?.id).toBe(toggle?.getAttribute('aria-controls'));
+      expect(panel?.inert).toBe(index !== 0);
+      expect(panel?.querySelector('p')?.textContent?.trim()).toBeTruthy();
+      const visit = panel?.querySelector('a');
+      expect(visit?.textContent).toContain('Visit Project');
+      expect(visit?.href).toMatch(
+        /^https:\/\/github\.com\/[a-z0-9-]+\/[a-z0-9_.-]+$/
+      );
+      expect(visit?.target).toBe('_blank');
+      expect(visit?.relList.contains('noopener')).toBe(true);
+      expect(card.querySelector('img')?.alt).toBe('');
+    }
+  });
+
+  it('switches on mouse movement or activation, never on a touch swipe', async () => {
+    const fixture = TestBed.createComponent(Projects);
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement;
+    const cards = host.querySelectorAll('article');
+    const active = (): HTMLButtonElement[] =>
+      Array.from(
+        host.querySelectorAll<HTMLButtonElement>('button[aria-expanded="true"]')
+      );
+    cards[1].dispatchEvent(
+      new PointerEvent('pointermove', { pointerType: 'mouse' })
+    );
+    await fixture.whenStable();
+    expect(active()).toEqual([cards[1].querySelector('button')]);
+    cards[2].dispatchEvent(
+      new PointerEvent('pointermove', { pointerType: 'touch' })
+    );
+    await fixture.whenStable();
+    expect(active()).toEqual([cards[1].querySelector('button')]);
+    cards[2].querySelector('button')?.click();
+    await fixture.whenStable();
+    expect(active()).toEqual([cards[2].querySelector('button')]);
+    expect(cards[1].querySelector<HTMLElement>('[id]')?.inert).toBe(true);
+    expect(cards[2].querySelector<HTMLElement>('[id]')?.inert).toBe(false);
+  });
+});
