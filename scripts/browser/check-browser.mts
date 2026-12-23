@@ -1,0 +1,596 @@
+// Copyright 2026 Leon Xia. MIT License.
+
+/** @fileoverview Exercises the production app on a loopback Worker in regular Chrome. */
+
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import axe from 'axe-core';
+import { chromium, type Page } from 'playwright-core';
+import { unstable_dev } from 'wrangler';
+
+const RETIRED_PATHS = [
+  '/blog',
+  '/blog/hello-world/',
+  '/projects/hermit',
+  '/projects/hermit/',
+  '/solutions/attemor',
+  '/solutions/hermit',
+  '/solutions/hermit/',
+  '/solutions/oceanmerce',
+];
+const INTRO = "Hi, I'm Leon Xia";
+const MOBILE = { width: 390, height: 844 };
+
+async function checkPage(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.allSettled(
+      document.getAnimations().map((item) => item.finished)
+    );
+  });
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth
+    ),
+    page.url()
+  );
+  assert.equal(await page.locator('a[href="/privacy"]').count(), 0);
+  await page.evaluate(axe.source);
+  const violations = await page.evaluate(async () => {
+    const results = await axe.run(document);
+    return results.violations.map(({ id, nodes }) => ({
+      id,
+      nodes: nodes.map(({ target, failureSummary }) => ({
+        target,
+        failureSummary,
+      })),
+    }));
+  });
+  assert.deepEqual(violations, [], page.url());
+}
+
+async function navigate(page: Page, name: string): Promise<void> {
+  await page.getByRole('button', { name: 'Toggle navigation menu' }).click();
+  await page
+    .getByRole('navigation')
+    .getByRole('link', { name, exact: true })
+    .click();
+  await page.waitForURL('/' + name.toLowerCase());
+}
+
+async function checkIntroduction(page: Page): Promise<void> {
+  await navigate(page, 'About');
+  const title = page.getByRole('heading', { name: INTRO });
+  await title.waitFor();
+  const letters = title.locator('.about__letter');
+  await page.waitForFunction(() => {
+    const letters = document.querySelectorAll('.about__letter');
+    return (
+      letters.length &&
+      getComputedStyle(letters[0]).opacity === '1' &&
+      getComputedStyle(letters[letters.length - 1]).opacity === '0'
+    );
+  });
+  await checkPage(page);
+  assert.equal(await title.innerText(), INTRO);
+  assert.ok(
+    await letters.evaluateAll((items) =>
+      items.every((item) => getComputedStyle(item).opacity === '1')
+    )
+  );
+}
+
+async function checkSolutions(page: Page): Promise<void> {
+  await navigate(page, 'Solutions');
+  const region = page.getByRole('region', { name: 'Solution cards' });
+  await region.waitFor();
+  assert.deepEqual(await region.locator('h2').allTextContents(), [
+    'Agentic Workflow Automation',
+    'Intelligent Customer Support',
+    'Elastic Application Hosting',
+  ]);
+  assert.deepEqual(await region.locator('article a').allTextContents(), [
+    'Read More',
+    'Read More',
+    'Read More',
+  ]);
+  await checkPage(page);
+  const unhandled = await page.evaluate(() => {
+    const key = new KeyboardEvent('keydown', {
+      key: 'j',
+      bubbles: true,
+      cancelable: true,
+    });
+    return document.body.dispatchEvent(key);
+  });
+  assert.ok(unhandled, 'Letter shortcuts require focus');
+  await region.press('j');
+  await page.waitForFunction(() => Math.abs(scrollY - innerHeight) <= 1);
+  const active = region.locator('article:not([inert])');
+  assert.equal(await active.count(), 1);
+  assert.ok(
+    await region
+      .locator('article')
+      .nth(1)
+      .evaluate((article) => article instanceof HTMLElement && !article.inert)
+  );
+  assert.ok(
+    await region
+      .locator('article')
+      .first()
+      .evaluate((article) => article instanceof HTMLElement && article.inert)
+  );
+  await active
+    .getByRole('link', { name: 'Read More — Intelligent Customer Support' })
+    .press('Enter');
+  await page.waitForURL('/solutions/ai-customer-service');
+  await checkArticle(
+    page,
+    'Intelligent Customer Support',
+    'ai-customer-service'
+  );
+  await navigate(page, 'Solutions');
+  await region.waitFor();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('.reading-case').first().waitFor();
+  assert.equal(await region.count(), 0);
+  await page.goto('/solutions?slug=missing');
+  await page.getByRole('heading', { name: 'Solutions', exact: true }).waitFor();
+  await checkPage(page);
+  await page.setViewportSize({ width: 768, height: 320 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.locator('.reading-case').first().waitFor();
+  const lastLink = page.getByRole('link', {
+    name: 'Read More — Elastic Application Hosting',
+  });
+  await lastLink.scrollIntoViewIfNeeded();
+  const action = await lastLink.boundingBox();
+  const signature = await page.locator('.footer__copyright').boundingBox();
+  assert.ok(action && signature && action.x + action.width <= signature.x);
+  await checkPage(page);
+  await page.setViewportSize(MOBILE);
+  await page
+    .getByRole('link', { name: 'Read More — Agentic Workflow Automation' })
+    .click();
+  await page.waitForURL('/solutions/ai-work-agent');
+  await checkArticle(page, 'Agentic Workflow Automation', 'ai-work-agent');
+  await page.setViewportSize({ width: 320, height: 568 });
+  const direct = await page.goto('/solutions/google-cloud-compute-platform');
+  assert.equal(direct?.status(), 200);
+  await checkArticle(
+    page,
+    'Elastic Application Hosting',
+    'google-cloud-compute-platform'
+  );
+  await navigate(page, 'Solutions');
+}
+
+async function checkBlackBackground(page: Page): Promise<void> {
+  assert.equal(await page.locator('#hero-lcp, app-hero-background').count(), 0);
+  assert.deepEqual(
+    await page.evaluate(() => {
+      const body = getComputedStyle(document.body);
+      return [body.backgroundColor, body.backgroundImage];
+    }),
+    ['rgb(0, 0, 0)', 'none']
+  );
+}
+
+async function checkReadingColumn(page: Page): Promise<void> {
+  const title = await page.locator('article h1').boundingBox();
+  const text = await page
+    .locator('article .article-prose p')
+    .first()
+    .boundingBox();
+  assert.ok(title && text && title.x === text.x && title.width === text.width);
+}
+
+async function checkArticle(
+  page: Page,
+  name: string,
+  slug: string
+): Promise<void> {
+  await page.getByRole('heading', { name, level: 1, exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Reference architecture' }).waitFor();
+  const update = page.locator('article time');
+  assert.match(
+    (await update.getAttribute('datetime')) ?? '',
+    /^\d{4}-\d{2}-\d{2}$/
+  );
+  assert.ok(await update.isVisible());
+  const diagram = page.locator('article figure img');
+  await diagram.scrollIntoViewIfNeeded();
+  await diagram.evaluate((image) => {
+    if (!(image instanceof HTMLImageElement)) {
+      throw new Error('Expected an architecture image');
+    }
+    return image.decode();
+  });
+  assert.equal(await page.locator('article .article-prose h2').count(), 5);
+  const toggle = page.getByRole('button', { name: 'Toggle navigation menu' });
+  assert.ok(await toggle.isVisible(), page.url());
+  assert.equal(
+    await page
+      .locator('article header, article nav, article a[href="/solutions"]')
+      .count(),
+    0
+  );
+  assert.equal(
+    await page.locator('article > footer:last-child a[download]').count(),
+    1
+  );
+  await checkBlackBackground(page);
+  await checkReadingColumn(page);
+  assert.equal(await page.locator('.cards-viewport').count(), 0);
+  assert.equal(await page.title(), name + ' | DOGITECT');
+  assert.equal(
+    await page.locator('link[rel="canonical"]').getAttribute('href'),
+    'https://dogitect.com/solutions/' + slug
+  );
+  const download = page.getByRole('link', { name: 'Download PDF — ' + name });
+  const button = await download.boundingBox();
+  const heading = await page.locator('article h1').boundingBox();
+  assert.ok(
+    button && heading && button.x === heading.x,
+    'Left-align the PDF link with the article'
+  );
+  assert.equal(
+    await download.getAttribute('href'),
+    'https://assets.dogitect.com/solutions/' + slug + '.pdf'
+  );
+  await checkPage(page);
+}
+
+async function checkProjects(page: Page): Promise<void> {
+  await navigate(page, 'Projects');
+  await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor();
+  assert.equal(await page.title(), 'Projects | DOGITECT');
+  assert.equal(
+    await page.locator('link[rel="canonical"]').getAttribute('href'),
+    'https://dogitect.com/projects'
+  );
+  const main = page.getByRole('main');
+  const cards = main.getByRole('article');
+  const buttons = main.getByRole('button');
+  const visit = main.getByRole('link', { name: /Visit Project/ });
+  assert.equal(await cards.count(), 5);
+  assert.equal(await buttons.count(), 5);
+  assert.equal(await cards.locator('img').count(), 5);
+  await main.evaluate(async (element) => {
+    const artwork = element.querySelectorAll('img');
+    await Promise.all(Array.from(artwork, (image) => image.decode()));
+  });
+  await checkBlackBackground(page);
+
+  async function artworkFrame(): Promise<{
+    width: number;
+    height: number;
+    offset: number;
+  }> {
+    return cards.nth(1).evaluate((panel) => {
+      const image = panel.querySelector('img');
+      if (!image) {
+        throw new Error('Missing project illustration');
+      }
+      const { width, height, top } = image.getBoundingClientRect();
+      return { width, height, offset: top - panel.getBoundingClientRect().top };
+    });
+  }
+
+  async function checkActive(index: number): Promise<void> {
+    await cards.nth(index).locator('button[aria-expanded="true"]').waitFor();
+    await checkPage(page);
+    assert.equal(await main.locator('[aria-expanded="true"]').count(), 1);
+    assert.equal(await visit.count(), 1);
+    assert.ok(await cards.nth(index).getByRole('link').isVisible());
+  }
+
+  for (const [width, height, horizontal] of [
+    [1440, 900, true],
+    [834, 1112, false],
+    [390, 844, false],
+    [320, 568, false],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await checkActive(0);
+    const first = await cards.first().boundingBox();
+    const next = await cards.nth(1).boundingBox();
+    const closed = await artworkFrame();
+    assert.ok(first && next);
+    assert.equal(first.x, 0);
+    assert.equal(first.y, 0);
+    if (horizontal) {
+      assert.equal(first.height, height);
+      assert.ok(first.width > next.width && next.x > first.x);
+      await cards.nth(1).hover();
+    } else {
+      assert.equal(first.width, width);
+      assert.ok(first.height > next.height && next.y > first.y);
+      await buttons.nth(1).click();
+    }
+    await checkActive(1);
+    const open = await artworkFrame();
+    assert.ok(Math.abs(open.width - closed.width) < 1, 'Artwork width changed');
+    assert.ok(
+      Math.abs(open.height - closed.height) < 1,
+      'Artwork height changed'
+    );
+    assert.ok(
+      Math.abs(open.offset - closed.offset) < 1,
+      'Artwork moved vertically'
+    );
+    await buttons.first().press('Enter');
+    await checkActive(0);
+  }
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await buttons.last().press('Space');
+  await checkActive(4);
+  assert.equal(
+    await main.evaluate(
+      (element) => element.getAnimations({ subtree: true }).length
+    ),
+    0
+  );
+  await buttons.first().press('Enter');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await checkActive(0);
+
+  // Verify the configured GitHub destination without a live repository request.
+  const repository = await visit.getAttribute('href');
+  assert.ok(repository && repository.startsWith('https://github.com/'));
+  const context = page.context();
+  await context.route(repository, (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<title>Repository</title>',
+    })
+  );
+  const [popup] = await Promise.all([
+    page.waitForEvent('popup'),
+    visit.press('Enter'),
+  ]);
+  try {
+    await popup.waitForURL(repository);
+    assert.equal(new URL(page.url()).pathname, '/projects');
+  } finally {
+    await popup.close();
+    await context.unroute(repository);
+  }
+  await page.setViewportSize(MOBILE);
+}
+
+async function checkInsights(page: Page): Promise<void> {
+  await navigate(page, 'Insights');
+  const card = page.locator('a.insight-card').first();
+  await card.waitFor();
+  await checkPage(page);
+  const cover = await card.locator('img').boundingBox();
+  assert.ok(cover && Math.abs(cover.width - cover.height) < 1);
+  const path = await card.getAttribute('href');
+  assert.ok(path?.startsWith('/insights/'));
+  await card.click();
+  await page.locator('article .article-prose').first().waitFor();
+  await checkReadingColumn(page);
+  assert.equal(new URL(page.url()).pathname, path);
+  assert.equal(
+    await page.locator('link[rel="canonical"]').getAttribute('href'),
+    'https://dogitect.com' + path
+  );
+  await checkPage(page);
+}
+
+async function checkContact(page: Page): Promise<void> {
+  await navigate(page, 'Contact');
+  const submit = page.getByRole('button', { name: 'Send', exact: true });
+  // Measure layout independently of automatic scrolling and the hover transform.
+  const submitPosition = (): Promise<{ top: number; height: number }> =>
+    submit.evaluate((node) => {
+      if (!(node instanceof HTMLButtonElement)) {
+        throw new Error('Missing submit button');
+      }
+      return { top: node.offsetTop, height: node.offsetHeight };
+    });
+  const original = await submitPosition();
+  await submit.click();
+  await page.getByText('Enter your name.').waitFor({ state: 'attached' });
+  const name = page.getByLabel('Your Name');
+  assert.ok(
+    await name.evaluate((element) => element === document.activeElement)
+  );
+  await checkPage(page);
+  const footer = page.locator('footer');
+  const footerBox = await footer.boundingBox();
+  const buttonBox = await submit.boundingBox();
+  assert.deepEqual(await submitPosition(), original);
+  assert.ok(
+    footerBox && buttonBox && buttonBox.y + buttonBox.height < footerBox.y
+  );
+  const fields = page.locator('form [aria-invalid="true"]');
+  assert.equal(await fields.count(), 3);
+  const descriptions = page.locator('form [id$="-error"]');
+  assert.equal(await descriptions.count(), 3);
+  for (const description of await descriptions.all()) {
+    assert.ok(
+      await description.evaluate(
+        (node) =>
+          node.getBoundingClientRect().height <= 1 &&
+          getComputedStyle(node).overflow === 'hidden'
+      )
+    );
+  }
+  await name.fill('Example Visitor');
+  await page.getByLabel('Your Email').fill('visitor@example.com');
+  const message = page.getByLabel('What can I do for you?');
+  await message.fill('Browser check');
+  await submit.click();
+  const alert = page.getByRole('alert');
+  await alert
+    .filter({ hasText: /Too many attempts/ })
+    .waitFor({ state: 'attached' });
+  assert.ok(
+    await alert.evaluate(
+      (node) =>
+        node.getBoundingClientRect().height <= 1 &&
+        getComputedStyle(node).overflow === 'hidden'
+    )
+  );
+  assert.ok(
+    await submit.evaluate(
+      (node) => getComputedStyle(node, '::after').borderBottomStyle === 'solid'
+    )
+  );
+  assert.equal(await message.inputValue(), 'Browser check');
+  await submit.click();
+  await page.waitForURL('/contact/thank-you');
+  await page
+    .getByRole('heading', { name: 'Thank you for getting in touch.' })
+    .waitFor();
+  await checkPage(page);
+}
+
+async function verify(page: Page): Promise<void> {
+  page.setDefaultTimeout(10000);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (
+      message.type() === 'error' &&
+      !message.text().startsWith('Failed to load resource:')
+    ) {
+      errors.push(message.text());
+    }
+  });
+  page.on('requestfailed', (request) =>
+    errors.push(request.url() + ' ' + request.failure()?.errorText)
+  );
+  page.on('response', (response) => {
+    const path = new URL(response.url()).pathname;
+    if (response.status() === 404 && RETIRED_PATHS.includes(path)) {
+      return;
+    }
+    if (response.status() === 429 && path === '/api/contact') {
+      return;
+    }
+    if (response.status() >= 400) {
+      errors.push(response.status() + ' ' + response.url());
+    }
+  });
+  // Exercise local masters even when Chrome selects the production CDN candidate.
+  await page.route('https://assets.dogitect.com/**', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (!/^\/images\/[\w/-]+\.avif$/.test(path)) {
+      await route.abort();
+      return;
+    }
+    await route.fulfill({ path: join('public', path) });
+  });
+  let attempts = 0;
+  await page.route('**/api/contact', async (route) => {
+    attempts++;
+    await route.fulfill({ status: attempts === 1 ? 429 : 204 });
+  });
+  await page.goto('/');
+  await page.getByRole('heading', { name: 'Hi', exact: true }).waitFor();
+  await checkPage(page);
+  const toggle = page.getByRole('button', { name: 'Toggle navigation menu' });
+  await toggle.press('Enter');
+  await page.getByRole('navigation').waitFor();
+  await checkPage(page);
+  await page.keyboard.press('Escape');
+  await page.getByRole('navigation').waitFor({ state: 'hidden' });
+  assert.ok(
+    await toggle.evaluate((button) => button === document.activeElement)
+  );
+  await checkIntroduction(page);
+  await checkSolutions(page);
+  await checkProjects(page);
+  await checkInsights(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => {
+    document.addEventListener('animationstart', (event) => {
+      if (event.pseudoElement.startsWith('::view-transition')) {
+        document.documentElement.dataset['transitionStarted'] = 'true';
+      }
+    });
+  });
+  await navigate(page, 'About');
+  const heading = page.getByRole('heading', { name: INTRO });
+  assert.equal(await heading.innerText(), INTRO);
+  assert.ok(
+    await heading.evaluate(
+      (element) => element.getAnimations({ subtree: true }).length === 0
+    )
+  );
+  await checkPage(page);
+  assert.equal(
+    await page.locator('html').getAttribute('data-transition-started'),
+    null
+  );
+  await page.setViewportSize({ width: 320, height: 568 });
+  const privacy = await page.goto('/privacy');
+  assert.equal(privacy?.status(), 200);
+  assert.equal(privacy?.request().redirectedFrom(), null);
+  await page.getByRole('heading', { name: 'Privacy', level: 1 }).waitFor();
+  assert.equal(await page.title(), 'Privacy | DOGITECT');
+  assert.match(
+    (await page.locator('meta[name="robots"]').getAttribute('content')) ?? '',
+    /noindex/
+  );
+  await page.getByText('Cloudflare Observability', { exact: true }).waitFor();
+  await page.getByText(/Google Analytics helps/).waitFor();
+  await checkBlackBackground(page);
+  await checkReadingColumn(page);
+  await checkPage(page);
+  await checkContact(page);
+  assert.equal(attempts, 2);
+  for (const path of RETIRED_PATHS) {
+    const response = await page.goto(path);
+    assert.equal(response?.status(), 404);
+    assert.equal(response?.request().redirectedFrom(), null);
+    await page.getByText('Page Not Found').waitFor();
+  }
+  assert.deepEqual(errors, []);
+}
+
+async function checkInChrome(baseURL: string): Promise<void> {
+  const profile = await mkdtemp(join(tmpdir(), 'dogitect-chrome-'));
+  try {
+    const context = await chromium.launchPersistentContext(profile, {
+      channel: 'chrome',
+      headless: false,
+      baseURL,
+      viewport: { width: 1366, height: 860 },
+      reducedMotion: 'no-preference',
+    });
+    try {
+      await verify(await context.newPage());
+    } finally {
+      await context.close();
+    }
+  } finally {
+    await rm(profile, { recursive: true, force: true });
+  }
+}
+
+async function run(): Promise<void> {
+  const worker = await unstable_dev('workers/dogitect.ts', {
+    config: 'wrangler.jsonc',
+    ip: '127.0.0.1',
+    port: 0,
+    local: true,
+    persist: false,
+    logLevel: 'warn',
+    experimental: { forceLocal: true, watch: false, disableDevRegistry: true },
+  });
+  try {
+    await checkInChrome('http://127.0.0.1:' + worker.port);
+    console.log('Chrome browser and accessibility checks passed.');
+  } finally {
+    await worker.stop();
+  }
+}
+
+await run();
