@@ -1,0 +1,44 @@
+@if (phase() === 'waiting') {
+  <p class="article insight-article__status" role="status">Loading article.</p>
+} @else if (phase() === 'missing') {
+  <app-not-found-view />
+} @else if (phase() === 'failed') {
+  <div class="article insight-article__status">
+    <p role="alert">Could not load this article.</p>
+    <button type="button" (click)="retry()">Try again</button>
+  </div>
+} @else {
+  <article class="article">
+    @for (block of blocks(); track block.track) {
+      <!-- Copy the kind so @default never does not collapse this loop binding. -->
+      @let kind = block.type;
+      @switch (kind) {
+        @case ('html') {
+          <app-article-prose [html]="block.html" [path]="articlePath()" />
+        }
+        @case ('image') {
+          <figure class="insight-article__figure">
+            <app-optimized-image
+              [src]="block.path"
+              [alt]="block.alt"
+              aspectRatio="16 / 9"
+              sizes="(min-width: 960px) 53rem, (min-width: 768px) calc(100vw - 112px), calc(100vw - 40px)"
+            />
+          </figure>
+        }
+        @case ('figma') {
+          <figure class="insight-article__embed">
+            <iframe
+              [src]="block.src"
+              [title]="block.title"
+              allow="fullscreen"
+              referrerpolicy="strict-origin-when-cross-origin"
+              loading="lazy"
+            ></iframe>
+          </figure>
+        }
+        @default never;
+      }
+    }
+  </article>
+}

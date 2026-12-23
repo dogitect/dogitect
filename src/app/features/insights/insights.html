@@ -1,0 +1,37 @@
+<section class="insights">
+  <h1 class="visually-hidden">{{ page.title }}</h1>
+  @if (waiting()) {
+    <p class="insights__empty" role="status">Loading insights.</p>
+  } @else if (failed()) {
+    <p class="insights__empty" role="alert">Could not load insights.</p>
+  } @else if (cards().length === 0) {
+    <p class="insights__empty">No insights published yet.</p>
+  } @else {
+    <div class="insights__grid">
+      @for (post of cards(); track post.slug; let index = $index) {
+        <a class="insight-card" [routerLink]="[page.path, post.slug]">
+          <app-optimized-image
+            class="insight-card__cover"
+            [src]="post.cover"
+            [alt]="''"
+            sizes="(min-width: 1216px) 23rem, (min-width: 1100px) calc((100vw - 112px) / 3), (min-width: 768px) calc((100vw - 88px) / 2), calc(100vw - 32px)"
+            aspectRatio="1 / 1"
+            [fadeIn]="false"
+            [priority]="index === 0"
+          />
+          <div class="insight-card__body">
+            <p class="insight-card__meta">
+              <span>{{ post.categoriesLabel }}</span>
+              @if (post.draft) {
+                <span class="insight-card__draft">Draft</span>
+              }
+            </p>
+            <h2 class="insight-card__title">{{ post.title }}</h2>
+            <p class="insight-card__description">{{ post.description }}</p>
+            <p class="insight-card__date">{{ post.dateLabel }}</p>
+          </div>
+        </a>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,117 @@
+// Copyright 2026 Leon Xia. MIT License.
+
+.insights {
+  min-height: 100dvh;
+  padding: 7rem var(--space-xl) var(--space-4xl);
+  background: var(--color-background);
+
+  @media (max-width: 767px) {
+    padding: 6rem var(--space-md) var(--space-3xl);
+  }
+}
+
+.insights__empty {
+  max-width: 72rem;
+  margin: 0 auto;
+  color: var(--color-on-surface-variant);
+}
+
+.insights__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3xl) var(--space-lg);
+  max-width: 72rem;
+  margin: 0 auto;
+
+  @media (min-width: 768px) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (min-width: 1100px) {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+.insight-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  background: var(--color-card);
+  border: none;
+  transition:
+    transform var(--duration-normal) ease,
+    background-color var(--duration-normal) ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    background: var(--color-card-hover);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--color-glass-border-hover);
+    outline-offset: 4px;
+  }
+}
+
+.insight-card__cover {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: var(--color-card);
+  --optimized-image-bg: var(--color-card);
+}
+
+.insight-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+}
+
+.insight-card__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font-size: var(--font-size-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.insight-card__draft {
+  padding: 0 0.25rem;
+  border: 1px solid var(--color-glass-border);
+  line-height: 1.5;
+}
+
+.insight-card__title {
+  margin: 0;
+  color: var(--color-on-background);
+}
+
+.insight-card__description {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-on-surface);
+}
+
+.insight-card__date {
+  margin: auto 0 0;
+  padding-top: var(--space-md);
+  color: var(--color-on-surface-variant);
+  font-size: var(--font-size-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insight-card {
+    transition: none;
+  }
+
+  .insight-card:hover {
+    transform: none;
+  }
+}
