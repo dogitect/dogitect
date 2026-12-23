@@ -1,0 +1,250 @@
+// Copyright 2026 Leon Xia. MIT License.
+
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import worker from './dogitect';
+
+describe('Worker contact submission', () => {
+  const url = 'https://dogitect.com/api/contact';
+  const origin = 'https://dogitect.com';
+  const submission = {
+    fullName: 'Example Visitor',
+    email: 'visitor@example.com',
+    projectInfo: 'Project details\nWith a second line.',
+  };
+
+  const env = {
+    ASSETS: { fetch: vi.fn(async () => new Response('SPA shell')) },
+    CONTACT_EMAIL: { send: vi.fn(async () => ({ messageId: 'contact-1' })) },
+    CONTACT_IP_LIMIT: { limit: vi.fn(async () => ({ success: true })) },
+    CONTACT_SEND_LIMIT: { limit: vi.fn(async () => ({ success: true })) },
+  };
+
+  beforeEach(() => {
+    env.ASSETS.fetch.mockReset();
+    env.CONTACT_EMAIL.send.mockReset();
+    env.CONTACT_IP_LIMIT.limit.mockReset();
+    env.CONTACT_SEND_LIMIT.limit.mockReset();
+  });
+
+  function post(
+    body = JSON.stringify(submission),
+    extraHeaders: Record<string, string> = {}
+  ): Request {
+    return new Request(url, {
+      method: 'POST',
+      headers: {
+        Origin: origin,
+        'Content-Type': 'application/json',
+        'CF-Connecting-IP': '203.0.113.2',
+        ...extraHeaders,
+      },
+      body,
+    });
+  }
+
+  it('delivers plain text to the fixed mailbox through the native binding', async () => {
+    const response = await worker.fetch(post(), env);
+
+    expect(response.status).toBe(204);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(env.ASSETS.fetch).not.toHaveBeenCalled();
+    expect(env.CONTACT_IP_LIMIT.limit).toHaveBeenCalledWith({
+      key: '203.0.113.2',
+    });
+    expect(env.CONTACT_EMAIL.send).toHaveBeenCalledExactlyOnceWith({
+      from: { email: 'contact@mail.dogitect.com', name: 'DOGITECT Contact' },
+      to: 'leonxia@dogitect.com',
+      replyTo: submission.email,
+      subject: 'New contact message from Example Visitor(visitor@example.com)',
+      text: `Name: ${submission.fullName}\nEmail: ${submission.email}\n\n${submission.projectInfo}`,
+    });
+  });
+
+  it.each([
+    ['non-POST', () => new Request(url), 405],
+    [
+      'cross-origin browser request',
+      () => post(undefined, { Origin: 'https://example.com' }),
+      403,
+    ],
+    [
+      'cross-site fetch metadata',
+      () => post(undefined, { 'Sec-Fetch-Site': 'cross-site' }),
+      403,
+    ],
+    [
+      'non-JSON media type',
+      () => post(undefined, { 'Content-Type': 'text/plain' }),
+      415,
+    ],
+    [
+      'body exceeding the byte limit',
+      () => post('x'.repeat(16 * 1024 + 1)),
+      413,
+    ],
+    ['malformed JSON', () => post('{'), 400],
+    [
+      'injected reply header',
+      () =>
+        post(
+          JSON.stringify({
+            ...submission,
+            email: 'reply@example.com\r\nBcc: another@example.com',
+          })
+        ),
+      400,
+    ],
+    [
+      'injected subject header',
+      () =>
+        post(
+          JSON.stringify({
+            ...submission,
+            fullName: 'Example Visitor\r\nBcc: another@example.com',
+          })
+        ),
+      400,
+    ],
+    [
+      'caller-defined recipient',
+      () => post(JSON.stringify({ ...submission, to: 'another@example.com' })),
+      400,
+    ],
+    [
+      'empty message',
+      () => post(JSON.stringify({ ...submission, projectInfo: '  ' })),
+      400,
+    ],
+  ])('rejects %s before sending', async (_label, request, status) => {
+    expect((await worker.fetch(request(), env)).status).toBe(status);
+    expect(env.CONTACT_EMAIL.send).not.toHaveBeenCalled();
+    expect(env.ASSETS.fetch).not.toHaveBeenCalled();
+  });
+
+  it.each(['CONTACT_IP_LIMIT', 'CONTACT_SEND_LIMIT'] as const)(
+    'honors %s before sending',
+    async (binding) => {
+      env[binding].limit.mockResolvedValueOnce({ success: false });
+      const response = await worker.fetch(post(), env);
+      expect(response.status).toBe(429);
+      expect(response.headers.get('Retry-After')).toBe('60');
+      expect(env.CONTACT_EMAIL.send).not.toHaveBeenCalled();
+    }
+  );
+
+  it('keeps email service errors and message contents out of responses and logs', async () => {
+    const log = vi.spyOn(console, 'error').mockReturnValue(undefined);
+    env.CONTACT_EMAIL.send.mockRejectedValueOnce(new Error(submission.email));
+    try {
+      const response = await worker.fetch(post(), env);
+      expect(response.status).toBe(503);
+      expect(await response.text()).toBe('');
+      expect(log).toHaveBeenCalledExactlyOnceWith('Contact submission failed');
+    } finally {
+      log.mockRestore();
+    }
+  });
+});
+
+describe('Worker document routing', () => {
+  it('returns a retryable response if the embedded site data is invalid', async () => {
+    const log = vi.spyOn(console, 'error').mockReturnValue(undefined);
+    try {
+      const response = await worker.fetch(
+        new Request('https://dogitect.com/about'),
+        {
+          ASSETS: {
+            fetch: async () =>
+              new Response(
+                '<script type="application/json" id="site-data">{}</script>',
+                {
+                  headers: { 'content-type': 'text/html' },
+                }
+              ),
+          },
+        }
+      );
+      expect(response.status).toBe(503);
+      expect(response.headers.get('retry-after')).toBe('60');
+      expect(await response.text()).not.toContain('site-data');
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it.each([
+    '/missing.html',
+    '/insights/unknown.json',
+    '/solutions/unknown.html',
+  ])('returns a 404 for the SPA document at %s', async (path) => {
+    const env = {
+      ASSETS: {
+        fetch: async () =>
+          new Response('<title>Home</title><app-root></app-root>', {
+            headers: { 'content-type': 'text/html' },
+          }),
+      },
+    };
+    const response = await worker.fetch(
+      new Request(`https://dogitect.com${path}`),
+      env
+    );
+
+    expect(response.status).toBe(404);
+    expect(await response.text()).toContain('<title>404 | DOGITECT</title>');
+  });
+
+  it.each([
+    ['/solutions/example', '/content/solutions/cases.json'],
+    ['/insights/example', '/content/insights/index.json'],
+  ])(
+    'returns a retryable 503 for index failures and a 404 only after loading the index for %s',
+    async (path, index) => {
+      const entries = [
+        {
+          slug: 'example',
+          title: 'Example',
+          description: 'Example page',
+          date: '2026-01-01',
+        },
+      ];
+      const fetchIndex = vi
+        .fn<() => Promise<Response>>()
+        .mockRejectedValueOnce(new Error('Asset unavailable'))
+        .mockResolvedValueOnce(new Response(null, { status: 503 }))
+        .mockResolvedValueOnce(new Response('invalid JSON'))
+        .mockResolvedValueOnce(Response.json([null]))
+        .mockImplementation(async () => Response.json(entries));
+      const env = {
+        ASSETS: {
+          fetch: (request: Request | URL) =>
+            (request instanceof URL ? request : new URL(request.url))
+              .pathname === index
+              ? fetchIndex()
+              : Promise.resolve(
+                  new Response('<app-root></app-root>', {
+                    headers: { 'content-type': 'text/html' },
+                  })
+                ),
+        },
+      };
+      const request = new Request(`https://dogitect.com${path}`);
+
+      const log = vi.spyOn(console, 'error').mockReturnValue(undefined);
+      try {
+        for (let attempt = 0; attempt < 4; attempt++) {
+          const failed = await worker.fetch(request, env);
+          expect(failed.status).toBe(503);
+          expect(failed.headers.get('retry-after')).toBeTruthy();
+          expect(await failed.text()).not.toContain('noindex');
+        }
+        expect((await worker.fetch(request, env)).status).toBe(200);
+        const missing = new Request(request.url.replace(/example$/, 'other'));
+        expect((await worker.fetch(missing, env)).status).toBe(404);
+        expect(fetchIndex).toHaveBeenCalledTimes(5);
+      } finally {
+        log.mockRestore();
+      }
+    }
+  );
+});

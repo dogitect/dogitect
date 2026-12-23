@@ -1,0 +1,59 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dogitect",
+  "compatibility_date": "2026-11-18",
+  "main": "workers/dogitect.ts",
+  "workers_dev": false,
+  "preview_urls": false,
+  // Previews serve branch assets without production mail or rate limit bindings.
+  "previews": {},
+  "send_email": [
+    {
+      "name": "CONTACT_EMAIL",
+      "destination_address": "leonxia@dogitect.com",
+      "allowed_sender_addresses": ["contact@mail.dogitect.com"],
+    },
+  ],
+  "ratelimits": [
+    {
+      "name": "CONTACT_IP_LIMIT",
+      "namespace_id": "471031",
+      "simple": { "limit": 5, "period": 60 },
+    },
+    {
+      "name": "CONTACT_SEND_LIMIT",
+      "namespace_id": "471032",
+      "simple": { "limit": 30, "period": 60 },
+    },
+  ],
+  "assets": {
+    "directory": "./dist/dogitect/browser",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "html_handling": "none",
+    "run_worker_first": true,
+  },
+  "routes": [
+    { "pattern": "dogitect.com", "custom_domain": true },
+    { "pattern": "www.dogitect.com", "custom_domain": true },
+  ],
+  "observability": {
+    "enabled": false,
+    "head_sampling_rate": 1,
+    "redact_query_string": false,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true,
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true,
+    },
+    "issues": {
+      "enabled": true,
+    },
+  },
+}
