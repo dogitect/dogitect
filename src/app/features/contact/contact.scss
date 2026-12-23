@@ -1,0 +1,174 @@
+// Copyright 2026 Leon Xia. MIT License.
+
+@use "../../../styles/responsive" as responsive;
+
+.contact {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3xl) var(--space-xl);
+  background-color: var(--color-background);
+
+  @include responsive.tablet-down {
+    padding: var(--space-2xl) var(--space-lg);
+  }
+
+  @include responsive.phone-only {
+    padding: var(--space-xl) var(--space-md);
+  }
+}
+
+.contact__container {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  max-width: 56rem;
+  width: 100%;
+}
+
+.contact__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  width: 100%;
+  background-color: transparent;
+  border-radius: 0;
+  padding: var(--space-2xl) var(--space-3xl);
+  border: none;
+  box-shadow: none;
+
+  @include responsive.phone-only {
+    padding: var(--space-xl);
+  }
+}
+
+.contact__heading {
+  margin: 0 0 var(--space-sm);
+}
+
+.contact__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.contact__label {
+  color: var(--color-on-surface);
+  font-size: var(--font-size-sm);
+}
+
+.contact__input,
+.contact__textarea {
+  padding: var(--space-sm) 0;
+  min-height: 44px;
+  color: var(--color-on-background);
+  background: transparent;
+  border: none;
+  border-block-end: 1px solid
+    color-mix(
+      in srgb,
+      var(--color-on-surface-variant) 60%,
+      var(--color-background)
+    );
+  border-radius: 0;
+
+  &:focus {
+    outline: none;
+    border-block-end-color: var(--color-on-background);
+  }
+
+  &[aria-invalid="true"] {
+    border-block-end-color: var(--color-error);
+
+    &:focus {
+      border-block-end-color: color-mix(
+        in srgb,
+        var(--color-error) 70%,
+        var(--color-on-background)
+      );
+    }
+  }
+
+  @media (forced-colors: active) {
+    &[aria-invalid="true"] {
+      border-block-end-style: dotted;
+    }
+
+    &:focus-visible {
+      border-block-end-style: dashed;
+    }
+  }
+}
+
+.contact__textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.contact__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: var(--space-md);
+}
+
+.contact__submit {
+  min-width: 200px;
+  min-height: 44px;
+  padding: var(--space-md) var(--space-2xl);
+  font-weight: 500;
+  color: var(--color-background);
+  background-color: var(--color-on-background);
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-normal) ease,
+    transform var(--duration-normal) ease,
+    opacity var(--duration-normal) ease;
+  text-align: center;
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-primary-variant);
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+
+  &--error {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: -4px;
+      border-block-end: 1px solid var(--color-error);
+
+      @media (forced-colors: active) {
+        border-block-end-style: dashed;
+      }
+    }
+  }
+
+  @include responsive.phone-only {
+    width: 100%;
+  }
+}
+
+.contact__submit-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
