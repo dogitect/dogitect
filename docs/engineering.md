@@ -15,8 +15,9 @@ photographs. Restart after editing content to regenerate the site data.
 - [The Worker](../workers/dogitect.ts) resolves the first document request,
   including its HTTP status, metadata and security headers. Angular updates the
   head on subsequent navigations. Keep both paths in sync when changing a route.
-  The Projects index is a standalone page. Retired project, solution and blog
-  URLs return a direct 404, including trailing slashes.
+  The Worker serves valid paths directly on both configured hosts, including
+  a trailing slash. Canonical metadata uses the apex domain and slashless page
+  paths. Retired Solutions, project detail and blog URLs return 404 directly.
 - The contact form posts JSON to `/api/contact`. Only a 204 response leads to
   `/contact/thank-you`. The Worker enforces validation and rate limits.
 
@@ -29,11 +30,10 @@ emitting files. Keep private implementation types inferred where clear.
 
 ## Content and images
 
-| Public URL          | Authored source                       | AVIF master                           |
-| ------------------- | ------------------------------------- | ------------------------------------- |
-| `/projects`         | `content/projects/projects.json`      | `public/images/projects/<name>.avif`  |
-| `/insights/<slug>`  | `content/insights/<slug>.md`          | `public/images/insights/<slug>/`      |
-| `/solutions/<slug>` | `content/solutions/<slug>/article.md` | `public/images/solutions/<slug>.avif` |
+| Public URL         | Authored source                      | AVIF master                           |
+| ------------------ | ------------------------------------ | ------------------------------------- |
+| `/projects`        | `content/projects/projects.json`     | `public/images/projects/<name>.avif`  |
+| `/insights/<slug>` | `content/insights/<slug>/article.md` | `public/images/solutions/<slug>.avif` |
 
 Edit [projects.json](../content/projects/projects.json) to maintain the five
 project panels in display order. The first entry opens by default. Supply a
@@ -46,18 +46,16 @@ with the lazy Projects bundle.
 
 Keep `/privacy` accessible by direct URL. Exclude it from navigation, links and
 the sitemap and serve it with `noindex`. Keep the notice in sync with analytics,
-request logging, embeds and contact form processing.
+request logging and contact form processing.
 
 The browser loads Inter from Google Fonts. Keep the stylesheet and font origins in
 `public/_headers` and the Worker policy in sync. Angular font inlining is disabled
 so the build can run without a Google Fonts connection.
 
-An Insight's filename must match its front matter slug. Use
-`images/insights/<slug>/cover.avif` for an article cover. The fallback is
-`images/insights/default-cover.avif`. The production build excludes drafts.
-
-Order cases in [solutions.json](../content/solutions/solutions.json). Each folder
-contains one [article.md](../content/solutions/ai-work-agent/article.md).
+Set the order of Insights in [insights.json](../content/insights/insights.json).
+Each folder contains an [article.md](../content/insights/ai-work-agent/article.md).
+The build excludes `draft: true` entries from public output. Keep the existing
+`images/solutions/` keys for the cover photographs.
 The folder name sets the URL. Set `title`, `subtitle`, `description`, `imageAlt`
 and `updated` in the front matter. Set `updated` to the date of the last
 content change in `YYYY-MM-DD` format. The index loads only the summaries.
@@ -68,12 +66,10 @@ after the language name. The build renders each diagram to a separate SVG
 alongside the generated article JSON. Run `bun run validate-content` to check
 the Markdown and diagrams, then rebuild to preview edits.
 
-Publish each complete PDF separately to the public R2 bucket at
-`assets/solutions/<slug>.pdf`. The article links to
-`https://assets.dogitect.com/solutions/<slug>.pdf`. Serve it as a download,
-using `application/octet-stream` or an attachment disposition for
-`application/pdf`. When an article changes, update its PDF and verify the public
-download against the reviewed file. The image sync skips these documents.
+Write the complete article in its Markdown file. Each article links directly
+to its PDF at `https://assets.dogitect.com/solutions/<slug>.pdf`. Keep these
+existing public asset keys independent of the site routes. PDFs are managed
+separately from the image sync and site build.
 
 Keep source photographs outside the repository. Run
 `bun run images:format <source-directory>` to create AVIF masters in
@@ -89,8 +85,8 @@ the site. Edit the authored sources. A production build writes to
 
 Keep the canonical URL, page title, social preview and structured data in
 `src/shared/seo.ts` aligned with the visible page. The Worker sets these fields
-on direct requests and Angular replaces them on navigation. Keep the solution
-list on `/solutions` and use the Markdown update dates for articles and sitemap
+on direct requests and Angular replaces them on navigation. Keep the article
+list on `/insights` and use the Markdown update dates for articles and sitemap
 entries.
 
 Only `https://dogitect.com` loads GA4. Angular sends one manual page view when
@@ -127,7 +123,8 @@ from the home document at 115 kB. These are repository budgets.
 The browser check starts a local Worker and a temporary regular Chrome profile.
 It tests navigation, keyboard access, motion preferences, narrow screens, article
 links, contact retries, error pages and axe rules. It serves original image
-requests from local files and intercepts the contact API and GitHub navigation.
+requests from local files, verifies full articles with public PDF links and
+intercepts the contact API and GitHub navigation.
 On Linux without a display, run `xvfb-run -a bun run test:browser`. Review photographic contrast
 and cropping visually against [the design guide](../DESIGN.md).
 

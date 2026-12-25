@@ -4,8 +4,8 @@
 
 - `src/app/`: Angular 22 SPA, with lazy routes in `app.routes.ts`, feature views in `features/`, and shared UI in `shared/`.
 - `src/shared/`: Framework-independent content, image, contact and page metadata shared by the app, build scripts and Worker.
-- `workers/`: Cloudflare Worker for static assets, URL redirects, HTTP status, and server-side document metadata. When changing routes or SEO, check both the Angular router and Worker; reuse the shared metadata helpers.
-- `content/insights/`, `content/projects/`, and `content/solutions/`: authored content. The Projects route imports its catalog directly from `content/projects/projects.json`. Edit these sources rather than the generated JSON in `.angular/site/content/`. Do not hand-edit the generated image manifests.
+- `workers/`: Cloudflare Worker for static assets, HTTP status, and server-side document metadata. When changing routes or SEO, check both the Angular router and Worker; reuse the shared metadata helpers.
+- `content/insights/` and `content/projects/`: public content. Write complete articles in `content/insights/<slug>/article.md`. Keep PDFs on the existing public asset host. The Projects route imports its catalog directly from `content/projects/projects.json`. Edit these sources rather than the generated JSON in `.angular/site/content/`. Do not hand-edit the generated image manifests.
 
 ## Web design
 
