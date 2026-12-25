@@ -39,6 +39,7 @@ async function document(path: string, status: number): Promise<string> {
     ASSETS: assets,
   });
   assert.equal(response.status, status, path);
+  assert.equal(response.headers.get('location'), null, path);
   const policy = response.headers.get('content-security-policy') ?? '';
   assert.match(
     policy,

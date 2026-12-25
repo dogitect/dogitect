@@ -147,6 +147,29 @@ describe('Worker contact submission', () => {
 });
 
 describe('Worker document routing', () => {
+  it.each([
+    'https://www.dogitect.com/about',
+    'https://dogitect.com/about/',
+    'https://www.dogitect.com/about/?ref=nav',
+  ])('serves %s directly with canonical metadata', async (url) => {
+    const response = await worker.fetch(new Request(url), {
+      ASSETS: {
+        fetch: async () =>
+          new Response(
+            '<title>Home</title><link rel="canonical" href="https://dogitect.com/" /><app-root></app-root>',
+            {
+              headers: { 'content-type': 'text/html' },
+            }
+          ),
+      },
+    });
+    expect(response.status).toBe(200);
+    expect(response.headers.has('Location')).toBe(false);
+    expect(await response.text()).toContain(
+      'href="https://dogitect.com/about"'
+    );
+  });
+
   it('returns a retryable response if the embedded site data is invalid', async () => {
     const log = vi.spyOn(console, 'error').mockReturnValue(undefined);
     try {
@@ -191,6 +214,7 @@ describe('Worker document routing', () => {
     );
 
     expect(response.status).toBe(404);
+    expect(response.headers.has('Location')).toBe(false);
     expect(await response.text()).toContain('<title>404 | DOGITECT</title>');
   });
 

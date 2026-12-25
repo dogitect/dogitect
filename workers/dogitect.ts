@@ -1,12 +1,8 @@
 // Copyright 2026 Leon Xia. MIT License.
 
 /**
- * @fileoverview Serves the static site and redirects www to the apex.
- * A trailing slash redirects to the same path without one, so `/about/`
- * and `/about` are not both 200. Asset responses get security headers when
- * `_headers` did not set them. HTML documents receive a style nonce and the
- * route's title, description, and canonical URL so crawlers are not stuck
- * on the homepage tags.
+ * @fileoverview Serves each requested URL directly. HTML responses receive
+ * route-specific metadata, an HTTP status and a per-request style nonce.
  */
 
 import { CONTACT_PATH } from '../src/shared/contact';
@@ -25,7 +21,6 @@ import {
   type InsightSummary,
 } from '../src/shared/content';
 import { readSiteData } from '../src/shared/site-data';
-import { canonicalRequestUrl } from './canonical-url';
 import { handleContact, type ContactBindings } from './contact';
 import { applyStyleNonce } from './document-html';
 
@@ -79,11 +74,6 @@ const SECURITY_HEADERS: readonly (readonly [string, string])[] = [
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    const canonical = canonicalRequestUrl(url);
-    if (canonical) {
-      return Response.redirect(canonical.toString(), 301);
-    }
-
     if (url.pathname === CONTACT_PATH) {
       return withSecurityHeaders(await handleContact(request, url, env));
     }
@@ -175,7 +165,8 @@ async function resolveDocument(
   requestUrl: URL,
   solutions: readonly ContentSummary[]
 ): Promise<{ status: number; meta: DocumentMeta | null }> {
-  const path = requestUrl.pathname;
+  // Match the same pages as Angular while keeping the requested URL intact.
+  const path = requestUrl.pathname.replace(/\/$/, '') || '/';
   if (path === '/') {
     return { status: 200, meta: null };
   }
