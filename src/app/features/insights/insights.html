@@ -1,37 +1,75 @@
-<section class="insights">
-  <h1 class="visually-hidden">{{ page.title }}</h1>
-  @if (waiting()) {
-    <p class="insights__empty" role="status">Loading insights.</p>
-  } @else if (failed()) {
-    <p class="insights__empty" role="alert">Could not load insights.</p>
-  } @else if (cards().length === 0) {
-    <p class="insights__empty">No insights published yet.</p>
-  } @else {
-    <div class="insights__grid">
-      @for (post of cards(); track post.slug; let index = $index) {
-        <a class="insight-card" [routerLink]="[page.path, post.slug]">
-          <app-optimized-image
-            class="insight-card__cover"
-            [src]="post.cover"
-            [alt]="''"
-            sizes="(min-width: 1216px) 23rem, (min-width: 1100px) calc((100vw - 112px) / 3), (min-width: 768px) calc((100vw - 88px) / 2), calc(100vw - 32px)"
-            aspectRatio="1 / 1"
-            [fadeIn]="false"
-            [priority]="index === 0"
-          />
-          <div class="insight-card__body">
-            <p class="insight-card__meta">
-              <span>{{ post.categoriesLabel }}</span>
-              @if (post.draft) {
-                <span class="insight-card__draft">Draft</span>
-              }
-            </p>
-            <h2 class="insight-card__title">{{ post.title }}</h2>
-            <p class="insight-card__description">{{ post.description }}</p>
-            <p class="insight-card__date">{{ post.dateLabel }}</p>
+@if (loading()) {
+  <p class="insights__status" role="status">Loading insights.</p>
+} @else if (loadError(); as message) {
+  <div class="insights__status">
+    <p role="alert">{{ message }}</p>
+    <button type="button" (click)="retry()">Try again</button>
+  </div>
+} @else if (cases().length === 0) {
+  <p class="insights__status">No insights yet.</p>
+} @else {
+  @let reading = readingLayout();
+  <div class="insights" [class.insights--reading]="reading">
+    <h1 class="visually-hidden">Insights</h1>
+    @if (!reading) {
+      <div class="scroll-spacer" [style.height.vh]="totalCases() * 100"></div>
+    }
+    <div
+      [class.cards-viewport]="!reading"
+      [attr.tabindex]="reading ? null : 0"
+      [attr.aria-keyshortcuts]="reading ? null : 'j k ArrowUp ArrowDown'"
+      [attr.role]="reading ? null : 'region'"
+      [attr.aria-label]="reading ? null : 'Insight cards'"
+    >
+      @for (item of cases(); track item.slug; let i = $index) {
+        @let style = reading ? null : cardStyles()[i];
+        @let inactive = !reading && i !== activeIndex();
+        <article
+          [class]="reading ? 'reading-case' : 'insight-slide'"
+          [attr.data-insight]="item.slug"
+          [attr.id]="reading ? 'insight-' + item.slug : null"
+          [style.transform]="style?.transform"
+          [style.opacity]="style?.opacity"
+          [style.z-index]="style?.zIndex"
+          [style.box-shadow]="style?.boxShadow"
+          [style.pointer-events]="inactive ? 'none' : null"
+          [attr.inert]="inactive ? '' : null"
+        >
+          <div
+            [class]="
+              reading ? 'reading-case__media' : 'insight-slide__background'
+            "
+          >
+            <app-optimized-image
+              [src]="item.imagePath"
+              [alt]="item.title"
+              [priority]="i === 0"
+              [loading]="!reading && isNearby(i) ? 'eager' : 'lazy'"
+              [sizes]="reading ? 'min(56rem, 100vw)' : '100vw'"
+            />
           </div>
-        </a>
+          <div
+            [class]="reading ? 'reading-case__copy' : 'insight-slide__content'"
+          >
+            <h2 class="insight-slide__title">{{ item.title }}</h2>
+            <p class="insight-slide__subtitle">{{ item.subtitle }}</p>
+            <p class="insight-slide__description">{{ item.description }}</p>
+            <a
+              class="insight-slide__action"
+              [routerLink]="['/insights', item.slug]"
+              [attr.aria-label]="'Read More — ' + item.title"
+              >Read More</a
+            >
+          </div>
+        </article>
       }
     </div>
-  }
-</section>
+    @if (!reading) {
+      <div class="nav-indicator" role="status" aria-live="polite">
+        <span class="nav-indicator__current">{{ activeIndex() + 1 }}</span>
+        <span class="nav-indicator__separator">/</span>
+        <span class="nav-indicator__total">{{ totalCases() }}</span>
+      </div>
+    }
+  </div>
+}

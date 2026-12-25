@@ -1,10 +1,10 @@
 // Copyright 2026 Leon Xia. MIT License.
 
 import { isArticleDate } from './article-date';
-import { isSolutionCase, type SolutionCase } from './content';
+import { isInsightCase, type InsightCase } from './content';
 
 /** Diagrams are static SVG images. The browser never executes diagram source. */
-export type SolutionBlock =
+export type InsightBlock =
   | { readonly type: 'html'; readonly html: string }
   | {
       readonly type: 'mermaid';
@@ -13,14 +13,14 @@ export type SolutionBlock =
       readonly height: number;
     };
 
-/** Only the selected solution loads its full article. */
-export interface SolutionFile extends SolutionCase {
+/** Complete article payload served from the static content directory. */
+export interface InsightFile extends InsightCase {
   readonly updated: string;
   readonly imageAlt: string;
-  readonly blocks: readonly SolutionBlock[];
+  readonly blocks: readonly InsightBlock[];
 }
 
-function isBlock(value: unknown): value is SolutionBlock {
+function isBlock(value: unknown): value is InsightBlock {
   if (!value || typeof value !== 'object' || !('type' in value)) {
     return false;
   }
@@ -48,12 +48,12 @@ function isBlock(value: unknown): value is SolutionBlock {
 }
 
 /** Reject incomplete data and responses meant for a different route. */
-export function isSolutionFile(
+export function isInsightFile(
   value: unknown,
   slug: string
-): value is SolutionFile {
+): value is InsightFile {
   return (
-    isSolutionCase(value) &&
+    isInsightCase(value) &&
     value.slug === slug &&
     'updated' in value &&
     isArticleDate(value.updated) &&

@@ -8,10 +8,10 @@ import {
   HttpTestingController,
 } from '@angular/common/http/testing';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { SolutionsStore } from './solutions-store';
+import { InsightsStore } from './insights-store';
 
-describe('SolutionsStore', () => {
-  let store: SolutionsStore;
+describe('InsightsStore', () => {
+  let store: InsightsStore;
   let http: HttpTestingController;
 
   const workAgent = {
@@ -25,20 +25,20 @@ describe('SolutionsStore', () => {
   const landingZone = {
     slug: 'landing-zone',
     title: 'Landing Zone',
-    subtitle: 'A second solution',
-    description: 'Another selected solution.',
+    subtitle: 'A second insight',
+    description: 'Another selected insight.',
     imagePath: 'images/solutions/landing-zone.avif',
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        SolutionsStore,
+        InsightsStore,
         provideHttpClient(),
         provideHttpClientTesting(),
       ],
     });
-    store = TestBed.inject(SolutionsStore);
+    store = TestBed.inject(InsightsStore);
     http = TestBed.inject(HttpTestingController);
     TestBed.tick();
   });
@@ -51,7 +51,7 @@ describe('SolutionsStore', () => {
     expect(store.loading()).toBe(true);
 
     http
-      .expectOne('content/solutions/cases.json')
+      .expectOne('content/insights/index.json')
       .flush([workAgent, landingZone]);
     await TestBed.inject(ApplicationRef).whenStable();
 
@@ -60,22 +60,22 @@ describe('SolutionsStore', () => {
     expect(store.cases.value()).toEqual([workAgent, landingZone]);
   });
 
-  it('reports an error when cases.json fails', async () => {
+  it('reports an error when index.json fails', async () => {
     http
-      .expectOne('content/solutions/cases.json')
+      .expectOne('content/insights/index.json')
       .flush('nope', { status: 500, statusText: 'Server Error' });
     await TestBed.inject(ApplicationRef).whenStable();
 
     expect(store.loading()).toBe(false);
-    expect(store.loadError()).toBe('Could not load solutions.');
+    expect(store.loadError()).toBe('Could not load insights.');
     expect(store.cases.hasValue()).toBe(false);
   });
 
-  it('does not request cases.json again after it resolves', async () => {
-    http.expectOne('content/solutions/cases.json').flush([]);
+  it('does not request index.json again after it resolves', async () => {
+    http.expectOne('content/insights/index.json').flush([]);
     await TestBed.inject(ApplicationRef).whenStable();
 
     expect(store.cases.value()).toEqual([]);
-    http.expectNone('content/solutions/cases.json');
+    http.expectNone('content/insights/index.json');
   });
 });

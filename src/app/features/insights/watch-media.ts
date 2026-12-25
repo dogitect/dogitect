@@ -1,11 +1,11 @@
 // Copyright 2026 Leon Xia. MIT License.
 
-/** @fileoverview Media query subscriptions for the solution layouts. */
+/** @fileoverview Media query subscriptions for the insight layouts. */
 
 import { signal } from '@angular/core';
 import type { DestroyRef, Signal } from '@angular/core';
 
-/** Follow the media query until the solution view is removed. */
+/** Follow the media query until the insight view is removed. */
 export function watchMedia(
   query: string,
   view: Window | null,

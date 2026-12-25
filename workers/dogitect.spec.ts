@@ -147,6 +147,29 @@ describe('Worker contact submission', () => {
 });
 
 describe('Worker document routing', () => {
+  it.each([
+    'https://www.dogitect.com/about',
+    'https://dogitect.com/about/',
+    'https://www.dogitect.com/about/?ref=nav',
+  ])('serves %s directly with canonical metadata', async (url) => {
+    const response = await worker.fetch(new Request(url), {
+      ASSETS: {
+        fetch: async () =>
+          new Response(
+            '<title>Home</title><link rel="canonical" href="https://dogitect.com/" /><app-root></app-root>',
+            {
+              headers: { 'content-type': 'text/html' },
+            }
+          ),
+      },
+    });
+    expect(response.status).toBe(200);
+    expect(response.headers.has('Location')).toBe(false);
+    expect(await response.text()).toContain(
+      'href="https://dogitect.com/about"'
+    );
+  });
+
   it('returns a retryable response if the embedded site data is invalid', async () => {
     const log = vi.spyOn(console, 'error').mockReturnValue(undefined);
     try {
@@ -176,6 +199,13 @@ describe('Worker document routing', () => {
     '/missing.html',
     '/insights/unknown.json',
     '/solutions/unknown.html',
+    '/solutions',
+    '/solutions/',
+    '/solutions/ai-work-agent',
+    '/solutions/ai-customer-service/',
+    '/solutions/google-cloud-compute-platform?ref=nav',
+    '/api/reader/start?article=ai-work-agent',
+    '/api/insights/ai-work-agent',
   ])('returns a 404 for the SPA document at %s', async (path) => {
     const env = {
       ASSETS: {
@@ -191,13 +221,11 @@ describe('Worker document routing', () => {
     );
 
     expect(response.status).toBe(404);
+    expect(response.headers.has('Location')).toBe(false);
     expect(await response.text()).toContain('<title>404 | DOGITECT</title>');
   });
 
-  it.each([
-    ['/solutions/example', '/content/solutions/cases.json'],
-    ['/insights/example', '/content/insights/index.json'],
-  ])(
+  it.each([['/insights/example', '/content/insights/index.json']])(
     'returns a retryable 503 for index failures and a 404 only after loading the index for %s',
     async (path, index) => {
       const entries = [
@@ -205,7 +233,7 @@ describe('Worker document routing', () => {
           slug: 'example',
           title: 'Example',
           description: 'Example page',
-          date: '2026-01-01',
+          updated: '2026-01-01',
         },
       ];
       const fetchIndex = vi

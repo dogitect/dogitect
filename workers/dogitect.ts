@@ -1,12 +1,8 @@
 // Copyright 2026 Leon Xia. MIT License.
 
 /**
- * @fileoverview Serves the static site and redirects www to the apex.
- * A trailing slash redirects to the same path without one, so `/about/`
- * and `/about` are not both 200. Asset responses get security headers when
- * `_headers` did not set them. HTML documents receive a style nonce and the
- * route's title, description, and canonical URL so crawlers are not stuck
- * on the homepage tags.
+ * @fileoverview Serves each requested URL directly. HTML responses receive
+ * route-specific metadata, an HTTP status and a per-request style nonce.
  */
 
 import { CONTACT_PATH } from '../src/shared/contact';
@@ -20,12 +16,9 @@ import {
 import {
   isContentSlug,
   isContentSummary,
-  isInsightSummary,
   type ContentSummary,
-  type InsightSummary,
 } from '../src/shared/content';
 import { readSiteData } from '../src/shared/site-data';
-import { canonicalRequestUrl } from './canonical-url';
 import { handleContact, type ContactBindings } from './contact';
 import { applyStyleNonce } from './document-html';
 
@@ -53,7 +46,7 @@ function contentSecurityPolicy(nonce?: string): string {
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' https://assets.dogitect.com https://www.google-analytics.com https://www.googletagmanager.com https://stats.g.doubleclick.net",
     "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://stats.g.doubleclick.net",
-    'frame-src https://embed.figma.com',
+    "frame-src 'none'",
     'upgrade-insecure-requests',
   ].join('; ');
 }
@@ -79,11 +72,6 @@ const SECURITY_HEADERS: readonly (readonly [string, string])[] = [
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    const canonical = canonicalRequestUrl(url);
-    if (canonical) {
-      return Response.redirect(canonical.toString(), 301);
-    }
-
     if (url.pathname === CONTACT_PATH) {
       return withSecurityHeaders(await handleContact(request, url, env));
     }
@@ -143,7 +131,7 @@ async function withDocumentSecurityHeaders(
             /<script type="application\/json" id="site-data">([^<]+)<\/script>/
           )?.[1];
     const data = rawData ? readSiteData(rawData) : undefined;
-    const route = await resolveDocument(env, requestUrl, data?.solutions ?? []);
+    const route = await resolveDocument(env, requestUrl, data?.insights ?? []);
     if (route.meta) {
       html = applyDocumentMeta(html, route.meta, data?.sizes);
     }
@@ -167,15 +155,15 @@ async function withDocumentSecurityHeaders(
   }
 }
 
-let casesCache: readonly ContentSummary[] | null = null;
-let insightCache: readonly InsightSummary[] | null = null;
+let insightCache: readonly ContentSummary[] | null = null;
 
 async function resolveDocument(
   env: Env,
   requestUrl: URL,
-  solutions: readonly ContentSummary[]
+  insights: readonly ContentSummary[]
 ): Promise<{ status: number; meta: DocumentMeta | null }> {
-  const path = requestUrl.pathname;
+  // Match the same pages as Angular while keeping the requested URL intact.
+  const path = requestUrl.pathname.replace(/\/$/, '') || '/';
   if (path === '/') {
     return { status: 200, meta: null };
   }
@@ -183,32 +171,21 @@ async function resolveDocument(
     STATIC_PAGES
   ) as (keyof typeof STATIC_PAGES)[]) {
     if (STATIC_PAGES[key].path === path) {
-      return { status: 200, meta: staticMeta(key, path, solutions) };
+      return { status: 200, meta: staticMeta(key, path, insights) };
     }
   }
   const [, section, slug] = /^(\/[^/]+)\/([^/]+)$/.exec(path) ?? [];
   if (isContentSlug(slug)) {
-    if (section === STATIC_PAGES.solutions.path) {
-      const cases = (casesCache ??= await readIndex(
-        env,
-        requestUrl.origin,
-        '/content/solutions/cases.json',
-        isContentSummary
-      ));
-      const item = cases.find((entry) => entry.slug === slug);
-      if (item) {
-        return { status: 200, meta: detailMeta({ solution: item }) };
-      }
-    } else if (section === STATIC_PAGES.insights.path) {
-      const posts = (insightCache ??= await readIndex(
+    if (section === STATIC_PAGES.insights.path) {
+      const cases = (insightCache ??= await readIndex(
         env,
         requestUrl.origin,
         '/content/insights/index.json',
-        isInsightSummary
+        isContentSummary
       ));
-      const post = posts.find((entry) => entry.slug === slug && !entry.draft);
-      if (post) {
-        return { status: 200, meta: detailMeta({ post }) };
+      const item = cases.find((entry) => entry.slug === slug && !entry.draft);
+      if (item) {
+        return { status: 200, meta: detailMeta(item) };
       }
     }
   }

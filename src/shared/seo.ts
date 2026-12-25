@@ -4,12 +4,11 @@ import { CONTACT_THANKS_PATH } from './contact';
 import {
   ASSETS_ORIGIN,
   buildImageUrl,
-  DEFAULT_INSIGHT_COVER,
-  solutionStillPath,
+  insightStillPath,
   SOCIAL_PREVIEW_PATH,
   type ImageSize,
 } from './images';
-import type { ContentSummary, InsightSummary } from './content';
+import type { ContentSummary } from './content';
 
 /** Public origin for canonical URLs and structured data. */
 export const SITE_ORIGIN = 'https://dogitect.com';
@@ -29,9 +28,8 @@ interface StaticPage {
 
 type StaticPageKey =
   | 'home'
-  | 'solutions'
-  | 'projects'
   | 'insights'
+  | 'projects'
   | 'about'
   | 'contact'
   | 'privacy'
@@ -46,24 +44,18 @@ export const STATIC_PAGES: Readonly<Record<StaticPageKey, StaticPage>> = {
       'Explore AI and cloud architecture by Leon Xia, from agent workflows and customer support to elastic hosting on Google Cloud.',
     keywords: ['Leon Xia', 'DOGITECT', CREATOR.jobTitle, 'cloud architecture'],
   },
-  solutions: {
-    path: '/solutions',
-    title: 'Solutions',
+  insights: {
+    path: '/insights',
+    title: 'Insights',
     description:
       'AI agents for enterprise workflows, context-aware customer support and elastic application hosting on Google Cloud.',
-    keywords: ['solutions', 'Leon Xia', CREATOR.jobTitle],
+    keywords: ['insights', 'Leon Xia', CREATOR.jobTitle],
   },
   projects: {
     path: '/projects',
     title: 'Projects',
     description: `Explore Leon Xia’s tools for architecture design, customer support, game development, image translation and cloud computing.`,
     keywords: ['projects', 'products', 'Leon Xia', 'DOGITECT'],
-  },
-  insights: {
-    path: '/insights',
-    title: 'Insights',
-    description: `Read Leon Xia’s notes on designing AI and cloud solutions and building the software behind DOGITECT.`,
-    keywords: ['insights', 'Leon Xia', 'DOGITECT', CREATOR.jobTitle],
   },
   about: {
     path: '/about',
@@ -99,9 +91,8 @@ export const STATIC_PAGES: Readonly<Record<StaticPageKey, StaticPage>> = {
 
 /** Menu order shared by Angular and the navigation schema. */
 export const NAVIGATION_PAGES: readonly StaticPage[] = [
-  STATIC_PAGES.solutions,
-  STATIC_PAGES.projects,
   STATIC_PAGES.insights,
+  STATIC_PAGES.projects,
   STATIC_PAGES.about,
   STATIC_PAGES.contact,
 ];
@@ -140,7 +131,7 @@ const NO_INDEX = {
 export function staticMeta(
   key: PageKey,
   missingPath = '/',
-  solutions: readonly ContentSummary[] = []
+  insights: readonly ContentSummary[] = []
 ): DocumentMeta {
   if (key === 'notFound') {
     return {
@@ -158,8 +149,8 @@ export function staticMeta(
     canonicalPath: page.path,
     keywords: page.keywords,
     ...((key === 'contactThanks' || key === 'privacy') && NO_INDEX),
-    ...(key === 'solutions' &&
-      solutions.length > 0 && { schema: solutionListSchema(solutions) }),
+    ...(key === 'insights' &&
+      insights.length > 0 && { schema: insightListSchema(insights) }),
     breadcrumbs: [
       HOME,
       ...(key === 'contactThanks'
@@ -175,20 +166,12 @@ export function ogImageUrl(path: string): string {
   return buildImageUrl(path, ASSETS_ORIGIN);
 }
 
-/** Builds article or case metadata from one validated index entry. */
-export function detailMeta(
-  detail: { solution: ContentSummary } | { post: InsightSummary }
-): DocumentMeta {
-  const isPost = 'post' in detail;
-  const entry = isPost ? detail.post : detail.solution;
-  const parent = isPost ? STATIC_PAGES.insights : STATIC_PAGES.solutions;
+/** Share article metadata between the Worker and client-side navigation. */
+export function detailMeta(entry: ContentSummary): DocumentMeta {
+  const parent = STATIC_PAGES.insights;
   const path = `${parent.path}/${entry.slug}`;
   const url = SITE_ORIGIN + path;
-  const image = ogImageUrl(
-    isPost
-      ? detail.post.cover || DEFAULT_INSIGHT_COVER
-      : solutionStillPath(entry.slug)
-  );
+  const image = ogImageUrl(insightStillPath(entry.slug));
   const author = { ...CREATOR, url: SITE_ORIGIN + STATIC_PAGES.about.path };
   return {
     title: pageTitle(entry.title),
@@ -199,8 +182,7 @@ export function detailMeta(
     ogImage: image,
     imageAlt: entry.imageAlt,
     modified: entry.updated,
-    ...(isPost && { published: detail.post.date }),
-    ...(isPost && detail.post.draft && NO_INDEX),
+    ...(entry.draft && NO_INDEX),
     breadcrumbs: [
       HOME,
       { name: parent.title, path: parent.path },
@@ -214,7 +196,6 @@ export function detailMeta(
       '@type': 'Article',
       headline: entry.title,
       mainEntityOfPage: url,
-      ...(isPost && { datePublished: detail.post.date }),
       ...(entry.updated && { dateModified: entry.updated }),
       author,
     },
@@ -241,21 +222,21 @@ export function breadcrumbSchema(
 }
 
 /** Describe the list only on the page that presents these cases. */
-function solutionListSchema(solutions: readonly ContentSummary[]): object {
+function insightListSchema(insights: readonly ContentSummary[]): object {
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: STATIC_PAGES.solutions.title,
-    description: STATIC_PAGES.solutions.description,
-    numberOfItems: solutions.length,
-    itemListElement: solutions.map(({ slug, title, description }, index) => ({
+    name: STATIC_PAGES.insights.title,
+    description: STATIC_PAGES.insights.description,
+    numberOfItems: insights.length,
+    itemListElement: insights.map(({ slug, title, description }, index) => ({
       '@type': 'ListItem',
       position: index + 1,
       item: {
         '@type': 'Article',
         name: title,
         description,
-        url: `${SITE_ORIGIN}${STATIC_PAGES.solutions.path}/${slug}`,
+        url: `${SITE_ORIGIN}${STATIC_PAGES.insights.path}/${slug}`,
         creator: CREATOR,
       },
     })),

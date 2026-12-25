@@ -5,7 +5,7 @@ import { DestroyRef } from '@angular/core';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { watchMedia } from './watch-media';
 
-describe('solution media queries', () => {
+describe('insight media queries', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('defaults to desktop when media queries are unavailable', () => {

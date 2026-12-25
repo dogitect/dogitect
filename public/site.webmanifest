@@ -16,12 +16,6 @@
   "scope": "./",
   "shortcuts": [
     {
-      "name": "Solutions",
-      "short_name": "Solutions",
-      "description": "Selected solutions by Leon Xia, AI & Cloud Solutions Architect.",
-      "url": "/solutions"
-    },
-    {
       "name": "Insights",
       "short_name": "Insights",
       "description": "Insights from Leon Xia, AI & Cloud Solutions Architect.",

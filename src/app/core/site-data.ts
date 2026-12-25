@@ -12,7 +12,7 @@ export const SITE_DATA: InjectionToken<SiteData> = new InjectionToken<SiteData>(
       const script = inject(DOCUMENT).getElementById('site-data');
       return script
         ? readSiteData(script.textContent)
-        : { images: {}, sizes: {}, solutions: [] };
+        : { images: {}, sizes: {}, insights: [] };
     },
   }
 );

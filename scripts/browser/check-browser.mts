@@ -7,7 +7,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import axe from 'axe-core';
-import { chromium, type Page } from 'playwright-core';
+import { chromium, type Page, type Request } from 'playwright-core';
 import { unstable_dev } from 'wrangler';
 
 const RETIRED_PATHS = [
@@ -15,6 +15,11 @@ const RETIRED_PATHS = [
   '/blog/hello-world/',
   '/projects/hermit',
   '/projects/hermit/',
+  '/solutions',
+  '/solutions/',
+  '/solutions/ai-work-agent',
+  '/solutions/ai-customer-service/',
+  '/solutions/google-cloud-compute-platform',
   '/solutions/attemor',
   '/solutions/hermit',
   '/solutions/hermit/',
@@ -82,10 +87,11 @@ async function checkIntroduction(page: Page): Promise<void> {
   );
 }
 
-async function checkSolutions(page: Page): Promise<void> {
-  await navigate(page, 'Solutions');
-  const region = page.getByRole('region', { name: 'Solution cards' });
+async function checkInsights(page: Page): Promise<void> {
+  await navigate(page, 'Insights');
+  const region = page.getByRole('region', { name: 'Insight cards' });
   await region.waitFor();
+  assert.equal(await page.locator('a[href^="/api/"]').count(), 0);
   assert.deepEqual(await region.locator('h2').allTextContents(), [
     'Agentic Workflow Automation',
     'Intelligent Customer Support',
@@ -125,19 +131,19 @@ async function checkSolutions(page: Page): Promise<void> {
   await active
     .getByRole('link', { name: 'Read More — Intelligent Customer Support' })
     .press('Enter');
-  await page.waitForURL('/solutions/ai-customer-service');
+  await page.waitForURL('/insights/ai-customer-service');
   await checkArticle(
     page,
     'Intelligent Customer Support',
     'ai-customer-service'
   );
-  await navigate(page, 'Solutions');
+  await navigate(page, 'Insights');
   await region.waitFor();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.locator('.reading-case').first().waitFor();
   assert.equal(await region.count(), 0);
-  await page.goto('/solutions?slug=missing');
-  await page.getByRole('heading', { name: 'Solutions', exact: true }).waitFor();
+  await page.goto('/insights?slug=missing');
+  await page.getByRole('heading', { name: 'Insights', exact: true }).waitFor();
   await checkPage(page);
   await page.setViewportSize({ width: 768, height: 320 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -154,17 +160,18 @@ async function checkSolutions(page: Page): Promise<void> {
   await page
     .getByRole('link', { name: 'Read More — Agentic Workflow Automation' })
     .click();
-  await page.waitForURL('/solutions/ai-work-agent');
+  await page.waitForURL('/insights/ai-work-agent');
   await checkArticle(page, 'Agentic Workflow Automation', 'ai-work-agent');
   await page.setViewportSize({ width: 320, height: 568 });
-  const direct = await page.goto('/solutions/google-cloud-compute-platform');
+  const direct = await page.goto('/insights/google-cloud-compute-platform');
   assert.equal(direct?.status(), 200);
+  assert.equal(direct?.request().redirectedFrom(), null);
   await checkArticle(
     page,
     'Elastic Application Hosting',
     'google-cloud-compute-platform'
   );
-  await navigate(page, 'Solutions');
+  await navigate(page, 'Insights');
 }
 
 async function checkBlackBackground(page: Page): Promise<void> {
@@ -213,7 +220,7 @@ async function checkArticle(
   assert.ok(await toggle.isVisible(), page.url());
   assert.equal(
     await page
-      .locator('article header, article nav, article a[href="/solutions"]')
+      .locator('article header, article nav, article a[href="/insights"]')
       .count(),
     0
   );
@@ -227,7 +234,7 @@ async function checkArticle(
   assert.equal(await page.title(), name + ' | DOGITECT');
   assert.equal(
     await page.locator('link[rel="canonical"]').getAttribute('href'),
-    'https://dogitect.com/solutions/' + slug
+    'https://dogitect.com/insights/' + slug
   );
   const download = page.getByRole('link', { name: 'Download PDF — ' + name });
   const button = await download.boundingBox();
@@ -362,26 +369,6 @@ async function checkProjects(page: Page): Promise<void> {
   await page.setViewportSize(MOBILE);
 }
 
-async function checkInsights(page: Page): Promise<void> {
-  await navigate(page, 'Insights');
-  const card = page.locator('a.insight-card').first();
-  await card.waitFor();
-  await checkPage(page);
-  const cover = await card.locator('img').boundingBox();
-  assert.ok(cover && Math.abs(cover.width - cover.height) < 1);
-  const path = await card.getAttribute('href');
-  assert.ok(path?.startsWith('/insights/'));
-  await card.click();
-  await page.locator('article .article-prose').first().waitFor();
-  await checkReadingColumn(page);
-  assert.equal(new URL(page.url()).pathname, path);
-  assert.equal(
-    await page.locator('link[rel="canonical"]').getAttribute('href'),
-    'https://dogitect.com' + path
-  );
-  await checkPage(page);
-}
-
 async function checkContact(page: Page): Promise<void> {
   await navigate(page, 'Contact');
   const submit = page.getByRole('button', { name: 'Send', exact: true });
@@ -505,9 +492,18 @@ async function verify(page: Page): Promise<void> {
     await toggle.evaluate((button) => button === document.activeElement)
   );
   await checkIntroduction(page);
-  await checkSolutions(page);
-  await checkProjects(page);
+  const apiRequests: string[] = [];
+  const trackApi = (request: Request): void => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/api/')) {
+      apiRequests.push(path);
+    }
+  };
+  page.on('request', trackApi);
   await checkInsights(page);
+  page.off('request', trackApi);
+  assert.deepEqual(apiRequests, []);
+  await checkProjects(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => {
     document.addEventListener('animationstart', (event) => {

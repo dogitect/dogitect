@@ -4,9 +4,7 @@
 
 import { ASSETS_ORIGIN, buildImageUrl } from '../src/shared/images';
 
-import { postsForBuild } from './insight-document';
-import { readInsightsSource } from './insights-source';
-import { readSolutionSource } from './solutions-source';
+import { readInsightSource } from './insights-source';
 import { imagePaths } from './build-images';
 
 const BUCKET = 'assets';
@@ -14,14 +12,11 @@ const ROOT = 'public';
 const AVIF = 'image/avif';
 
 async function main(): Promise<void> {
-  const { cases, errors } = await readSolutionSource();
+  const { cases, errors } = await readInsightSource();
   if (errors.length) {
     throw new Error(errors.join('\n'));
   }
-  const keys = imagePaths(
-    cases,
-    postsForBuild(await readInsightsSource(), false)
-  );
+  const keys = imagePaths(cases);
   if (keys.length === 0) {
     throw new Error('No AVIF originals found under public/images');
   }

@@ -12,7 +12,7 @@ import {
   type DocumentMeta,
   type PageKey,
 } from '../../shared/seo';
-import type { ContentSummary, InsightSummary } from '../../shared/content';
+import type { ContentSummary } from '../../shared/content';
 import { PageViews } from './page-view';
 import { SITE_DATA } from './site-data';
 
@@ -27,17 +27,13 @@ export class Seo {
 
   setPageSeo(key: PageKey): void {
     this.apply(
-      staticMeta(key, this.document.location.pathname, this.data.solutions),
+      staticMeta(key, this.document.location.pathname, this.data.insights),
       key !== 'notFound'
     );
   }
 
-  setInsightArticleSeo(post: InsightSummary): void {
-    this.apply(detailMeta({ post }), !post.draft);
-  }
-
-  setCaseSeo(solution: ContentSummary): void {
-    this.apply(detailMeta({ solution }));
+  setInsightArticleSeo(entry: ContentSummary): void {
+    this.apply(detailMeta(entry), !entry.draft);
   }
 
   private apply(page: DocumentMeta, track = true): void {
