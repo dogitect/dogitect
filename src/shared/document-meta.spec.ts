@@ -65,22 +65,22 @@ const HTML = `<!doctype html>
 describe('applyDocumentMeta', () => {
   it('replaces the homepage tags with the route', () => {
     const html = applyDocumentMeta(HTML, {
-      title: 'Solutions | DOGITECT',
+      title: 'Insights | DOGITECT',
       description: 'Selected architecture',
-      canonicalPath: '/solutions',
+      canonicalPath: '/insights',
       breadcrumbs: [
         { name: 'Home', path: '/' },
-        { name: 'Solutions', path: '/solutions' },
+        { name: 'Insights', path: '/insights' },
       ],
     });
 
-    expect(html).toContain('<title>Solutions | DOGITECT</title>');
+    expect(html).toContain('<title>Insights | DOGITECT</title>');
     expect(html).toContain('content="Selected architecture"');
-    expect(html).toContain('href="https://dogitect.com/solutions"');
+    expect(html).toContain('href="https://dogitect.com/insights"');
     expect(html).toContain(
-      'property="og:url" content="https://dogitect.com/solutions"'
+      'property="og:url" content="https://dogitect.com/insights"'
     );
-    expect(html).toContain('"name": "Solutions"');
+    expect(html).toContain('"name": "Insights"');
     expect(html).toContain('"@type": "Person"');
     expect(html).toContain('images/social-preview.avif');
     expect(html).not.toContain('content="Home description"');
@@ -90,7 +90,7 @@ describe('applyDocumentMeta', () => {
     const html = applyDocumentMeta(HTML, {
       title: 'A & B <case> | DOGITECT',
       description: 'Missing',
-      canonicalPath: '/solutions/missing',
+      canonicalPath: '/insights/missing',
       robots: 'noindex, nofollow',
       googlebot: 'noindex, nofollow',
       ogType: 'article',
@@ -110,7 +110,7 @@ describe('applyDocumentMeta', () => {
 });
 
 describe('route-specific structured data', () => {
-  it('removes the homepage FAQ and solution list and keeps the person', () => {
+  it('removes the homepage FAQ and insight list and keeps the person', () => {
     const html = `${HTML}
     <script type="application/ld+json">
       { "@type": "FAQPage" }

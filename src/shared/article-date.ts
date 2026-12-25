@@ -1,14 +1,11 @@
 // Copyright 2026 Leon Xia. MIT License.
 
-/** @fileoverview Calendar dates shared by Solutions and Insights. */
+/** @fileoverview Calendar dates for Insights. */
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Formats a validated `YYYY-MM-DD` date for the card and the reader. */
-export function formatArticleDate(
-  iso: string,
-  precision: 'month' | 'day'
-): string {
+/** Formats a validated `YYYY-MM-DD` date for an article. */
+export function formatArticleDate(iso: string): string {
   const date = parseDate(iso);
   if (!date) {
     return iso;
@@ -16,7 +13,7 @@ export function formatArticleDate(
   return date.toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'short',
-    day: precision === 'day' ? 'numeric' : undefined,
+    day: 'numeric',
     timeZone: 'UTC',
   });
 }

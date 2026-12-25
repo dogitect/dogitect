@@ -1,44 +1,60 @@
-@if (phase() === 'waiting') {
-  <p class="article insight-article__status" role="status">Loading article.</p>
-} @else if (phase() === 'missing') {
-  <app-not-found-view />
-} @else if (phase() === 'failed') {
-  <div class="article insight-article__status">
-    <p role="alert">Could not load this article.</p>
-    <button type="button" (click)="retry()">Try again</button>
-  </div>
-} @else {
+@if (summary(); as insight) {
   <article class="article">
-    @for (block of blocks(); track block.track) {
-      <!-- Copy the kind so @default never does not collapse this loop binding. -->
-      @let kind = block.type;
-      @switch (kind) {
-        @case ('html') {
+    <h1>{{ insight.title }}</h1>
+    @if (article.error()) {
+      <div class="insight__status">
+        <p role="alert">Could not load this insight.</p>
+        <button type="button" (click)="article.reload()">Try again</button>
+      </div>
+    } @else if (article.hasValue()) {
+      @let item = article.value();
+      <p class="insight__subtitle">{{ item.subtitle }}</p>
+      <p class="insight__updated">
+        Updated <time [attr.datetime]="item.updated">{{ updatedLabel() }}</time>
+      </p>
+      <app-optimized-image
+        [src]="item.imagePath"
+        [alt]="item.imageAlt"
+        aspectRatio="2 / 1"
+        sizes="(min-width: 960px) 53rem, (min-width: 768px) calc(100vw - 112px), calc(100vw - 40px)"
+        [priority]="true"
+        [fadeIn]="false"
+      />
+      @for (block of item.blocks; track $index) {
+        @if (block.type === 'html') {
           <app-article-prose [html]="block.html" [path]="articlePath()" />
-        }
-        @case ('image') {
-          <figure class="insight-article__figure">
-            <app-optimized-image
-              [src]="block.path"
+        } @else {
+          <figure class="insight__diagram" [attr.aria-label]="block.alt">
+            <img
+              [ngSrc]="
+                'content/insights/' + item.slug + '/diagram-' + $index + '.svg'
+              "
               [alt]="block.alt"
-              aspectRatio="16 / 9"
-              sizes="(min-width: 960px) 53rem, (min-width: 768px) calc(100vw - 112px), calc(100vw - 40px)"
+              [width]="block.width"
+              [height]="block.height"
+              disableOptimizedSrcset
             />
           </figure>
         }
-        @case ('figma') {
-          <figure class="insight-article__embed">
-            <iframe
-              [src]="block.src"
-              [title]="block.title"
-              allow="fullscreen"
-              referrerpolicy="strict-origin-when-cross-origin"
-              loading="lazy"
-            ></iframe>
-          </figure>
-        }
-        @default never;
       }
+    } @else {
+      <p class="insight__status" role="status">Loading insight.</p>
+    }
+    @if (!article.isLoading()) {
+      <footer class="insight__footer">
+        <a
+          [href]="pdf()"
+          download
+          [attr.aria-label]="'Download PDF — ' + insight.title"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+          </svg>
+          Download PDF
+        </a>
+      </footer>
     }
   </article>
+} @else {
+  <app-not-found-view />
 }

@@ -5,7 +5,7 @@
 import type { Routes, ResolveFn } from '@angular/router';
 import { staticMeta, pageTitle, STATIC_PAGES } from '../shared/seo';
 
-// Use a readable title while the selected case or post loads.
+// Use a readable title while the selected article loads.
 const detailTitle: ResolveFn<string> = (route) => {
   const slug = route.paramMap.get('slug') ?? '';
   return pageTitle(
@@ -24,16 +24,16 @@ export const routes: Routes = [
     children: [],
   },
   {
-    path: STATIC_PAGES.solutions.path.slice(1),
+    path: STATIC_PAGES.insights.path.slice(1),
     loadComponent: () =>
-      import('./features/solutions/solutions').then((m) => m.Solutions),
-    title: staticMeta('solutions').title,
+      import('./features/insights/insights').then((m) => m.Insights),
+    title: staticMeta('insights').title,
   },
   {
-    path: STATIC_PAGES.solutions.path.slice(1) + '/:slug',
+    path: STATIC_PAGES.insights.path.slice(1) + '/:slug',
     loadComponent: () =>
-      import('./features/solutions/solution-article').then(
-        (m) => m.SolutionArticle
+      import('./features/insights/insight-article').then(
+        (m) => m.InsightArticle
       ),
     title: detailTitle,
   },
@@ -59,20 +59,6 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/contact/contact').then((m) => m.Contact),
     title: staticMeta('contact').title,
-  },
-  {
-    path: STATIC_PAGES.insights.path.slice(1),
-    loadComponent: () =>
-      import('./features/insights/insights').then((m) => m.Insights),
-    title: staticMeta('insights').title,
-  },
-  {
-    path: STATIC_PAGES.insights.path.slice(1) + '/:slug',
-    loadComponent: () =>
-      import('./features/insights/insight-article').then(
-        (m) => m.InsightArticle
-      ),
-    title: detailTitle,
   },
   {
     path: STATIC_PAGES.privacy.path.slice(1),

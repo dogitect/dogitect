@@ -6,15 +6,13 @@ import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
 import sharp from 'sharp';
 import projects from '../content/projects/projects.json';
-import { readInsightsSource } from './insights-source';
 import { imagePaths } from './build-images';
-import { postsForBuild } from './insight-document';
 import { join } from 'node:path';
-import { isInsightCard } from '../src/shared/content';
+import { isInsightCase } from '../src/shared/content';
 import worker from '../workers/dogitect';
 import { ASSETS_ORIGIN } from '../src/shared/images';
-import { isSolutionFile } from '../src/shared/solution-article';
-import { readSolutionSource } from './solutions-source';
+import { isInsightFile } from '../src/shared/insight-article';
+import { readInsightSource } from './insights-source';
 
 const DIST = 'dist/dogitect/browser';
 const ORIGIN = 'https://dogitect.com';
@@ -53,7 +51,7 @@ async function document(path: string, status: number): Promise<string> {
     path
   );
   assert.doesNotMatch(html, /"@type":\s*"FAQPage"/);
-  if (path !== '/solutions') {
+  if (path !== '/insights') {
     assert.doesNotMatch(html, /"@type":\s*"ItemList"/);
   }
   const image = html.match(/property="og:image" content="([^"]+)"/)?.[1];
@@ -100,20 +98,19 @@ assert.ok(
   compressedBytes <= 115_000,
   'Initial JavaScript and CSS exceed 115 kB gzipped'
 );
-const { cases, errors } = await readSolutionSource();
+const { cases, errors } = await readInsightSource();
 assert.deepEqual(errors, []);
-const solutionUrls = cases.map(({ slug }) => `${ORIGIN}/solutions/${slug}`);
+const insightUrls = cases.map(({ slug }) => `${ORIGIN}/insights/${slug}`);
 const sitemap = await Bun.file(join(DIST, 'sitemap.xml')).text();
 assert.doesNotMatch(
   sitemap,
   /<loc>https:\/\/dogitect\.com\/(?:projects\/|blog\b)/
 );
 for (const [path, name] of [
-  ['/solutions', 'Solutions'],
+  ['/insights', 'Insights'],
   ['/projects', 'Projects'],
   ['/about', 'About'],
   ['/contact', 'Contact'],
-  ['/insights', 'Insights'],
 ]) {
   const html = await document(path, 200);
   assert.ok(html.includes(`<title>${name} | DOGITECT</title>`));
@@ -141,10 +138,10 @@ for (const path of [
 }
 assert.deepEqual(
   Array.from(
-    sitemap.matchAll(/<loc>([^<]+\/solutions\/[^<]+)<\/loc>/g),
+    sitemap.matchAll(/<loc>([^<]+\/insights\/[^<]+)<\/loc>/g),
     (match) => match[1]
   ),
-  solutionUrls
+  insightUrls
 );
 function schemaBlocks(html: string): string[] {
   return Array.from(
@@ -170,21 +167,21 @@ assert.equal(
   schemas.find((schema) => schema['@type'] === 'WebSite')?.author.jobTitle,
   jobTitle
 );
-const lists = schemaBlocks(await document('/solutions', 200))
+const lists = schemaBlocks(await document('/insights', 200))
   .map((text) => JSON.parse(text))
   .filter((schema) => schema['@type'] === 'ItemList');
 assert.equal(lists.length, 1);
 const [list] = lists;
-assert.equal(list.name, 'Solutions');
+assert.equal(list.name, 'Insights');
 assert.equal(list.numberOfItems, cases.length);
 assert.equal(list.itemListElement.length, cases.length);
-for (const [i, solution] of cases.entries()) {
+for (const [i, insight] of cases.entries()) {
   const entry = list.itemListElement[i];
   assert.equal(entry.position, i + 1);
-  assert.equal(entry.item.url, solutionUrls[i]);
+  assert.equal(entry.item.url, insightUrls[i]);
   assert.equal(entry.item.creator.jobTitle, jobTitle);
-  assert.equal(entry.item.name, solution.title);
-  assert.equal(entry.item.description, solution.description);
+  assert.equal(entry.item.name, insight.title);
+  assert.equal(entry.item.description, insight.description);
 }
 assert.match(
   home,
@@ -215,29 +212,34 @@ for (const candidate of responsiveHero.split(', ')) {
 }
 assert.ok(responsiveHero.includes(`${ASSETS_ORIGIN}/images/bg.avif `));
 
-for (const solution of cases) {
-  const path = `/solutions/${solution.slug}`;
+for (const insight of cases) {
+  const path = `/insights/${insight.slug}`;
   const html = await document(path, 200);
-  assert.ok(html.includes(`<title>${solution.title} | DOGITECT</title>`), path);
+  assert.ok(html.includes(`<title>${insight.title} | DOGITECT</title>`), path);
   assert.ok(html.includes(`rel="canonical" href="${ORIGIN}${path}"`), path);
   assert.ok(
     html.includes(
-      `property="og:image" content="${ASSETS_ORIGIN}/${solution.imagePath}"`
+      `property="og:image" content="${ASSETS_ORIGIN}/${insight.imagePath}"`
     ),
     path
   );
-  assert.ok(await Bun.file(join('public', solution.imagePath)).exists());
+  assert.ok(await Bun.file(join('public', insight.imagePath)).exists());
   const article: unknown = await Bun.file(
-    join(DIST, 'content/solutions', solution.slug, 'article.json')
+    join(DIST, 'content/insights', insight.slug, 'article.json')
   ).json();
-  assert.ok(isSolutionFile(article, solution.slug), path);
-  assert.equal(article.title, solution.title);
-  assert.equal(article.imagePath, solution.imagePath);
+  assert.ok(isInsightFile(article, insight.slug), path);
+  assert.equal(article.title, insight.title);
+  assert.equal(article.imagePath, insight.imagePath);
   const metadata = schemaBlocks(html)
     .map((text) => JSON.parse(text))
     .find((item) => item['@type'] === 'Article');
   assert.equal(metadata.headline, article.title);
   assert.equal(metadata.dateModified, article.updated);
+  assert.ok(html.includes('property="og:url" content="' + ORIGIN + path + '"'));
+  assert.ok(!html.includes('id="hero-lcp"'));
+  assert.notEqual(metadata.isAccessibleForFree, false);
+  assert.ok(article.blocks.some((block) => block.type === 'html'));
+  assert.doesNotMatch(JSON.stringify(article), /\.pdf\b/i);
   assert.equal(metadata.author.url, ORIGIN + '/about');
   assert.ok(
     html.includes(
@@ -258,8 +260,8 @@ for (const solution of cases) {
     if (block.type === 'mermaid') {
       const file = join(
         DIST,
-        'content/solutions',
-        solution.slug,
+        'content/insights',
+        insight.slug,
         'diagram-' + index + '.svg'
       );
       const svg = await Bun.file(file).text();
@@ -272,31 +274,22 @@ for (const solution of cases) {
 const posts: unknown = await Bun.file(
   join(DIST, 'content/insights/index.json')
 ).json();
-assert.ok(Array.isArray(posts) && posts.every(isInsightCard));
-for (const post of posts) {
-  assert.ok(!post.draft, 'Drafts stay out of the production index');
-  const html = await document(`/insights/${post.slug}`, 200);
-  const metadata = schemaBlocks(html)
-    .map((text) => JSON.parse(text))
-    .find((item) => item['@type'] === 'Article');
-  assert.equal(metadata.headline, post.title);
-  assert.equal(metadata.datePublished, post.date);
-  assert.ok(sitemap.includes(`<loc>${ORIGIN}/insights/${post.slug}</loc>`));
-  assert.ok(
-    html.includes(`property="og:url" content="${ORIGIN}/insights/${post.slug}"`)
-  );
-  assert.ok(
-    !html.includes('id="hero-lcp"'),
-    'The article does not preload the homepage hero'
-  );
-}
-const sources = await readInsightsSource();
-const published = postsForBuild(sources, false);
+assert.ok(Array.isArray(posts) && posts.every(isInsightCase));
+assert.deepEqual(posts, cases);
+assert.ok(posts.every((post) => !post.draft));
+assert.ok(!sitemap.includes('/solutions'));
+assert.deepEqual(Array.from(new Bun.Glob('**/*.pdf').scanSync(DIST)), []);
 assert.deepEqual(
-  posts.map((post) => post.slug),
-  published.map((post) => post.slug)
+  Array.from(new Bun.Glob('content/solutions/**').scanSync(DIST)),
+  []
 );
-const uploads = imagePaths(cases, published);
+assert.ok(!JSON.stringify(navigation).includes('/solutions'));
+for (const suffix of ['', ...cases.map((item) => '/' + item.slug)]) {
+  await document('/solutions' + suffix, 404);
+  await document('/solutions' + suffix + '/?ref=test', 404);
+}
+const sources = (await readInsightSource(true)).cases;
+const uploads = imagePaths(cases);
 for (const project of projects) {
   assert.ok(!sitemap.includes(`https://github.com/${project.repository}`));
   assert.ok(uploads.includes(project.artwork));
@@ -306,19 +299,21 @@ for (const project of projects) {
   assert.ok(Array.from(new Bun.Glob(variants).scanSync(DIST)).length > 0);
 }
 for (const draft of sources.filter((post) => post.draft)) {
-  const dir = `insights/${draft.slug}/`;
-  assert.ok(!uploads.some((key) => key.startsWith('images/' + dir)));
+  assert.ok(!uploads.includes(draft.imagePath));
   assert.ok(
-    !home.includes(dir) && !sitemap.includes(`/insights/${draft.slug}</loc>`)
+    !home.includes(draft.slug) &&
+      !sitemap.includes('/insights/' + draft.slug + '</loc>')
   );
   assert.ok(
     !(await Bun.file(
-      join(DIST, `content/insights/${draft.slug}.json`)
+      join(DIST, 'content/insights', draft.slug, 'article.json')
     ).exists())
   );
   assert.equal(
     Array.from(
-      new Bun.Glob('images-responsive/' + dir + '**/*.avif').scanSync(DIST)
+      new Bun.Glob(
+        'images-responsive/solutions/' + draft.slug + '/*.avif'
+      ).scanSync(DIST)
     ).length,
     0
   );

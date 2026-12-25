@@ -1,6 +1,6 @@
 // Copyright 2026 Leon Xia. MIT License.
 
-/** @fileoverview Shared Markdown parsing and HTML sanitization for both article types. */
+/** @fileoverview Markdown parsing and HTML sanitization for Insights. */
 
 import type { Root, RootContent } from 'mdast';
 import rehypeSanitize, { defaultSchema, type Options } from 'rehype-sanitize';

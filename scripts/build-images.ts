@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import sharp, { type Sharp } from 'sharp';
+import type { InsightCase } from '../src/shared/content';
 import projects from '../content/projects/projects.json';
 import {
   ABOUT_IMAGE_PATH,
@@ -13,13 +14,9 @@ import {
   ASSETS_ORIGIN,
   buildImageUrl,
   type ImageCandidate,
-  DEFAULT_INSIGHT_COVER,
   SOCIAL_PREVIEW_PATH,
   type ImageSize,
 } from '../src/shared/images';
-
-import type { InsightDocument } from './insight-document';
-import type { SolutionCase } from '../src/shared/content';
 
 const PROJECT_ARTWORK = projects.map((project) => project.artwork);
 const PHOTO_WIDTHS = [640, 960, 1600];
@@ -59,40 +56,28 @@ async function generateCandidates(
 }
 
 /** Use the same published originals for the responsive build and R2 upload. */
-export function imagePaths(
-  cases: readonly SolutionCase[],
-  posts: readonly InsightDocument[]
-): string[] {
+export function imagePaths(cases: readonly InsightCase[]): string[] {
   return Array.from(
     new Set([
       HERO_IMAGE_PATH,
       ABOUT_IMAGE_PATH,
       SOCIAL_PREVIEW_PATH,
       'images/logo.avif',
-      DEFAULT_INSIGHT_COVER,
       ...cases.map((item) => item.imagePath),
       ...PROJECT_ARTWORK,
-      ...posts.flatMap((post) => post.imagePaths),
     ])
   ).sort();
 }
 
 /** Generates hashed AVIF variants and records original image dimensions. */
-export async function buildImages(
-  cases: readonly SolutionCase[],
-  posts: readonly InsightDocument[]
-): Promise<{
+export async function buildImages(cases: readonly InsightCase[]): Promise<{
   images: Record<string, readonly ImageCandidate[]>;
   sizes: Record<string, ImageSize>;
 }> {
   const images: Record<string, readonly ImageCandidate[]> = {};
   const sizes: Record<string, ImageSize> = {};
-  const covers = new Set([
-    DEFAULT_INSIGHT_COVER,
-    ...PROJECT_ARTWORK,
-    ...posts.map((post) => post.cover),
-  ]);
-  for (const path of imagePaths(cases, posts)) {
+  const covers = new Set([...PROJECT_ARTWORK]);
+  for (const path of imagePaths(cases)) {
     const widths = covers.has(path)
       ? COVER_WIDTHS
       : path === HERO_IMAGE_PATH ||

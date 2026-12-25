@@ -1,8 +1,8 @@
 // Copyright 2026 Leon Xia. MIT License.
 
 /**
- * @fileoverview Loads the prebuilt solution cases from `cases.json`.
- * Case order and text are compiled from `content/solutions` before the app builds.
+ * @fileoverview Loads the prebuilt insight cases from `index.json`.
+ * Case order and text are compiled from `content/insights` before the app builds.
  */
 
 import { httpResource, type HttpResourceRef } from '@angular/common/http';
@@ -13,22 +13,22 @@ import {
   isDevMode,
   Service,
 } from '@angular/core';
-import { isSolutionCase, type SolutionCase } from '../../../shared/content';
+import { isInsightCase, type InsightCase } from '../../../shared/content';
 
-const CASES_URL = 'content/solutions/cases.json';
-const LOAD_ERROR = 'Could not load solutions.';
+const CASES_URL = 'content/insights/index.json';
+const LOAD_ERROR = 'Could not load insights.';
 
-/** Cached solution cases for the Solutions page. */
+/** Cached insight cases for the Insights page. */
 @Service()
-export class SolutionsStore {
+export class InsightsStore {
   /** Cases in authored order. */
-  readonly cases: HttpResourceRef<readonly SolutionCase[]> = httpResource<
-    readonly SolutionCase[]
+  readonly cases: HttpResourceRef<readonly InsightCase[]> = httpResource<
+    readonly InsightCase[]
   >(() => CASES_URL, {
     defaultValue: [],
-    parse: (value: unknown): readonly SolutionCase[] => {
-      if (!Array.isArray(value) || !value.every(isSolutionCase)) {
-        throw new Error('Invalid solutions');
+    parse: (value: unknown): readonly InsightCase[] => {
+      if (!Array.isArray(value) || !value.every(isInsightCase)) {
+        throw new Error('Invalid insights');
       }
       return value;
     },
@@ -52,7 +52,7 @@ export class SolutionsStore {
     effect(() => {
       const error = this.cases.error();
       if (error && isDevMode()) {
-        console.warn('SolutionsStore: Failed to load cases', error);
+        console.warn('InsightsStore: Failed to load cases', error);
       }
     });
   }

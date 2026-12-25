@@ -6,7 +6,7 @@ import {
   buildImageUrl,
   buildSrcset,
   HERO_IMAGE_PATH,
-  solutionStillPath,
+  insightStillPath,
   stampIndexHtml,
 } from './images';
 
@@ -53,9 +53,9 @@ describe('buildSrcset', () => {
   });
 });
 
-describe('solutionStillPath', () => {
+describe('insightStillPath', () => {
   it('addresses the case still under images', () => {
-    expect(solutionStillPath('inference-platform')).toBe(
+    expect(insightStillPath('inference-platform')).toBe(
       'images/solutions/inference-platform.avif'
     );
   });

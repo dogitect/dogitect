@@ -23,7 +23,7 @@ describe('GA4 page views', () => {
       slug: 'first-note',
       title: 'Cloud architecture',
       description: 'First note',
-      date: '2026-11-01',
+      updated: '2026-11-01',
     });
     seo.setPageSeo('insights');
     expect(gtag).toHaveBeenCalledTimes(3);
@@ -56,7 +56,7 @@ describe('GA4 page views', () => {
     seo.setInsightArticleSeo({
       slug: 'internal',
       title: 'Draft',
-      date: '2026-11-01',
+      updated: '2026-11-01',
       description: 'Unpublished',
       draft: true,
     });

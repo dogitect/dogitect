@@ -1,117 +1,215 @@
 // Copyright 2026 Leon Xia. MIT License.
 
+@use "../../../styles/responsive" as responsive;
+
 .insights {
-  min-height: 100dvh;
-  padding: 7rem var(--space-xl) var(--space-4xl);
+  position: relative;
   background: var(--color-background);
+}
 
-  @media (max-width: 767px) {
-    padding: 6rem var(--space-md) var(--space-3xl);
+.scroll-spacer {
+  position: relative;
+  pointer-events: none;
+}
+
+.cards-viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+
+  &:focus-visible {
+    outline-offset: -3px;
   }
 }
 
-.insights__empty {
-  max-width: 72rem;
-  margin: 0 auto;
-  color: var(--color-on-surface-variant);
+.insight-slide {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: var(--color-background);
+  transition: box-shadow 0.3s ease;
 }
 
-.insights__grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-3xl) var(--space-lg);
-  max-width: 72rem;
-  margin: 0 auto;
+.insight-slide__background {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-surface);
 
-  @media (min-width: 768px) {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  @media (min-width: 1100px) {
-    grid-template-columns: 1fr 1fr 1fr;
+  app-optimized-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    --optimized-image-height: 100%;
   }
 }
 
-.insight-card {
+.insight-slide__content {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
+  width: 50%;
   min-width: 0;
-  color: inherit;
-  text-decoration: none;
-  background: var(--color-card);
-  border: none;
-  transition:
-    transform var(--duration-normal) ease,
-    background-color var(--duration-normal) ease;
+  padding: 2rem 2.25rem 3.5rem 3.5rem;
 
-  &:hover {
-    transform: translateY(-4px);
-    background: var(--color-card-hover);
+  @include responsive.tablet-down {
+    padding: 2rem 1.5rem 3.25rem 2.25rem;
+  }
+
+  @media (orientation: portrait) {
+    width: 45%;
+  }
+}
+
+.insight-slide[data-insight="ai-work-agent"] {
+  --optimized-image-position: right center;
+}
+
+.insight-slide[data-insight="google-cloud-compute-platform"] {
+  --optimized-image-position: 60% center;
+}
+
+.insight-slide__title {
+  margin: 0 0 var(--space-sm);
+  color: var(--color-on-background);
+  font-size: var(--font-size-title);
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.insight-slide__subtitle {
+  max-width: 28em;
+  margin: 0 0 var(--space-md);
+  color: var(--color-on-surface);
+  font-size: var(--font-size-subtitle);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.insight-slide__description {
+  max-width: 50ch;
+  margin: 0;
+  color: color-mix(
+    in srgb,
+    var(--color-on-surface),
+    var(--color-on-surface-variant)
+  );
+}
+
+.insight-slide__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 220px;
+  min-height: 52px;
+  margin-top: 1.5rem;
+  padding: 0.25em 0;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  color: var(--color-on-background);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:any-link:hover {
+    border-color: var(--color-on-background);
+    color: var(--color-background);
+    background: var(--color-on-background);
   }
 
   &:focus-visible {
-    outline: 1px solid var(--color-glass-border-hover);
-    outline-offset: 4px;
+    outline: 2px solid var(--color-on-background);
+    outline-offset: 3px;
+  }
+
+  @include responsive.phone-only {
+    min-height: 48px;
+    margin-top: 1.25rem;
   }
 }
 
-.insight-card__cover {
-  display: block;
-  width: 100%;
-  overflow: hidden;
-  background: var(--color-card);
-  --optimized-image-bg: var(--color-card);
-}
-
-.insight-card__body {
+.nav-indicator {
+  position: fixed;
+  top: 50%;
+  right: calc(2.75rem + env(safe-area-inset-right, 0px));
+  z-index: 100;
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: var(--space-sm);
-  padding: var(--space-lg);
-}
-
-.insight-card__meta {
-  display: flex;
   align-items: center;
-  gap: var(--space-sm);
-  margin: 0;
-  color: var(--color-on-surface-variant);
-  font-size: var(--font-size-sm);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.insight-card__draft {
-  padding: 0 0.25rem;
-  border: 1px solid var(--color-glass-border);
-  line-height: 1.5;
-}
-
-.insight-card__title {
-  margin: 0;
-  color: var(--color-on-background);
-}
-
-.insight-card__description {
-  margin: 0;
-  overflow-wrap: anywhere;
+  gap: 0.35rem;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: 0.12em;
   color: var(--color-on-surface);
+  transform: translateY(-50%);
 }
 
-.insight-card__date {
-  margin: auto 0 0;
-  padding-top: var(--space-md);
-  color: var(--color-on-surface-variant);
-  font-size: var(--font-size-sm);
+.nav-indicator__current {
+  color: var(--color-on-background);
+  line-height: 1;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .insight-card {
-    transition: none;
+.nav-indicator__separator,
+.nav-indicator__total {
+  line-height: 1;
+}
+
+.nav-indicator__separator {
+  margin: 0;
+}
+
+.insights--reading {
+  max-width: 56rem;
+  margin-inline: auto;
+  padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+}
+
+.reading-case__media {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  --optimized-image-position: 90% center;
+  background: var(--color-surface);
+
+  app-optimized-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    --optimized-image-height: 100%;
+  }
+}
+
+.reading-case__copy {
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem 1.25rem 2.5rem;
+  padding-left: calc(1.25rem + env(safe-area-inset-left, 0px));
+  padding-right: calc(1.25rem + env(safe-area-inset-right, 0px));
+
+  @include responsive.tablet-up {
+    // Keep the full-width article link clear of the fixed signature.
+    padding-inline: 3.5rem;
   }
 
-  .insight-card:hover {
-    transform: none;
+  .insight-slide__action {
+    width: 100%;
+  }
+}
+
+.insights__status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  p {
+    margin: 0;
   }
 }

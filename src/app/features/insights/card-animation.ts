@@ -2,7 +2,7 @@
 
 /**
  * @fileoverview Pure helpers that compute per-card transform/opacity/z-index
- * styles for the scroll-driven stack used on the Solutions pages.
+ * styles for the scroll-driven stack used on the Insights pages.
  */
 
 export interface CardStyle {

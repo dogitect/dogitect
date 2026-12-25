@@ -1,18 +1,31 @@
 // Copyright 2026 Leon Xia. MIT License.
 
+import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { readSolutionSource } from './solutions-source';
+import { readInsightSource } from './insights-source';
 
-describe('readSolutionSource', () => {
-  it('reads the three AI and cloud solutions in presentation order', async () => {
-    const source = await readSolutionSource();
+describe('readInsightSource', () => {
+  it('reads the three AI and cloud insights in presentation order', async () => {
+    const source = await readInsightSource();
 
     expect(source.errors).toEqual([]);
-    expect(source.solutions).toEqual([
+    expect(source.insights).toEqual([
       'ai-work-agent',
       'ai-customer-service',
       'google-cloud-compute-platform',
     ]);
+    const endings = [
+      'Decide when to expand the pilot',
+      'Measure resolution beyond the chat',
+      'Rehearse the opening minute',
+    ];
+    expect(source.articles).toHaveLength(endings.length);
+    for (const [index, { article }] of source.articles.entries()) {
+      const last = article.blocks.at(-1);
+      expect(last?.type === 'html' && last.html).toContain(endings[index]);
+    }
     expect(source.cases).toEqual([
       {
         slug: 'ai-work-agent',
@@ -48,5 +61,33 @@ describe('readSolutionSource', () => {
           'Blue network cables run alongside rows of active servers in a data centre.',
       },
     ]);
+  });
+
+  it('keeps drafts out of the published catalog and article files', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'insight-catalog-'));
+    try {
+      const source = await readFile(
+        'content/insights/ai-work-agent/article.md',
+        'utf8'
+      );
+      await mkdir(join(dir, 'draft'));
+      await writeFile(
+        join(dir, 'insights.json'),
+        JSON.stringify({ insights: ['draft'] })
+      );
+      await writeFile(
+        join(dir, 'draft/article.md'),
+        source.replace('---', '---\ndraft: true')
+      );
+      const published = await readInsightSource(false, dir);
+      expect(published.errors).toEqual([]);
+      expect(published.cases).toEqual([]);
+      expect(published.articles).toEqual([]);
+      const preview = await readInsightSource(true, dir);
+      expect(preview.cases[0]?.draft).toBe(true);
+      expect(preview.articles[0]?.article.slug).toBe('draft');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

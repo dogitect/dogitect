@@ -6,23 +6,20 @@
 import { readdir, stat } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import {
-  solutionStillPath,
-  DEFAULT_INSIGHT_COVER,
+  insightStillPath,
   HERO_IMAGE_PATH,
   SOCIAL_PREVIEW_PATH,
   ABOUT_IMAGE_PATH,
 } from '../src/shared/images';
 import projects from '../content/projects/projects.json';
-import { readInsightsSource } from './insights-source';
 import { MAX_IMAGE_BYTES, SOURCE_EXTENSIONS, walkFiles } from './image-library';
-import { readSolutionSource } from './solutions-source';
+import { readInsightSource } from './insights-source';
 
 const PUBLIC_DIR = 'public';
 const IMAGES_DIR = join(PUBLIC_DIR, 'images');
 const REQUIRED_IMAGES = [
   HERO_IMAGE_PATH,
   SOCIAL_PREVIEW_PATH,
-  DEFAULT_INSIGHT_COVER,
   'images/logo.avif',
   ABOUT_IMAGE_PATH,
 ];
@@ -87,40 +84,40 @@ async function validateReferencedImage(
   }
 }
 
-async function validateSolutions(): Promise<readonly string[] | null> {
-  console.log('\nValidating solutions.json...');
-  const source = await readSolutionSource();
+async function validateInsights(): Promise<readonly string[] | null> {
+  console.log('\nValidating insights.json...');
+  const source = await readInsightSource();
   for (const message of source.errors) {
     error(message);
   }
-  if (!source.solutions) {
+  if (!source.insights) {
     return null;
   }
-  ok(`solutions.json has ${source.solutions.length} cases`);
+  ok(`insights.json has ${source.insights.length} cases`);
 
-  console.log('\nValidating solution articles...');
-  for (const solution of source.solutions) {
+  console.log('\nValidating insight articles...');
+  for (const insight of source.insights) {
     const before = errors.length;
     const metadataFailed = source.errors.some(
       (message) =>
-        message.startsWith(`${solution}:`) || message.startsWith(`${solution}/`)
+        message.startsWith(`${insight}:`) || message.startsWith(`${insight}/`)
     );
-    await validateReferencedImage(solutionStillPath(solution), solution);
+    await validateReferencedImage(insightStillPath(insight), insight);
     if (!metadataFailed && errors.length === before) {
-      ok(`${solution}/article.md`);
+      ok(`${insight}/article.md`);
     }
   }
 
   const directoryFailed = source.errors.some(
     (message) =>
-      message === 'solutions content directory not found' ||
-      message.endsWith('not listed in solutions.json') ||
+      message === 'insights content directory not found' ||
+      message.endsWith('not listed in insights.json') ||
       message.endsWith('no directory found')
   );
   if (!directoryFailed) {
     ok('Directory cross-check complete');
   }
-  return source.solutions;
+  return source.insights;
 }
 
 async function validateProjects(): Promise<void> {
@@ -152,19 +149,19 @@ async function validateProjects(): Promise<void> {
 }
 
 async function validateCaseLibraries(
-  solutions: readonly string[]
+  insights: readonly string[]
 ): Promise<void> {
   console.log('\nValidating case stills...');
   const before = errors.length;
 
   await expectExactFiles(
     join(IMAGES_DIR, 'solutions'),
-    new Set(solutions.map((solution) => `${solution}.avif`)),
+    new Set(insights.map((insight) => `${insight}.avif`)),
     'case stills'
   );
 
   if (errors.length === before) {
-    ok('Case stills match solutions.json');
+    ok('Case stills match insights.json');
   }
 }
 
@@ -231,21 +228,14 @@ async function main(): Promise<void> {
   await validateRequiredImages();
   await validateImageLibrary();
 
-  const solutions = await validateSolutions();
-  if (!solutions) {
+  const insights = await validateInsights();
+  if (!insights) {
     console.error(`\n✗ ${errors.length} validation error(s) found.\n`);
     process.exit(1);
   }
 
-  await validateCaseLibraries(solutions);
+  await validateCaseLibraries(insights);
   await validateProjects();
-  try {
-    const posts = await readInsightsSource();
-    ok(`${posts.length} article(s) checked`);
-  } catch (err) {
-    error(err instanceof Error ? err.message : String(err));
-  }
-
   console.log('');
   if (errors.length > 0) {
     console.error(`\n✗ ${errors.length} validation error(s) found.\n`);

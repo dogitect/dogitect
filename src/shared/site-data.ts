@@ -7,11 +7,11 @@ import type {
 } from './images';
 import { isContentSummary, type ContentSummary } from './content';
 
-/** Build-time image and solution data embedded in the document shell. */
+/** Build-time image and insight data embedded in the document shell. */
 export interface SiteData {
   readonly images: ResponsiveImageManifest;
   readonly sizes: Readonly<Record<string, ImageSize>>;
-  readonly solutions: readonly ContentSummary[];
+  readonly insights: readonly ContentSummary[];
 }
 
 function isImageSize(value: unknown): value is ImageSize {
@@ -49,8 +49,8 @@ function isSiteData(value: unknown): value is SiteData {
     ) &&
     isRecord(value['sizes']) &&
     Object.values(value['sizes']).every(isImageSize) &&
-    Array.isArray(value['solutions']) &&
-    value['solutions'].every(isContentSummary)
+    Array.isArray(value['insights']) &&
+    value['insights'].every(isContentSummary)
   );
 }
 

@@ -24,7 +24,7 @@ describe('Seo', () => {
           useValue: {
             images: {},
             sizes: {},
-            solutions: [
+            insights: [
               {
                 slug: 'example',
                 title: 'Example',
@@ -49,9 +49,9 @@ describe('Seo', () => {
     it('should update title for non-homepage', () => {
       const spy = vi.spyOn(title, 'setTitle');
 
-      service.setPageSeo('solutions');
+      service.setPageSeo('insights');
 
-      expect(spy).toHaveBeenCalledWith('Solutions | DOGITECT');
+      expect(spy).toHaveBeenCalledWith('Insights | DOGITECT');
     });
 
     it('should not append suffix for homepage', () => {
@@ -67,7 +67,7 @@ describe('Seo', () => {
     it('should update meta description', () => {
       const spy = vi.spyOn(meta, 'updateTag');
 
-      service.setCaseSeo({
+      service.setInsightArticleSeo({
         slug: 'example',
         title: 'Example',
         description: 'Custom description',
@@ -82,7 +82,7 @@ describe('Seo', () => {
     it('should update Open Graph tags', () => {
       const spy = vi.spyOn(meta, 'updateTag');
 
-      service.setPageSeo('solutions');
+      service.setPageSeo('insights');
 
       expect(spy).toHaveBeenCalledWith(
         expect.objectContaining({ property: 'og:title' })
@@ -105,7 +105,7 @@ describe('Seo', () => {
     });
   });
 
-  it('replaces Worker breadcrumbs and shows the case list only on Solutions', () => {
+  it('replaces Worker breadcrumbs and shows the case list only on Insights', () => {
     const original = document.head.innerHTML;
     try {
       const html = applyDocumentMeta(
@@ -131,7 +131,7 @@ describe('Seo', () => {
         );
       service.setPageSeo('home');
       expect(types()).toEqual([]);
-      service.setPageSeo('solutions');
+      service.setPageSeo('insights');
       expect(types().sort()).toEqual(['BreadcrumbList', 'ItemList']);
       service.setPageSeo('about');
       expect(types()).toEqual(['BreadcrumbList']);
@@ -146,12 +146,12 @@ describe('Seo', () => {
   });
 
   describe('setPageSeo', () => {
-    it('should set Solutions SEO correctly', () => {
+    it('should set Insights SEO correctly', () => {
       const titleSpy = vi.spyOn(title, 'setTitle');
 
-      service.setPageSeo('solutions');
+      service.setPageSeo('insights');
 
-      expect(titleSpy).toHaveBeenCalledWith('Solutions | DOGITECT');
+      expect(titleSpy).toHaveBeenCalledWith('Insights | DOGITECT');
     });
 
     it('should set Contact SEO correctly', () => {
@@ -163,7 +163,7 @@ describe('Seo', () => {
     });
 
     it('drops case schema when a static page replaces it', () => {
-      service.setCaseSeo({
+      service.setInsightArticleSeo({
         slug: 'ai-work-agent',
         title: 'Agentic Workflow Automation',
         description: 'An AI assistant.',
@@ -188,7 +188,7 @@ describe('Seo', () => {
     it('should set case SEO from the case itself', () => {
       const titleSpy = vi.spyOn(title, 'setTitle');
 
-      service.setCaseSeo({
+      service.setInsightArticleSeo({
         slug: 'ai-work-agent',
         title: 'Agentic Workflow Automation',
         description: 'Coordinate tasks across business tools.',

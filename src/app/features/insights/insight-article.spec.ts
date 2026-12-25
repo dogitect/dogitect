@@ -1,210 +1,186 @@
 // Copyright 2026 Leon Xia. MIT License.
 
-import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
-import { assert, describe, it, expect, beforeEach, afterEach } from 'vitest';
-import type { InsightFile } from '../../../shared/content';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { assert, afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { SITE_DATA } from '../../core/site-data';
 import { InsightArticle } from './insight-article';
+
+const agent = {
+  slug: 'ai-work-agent',
+  title: 'Agentic Workflow Automation',
+  description: 'Plan a change.',
+  subtitle: 'AI agents for enterprise workflows.',
+  imagePath: 'images/solutions/ai-work-agent.avif',
+};
+const article = {
+  ...agent,
+  updated: '2026-01-01',
+  imageAlt: 'An operations specialist reviews a workflow on a monitor.',
+  blocks: [
+    { type: 'html', html: '<h2>Reference architecture</h2>' },
+    { type: 'mermaid', alt: 'Workflow orchestrator', width: 420, height: 320 },
+    {
+      type: 'html',
+      html: '<h2>How the workflow starts</h2><p>Check the order.</p>',
+    },
+  ],
+};
+const support = {
+  slug: 'ai-customer-service',
+  title: 'Intelligent Customer Support',
+  description: 'Answer a question.',
+};
+const url = 'content/insights/ai-work-agent/article.json';
 
 describe('InsightArticle', () => {
   let fixture: ComponentFixture<InsightArticle>;
   let http: HttpTestingController;
+  let host: HTMLElement;
 
-  function postFile(slug: string, body: string): InsightFile {
-    return {
-      slug,
-      title: slug,
-      description: 'A note.',
-      date: '2026-01-01',
-      categories: ['Hello'],
-      draft: false,
-      blocks: [{ type: 'html', html: `<p>${body}</p>` }],
-    };
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: SITE_DATA,
+          useValue: { insights: [agent, support], images: {}, sizes: {} },
+        },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(InsightArticle);
+    host = fixture.nativeElement;
+  });
+
+  afterEach(() => http.verify());
+
+  function navigate(slug: string): void {
+    fixture.componentRef.setInput('slug', slug);
+    TestBed.tick();
   }
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [InsightArticle],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
-    }).compileComponents();
-
-    http = TestBed.inject(HttpTestingController);
-  });
-
-  afterEach(() => {
-    http.verify();
-  });
-
-  it('waits without a request until a slug is bound', async () => {
-    fixture = TestBed.createComponent(InsightArticle);
+  it('shows the requested title while loading and renders the complete article with its PDF', async () => {
+    navigate(agent.slug);
+    expect(host.querySelector('h1')?.textContent).toBe(agent.title);
+    expect(host.querySelector('[role="status"]')).toBeTruthy();
+    expect(host.querySelector('a[download]')).toBeNull();
+    expect(document.title).toBe('Agentic Workflow Automation | DOGITECT');
+    http.expectOne(url).flush(article);
     await fixture.whenStable();
-
-    http.expectNone(() => true);
-    expect(fixture.nativeElement.textContent).toContain('Loading article.');
-  });
-
-  it('renders the note for the current slug', async () => {
-    fixture = TestBed.createComponent(InsightArticle);
-    fixture.componentRef.setInput('slug', 'hello-world');
-    TestBed.tick();
-
-    expect(fixture.nativeElement.textContent).toContain('Loading article.');
-    http
-      .expectOne('content/insights/hello-world.json')
-      .flush(postFile('hello-world', 'Hello body'));
-    await fixture.whenStable();
-
-    expect(fixture.nativeElement.textContent).toContain('Hello body');
+    expect(host.querySelector('[role="status"]')).toBeNull();
+    expect(host.querySelector('article header, article nav')).toBeNull();
+    expect(host.querySelector('article a[href="/insights"]')).toBeNull();
+    const updated = host.querySelector<HTMLTimeElement>('article time');
+    expect(updated?.dateTime).toBe('2026-01-01');
+    expect(updated?.textContent).toBe('Jan 1, 2026');
+    expect(host.querySelector('img')?.alt).toBe(article.imageAlt);
+    const diagram = host.querySelector('figure img');
+    expect(diagram?.getAttribute('alt')).toBe('Workflow orchestrator');
+    expect(diagram?.getAttribute('src')).toContain(
+      'content/insights/ai-work-agent/diagram-1.svg'
+    );
     expect(
-      fixture.nativeElement.querySelector('app-not-found-view')
-    ).toBeNull();
-
-    fixture.componentRef.setInput('slug', 'second-note');
-    TestBed.tick();
-    http
-      .expectOne('content/insights/second-note.json')
-      .flush(postFile('second-note', 'Second body'));
-    await fixture.whenStable();
-
-    expect(fixture.nativeElement.textContent).toContain('Second body');
+      host.querySelector('figure + app-article-prose h2')?.textContent
+    ).toBe('How the workflow starts');
+    const download = host.querySelector(
+      'article > footer:last-child a[download]'
+    );
+    expect(download?.getAttribute('href')).toBe(
+      'https://assets.dogitect.com/solutions/ai-work-agent.pdf'
+    );
+    expect(download?.getAttribute('aria-label')).toBe(
+      'Download PDF — ' + agent.title
+    );
+    expect(host.querySelector('article a[href^="/api/"]')).toBeNull();
   });
 
   it('sanitizes article HTML while retaining generated footnotes and task markers', async () => {
-    fixture = TestBed.createComponent(InsightArticle);
-    fixture.componentRef.setInput('slug', 'hello-world');
-    TestBed.tick();
-
-    http
-      .expectOne('content/insights/hello-world.json')
-      .flush(
-        postFile(
-          'hello-world',
-          '<a data-footnote-ref href="#user-content-fn-note">1</a>' +
-            '<span id="user-content-fn-note">Footnote</span>' +
-            '<span id="main-content" style="color:red">Article text</span>' +
-            '<input type="checkbox" checked disabled><img alt="Untrusted image">'
-        )
-      );
-    await fixture.whenStable();
-
-    const article = (fixture.nativeElement as HTMLElement).querySelector(
-      '.article-prose'
-    );
-    assert.isNotNull(article);
-    expect(
-      article.querySelector('[data-footnote-ref]')?.getAttribute('href')
-    ).toBe('/insights/hello-world#user-content-fn-note');
-    expect(article.querySelector('#user-content-fn-note')?.textContent).toBe(
-      'Footnote'
-    );
-    expect(article.querySelector('#main-content, [style], img')).toBeNull();
-    const task = article.querySelector('input');
-    expect(task?.checked).toBe(true);
-    expect(task?.disabled).toBe(true);
-  });
-
-  it('renders only recognized Figma embed URLs', async () => {
-    fixture = TestBed.createComponent(InsightArticle);
-    fixture.componentRef.setInput('slug', 'hello-world');
-    TestBed.tick();
-
-    http.expectOne('content/insights/hello-world.json').flush({
-      ...postFile('hello-world', 'Example'),
+    navigate(agent.slug);
+    http.expectOne(url).flush({
+      ...article,
       blocks: [
         {
-          type: 'figma',
-          embedUrl: 'https://embed.figma.com/design/Ab12?node-id=1-2',
-          title: 'Design',
-        },
-        {
-          type: 'figma',
-          embedUrl: 'https://example.com/design/Ab12',
-          title: 'External',
-        },
-        {
-          type: 'figma',
-          embedUrl: 'https://embed.figma.com/other/Ab12',
-          title: 'Unsupported path',
+          type: 'html',
+          html:
+            '<a data-footnote-ref href="#user-content-fn-note">1</a>' +
+            '<span id="user-content-fn-note">Footnote</span>' +
+            '<span id="main-content" style="color:red">Article text</span>' +
+            '<input type="checkbox" checked disabled><img alt="Untrusted image">',
         },
       ],
     });
     await fixture.whenStable();
 
-    const iframes = (fixture.nativeElement as HTMLElement).querySelectorAll(
-      'iframe'
+    const prose = host.querySelector('.article-prose');
+    assert.isNotNull(prose);
+    expect(
+      prose.querySelector('[data-footnote-ref]')?.getAttribute('href')
+    ).toBe('/insights/ai-work-agent#user-content-fn-note');
+    expect(prose.querySelector('#user-content-fn-note')?.textContent).toBe(
+      'Footnote'
     );
-    expect(iframes).toHaveLength(1);
-    expect(iframes[0]?.title).toBe('Design');
+    expect(prose.querySelector('#main-content, [style], img')).toBeNull();
+    const task = prose.querySelector('input');
+    expect(task?.checked).toBe(true);
+    expect(task?.disabled).toBe(true);
   });
 
-  it.each([
-    { ...postFile('hello-world', ''), blocks: [{ type: 'image', path: 123 }] },
-    postFile('wrong-article', 'Other article'),
-  ])('rejects invalid article data for $slug', async (response) => {
-    fixture = TestBed.createComponent(InsightArticle);
-    fixture.componentRef.setInput('slug', 'hello-world');
-    TestBed.tick();
-    http.expectOne('content/insights/hello-world.json').flush(response);
-    await fixture.whenStable();
+  it.each(['hermit', '../secret', 'hello-world'])(
+    'renders the shared 404 without requesting unknown or retired content %s',
+    async (slug) => {
+      navigate(slug);
+      await fixture.whenStable();
+      expect(host.textContent).toContain('Page Not Found');
+      expect(document.title).toBe('404 | DOGITECT');
+      expect(host.querySelector('a[download]')).toBeNull();
+    }
+  );
 
-    const host: HTMLElement = fixture.nativeElement;
+  it('cancels stale requests and rejects a response for a different insight', async () => {
+    navigate(agent.slug);
+    const stale = http.expectOne(url);
+    navigate(support.slug);
+    expect(stale.cancelled).toBe(true);
+    http
+      .expectOne('content/insights/ai-customer-service/article.json')
+      .flush(article);
+    await fixture.whenStable();
+    expect(host.querySelector('[role="alert"]')).toBeTruthy();
+    expect(host.querySelector('figure')).toBeNull();
+    expect(host.querySelector('h1')?.textContent).toBe(support.title);
+  });
+
+  it('allows retry after a service error and rejects an incomplete diagram', async () => {
+    navigate(agent.slug);
+    http.expectOne(url).flush(null, { status: 503, statusText: 'Unavailable' });
+    await fixture.whenStable();
     expect(host.querySelector('[role="alert"]')?.textContent).toContain(
       'Could not load'
     );
-    expect(host.querySelector('article')).toBeNull();
-  });
-
-  it('shows the not-found view for an unsafe slug', async () => {
-    fixture = TestBed.createComponent(InsightArticle);
-    fixture.componentRef.setInput('slug', '../secret');
-    await fixture.whenStable();
-
-    http.expectNone(() => true);
-    expect(
-      fixture.nativeElement.querySelector('app-not-found-view')
-    ).toBeTruthy();
-  });
-
-  it('shows the not-found view for an HTTP 404', async () => {
-    fixture = TestBed.createComponent(InsightArticle);
-    fixture.componentRef.setInput('slug', 'missing-note');
+    host.querySelector('button')?.click();
     TestBed.tick();
-
-    http
-      .expectOne('content/insights/missing-note.json')
-      .flush('nope', { status: 404, statusText: 'Not Found' });
+    http.expectOne(url).flush({
+      ...article,
+      blocks: [
+        article.blocks[0],
+        { type: 'mermaid', alt: 'Missing dimensions' },
+      ],
+    });
     await fixture.whenStable();
-
-    expect(
-      fixture.nativeElement.querySelector('app-not-found-view')
-    ).toBeTruthy();
-    expect(fixture.nativeElement.textContent).not.toContain('Loading article.');
-  });
-
-  it('lets the reader retry a temporary failure', async () => {
-    fixture = TestBed.createComponent(InsightArticle);
-    fixture.componentRef.setInput('slug', 'retry-note');
+    expect(host.querySelector('[role="alert"]')).toBeTruthy();
+    host.querySelector('button')?.click();
     TestBed.tick();
-
-    const url = 'content/insights/retry-note.json';
-    http
-      .expectOne(url)
-      .flush('unavailable', { status: 503, statusText: 'Service Unavailable' });
+    http.expectOne(url).flush(article);
     await fixture.whenStable();
-    const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('app-not-found-view')).toBeNull();
-    expect(element.querySelector('[role="alert"]')?.textContent).toContain(
-      'Could not load'
-    );
-    element.querySelector('button')?.click();
-    TestBed.tick();
-    http.expectOne(url).flush(postFile('retry-note', 'Recovered body'));
-    await fixture.whenStable();
-    expect(element.textContent).toContain('Recovered body');
+    expect(host.querySelector('figure')).toBeTruthy();
+    expect(host.querySelector('[role="alert"]')).toBeNull();
   });
 });

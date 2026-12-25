@@ -8,9 +8,6 @@ export const ASSETS_ORIGIN = 'https://assets.dogitect.com';
 /** Responsive hint for media that spans the viewport. */
 export const FULL_SIZES = '100vw';
 
-/** Fallback for articles published without a cover. */
-export const DEFAULT_INSIGHT_COVER = 'images/insights/default-cover.avif';
-
 /** Source shared by the HTML preload and Angular home view. */
 export const HERO_IMAGE_PATH = 'images/bg.avif';
 
@@ -57,7 +54,7 @@ function assertAssetSlug(slug: string): void {
 }
 
 /** One still for a case. */
-export function solutionStillPath(caseSlug: string): string {
+export function insightStillPath(caseSlug: string): string {
   assertAssetSlug(caseSlug);
   return `images/solutions/${caseSlug}.avif`;
 }
