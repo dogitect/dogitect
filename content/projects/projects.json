@@ -15,17 +15,17 @@
   },
   {
     "title": "Athena",
-    "description": "A knowledge and asset management platform for game developers, designed to organise characters, narratives, worlds and creative resources.",
+    "description": "An AI presentation design workspace for professionals, intended to turn a brief into a polished, editable slide deck.",
     "repository": "dogitect/athena",
     "artwork": "images/projects/athena.avif",
     "status": "Planned"
   },
   {
     "title": "Thoth",
-    "description": "An AI-powered image translation tool that combines multilingual text translation with adaptive typography and layout reconstruction.",
+    "description": "A tool for working with professional documents. Its scope is still being defined.",
     "repository": "dogitect/thoth",
     "artwork": "images/projects/thoth.avif",
-    "status": "On hold"
+    "status": "Planned"
   },
   {
     "title": "Atlas",
