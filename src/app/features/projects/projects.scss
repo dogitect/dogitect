@@ -107,6 +107,10 @@
   line-height: 1.25;
   letter-spacing: normal;
 
+  &[data-status="Alpha"] {
+    color: #c4b5fd;
+  }
+
   &[data-status="Beta"] {
     color: #93c5fd;
   }

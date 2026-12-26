@@ -22,10 +22,10 @@
   },
   {
     "title": "Thoth",
-    "description": "A tool for working with professional documents. Its scope is still being defined.",
+    "description": "A platform for independent developers and small teams to write, build, preview and publish technical and API docs. An AI agent would track product and code changes and propose edits for human approval.",
     "repository": "dogitect/thoth",
     "artwork": "images/projects/thoth.avif",
-    "status": "Planned"
+    "status": "Alpha"
   },
   {
     "title": "Atlas",
