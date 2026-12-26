@@ -27,7 +27,12 @@
           [attr.aria-controls]="'project-' + index"
           (click)="activeIndex.set(index)"
         >
-          {{ project.title }}
+          <span>
+            {{ project.title }}
+            <span class="project__status" [attr.data-status]="project.status">{{
+              project.status
+            }}</span>
+          </span>
           <svg class="project__expand" aria-hidden="true" viewBox="0 0 32 32">
             <circle cx="16" cy="16" r="15" />
             <path d="M9 16h14m-7-7v14" />

@@ -20,6 +20,9 @@ describe('Projects', () => {
     for (const [index, card] of cards.entries()) {
       const toggle = card.querySelector('button');
       expect(toggle?.getAttribute('aria-expanded')).toBe(String(index === 0));
+      expect(
+        toggle?.querySelector('.project__status')?.textContent?.trim()
+      ).toBeTruthy();
       const panel = card.querySelector<HTMLElement>('[id]');
       expect(panel?.id).toBe(toggle?.getAttribute('aria-controls'));
       expect(panel?.inert).toBe(index !== 0);

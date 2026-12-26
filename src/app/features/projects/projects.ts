@@ -9,6 +9,7 @@ import { OptimizedImage } from '../../shared/optimized-image/optimized-image';
 
 interface Project {
   readonly title: string;
+  readonly status: string;
   readonly description: string;
   readonly repository: string;
   readonly artwork: string;
