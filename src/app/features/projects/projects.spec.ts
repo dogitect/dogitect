@@ -12,18 +12,20 @@ describe('Projects', () => {
     expect(host.querySelector('h1')?.textContent).toBe('Projects');
     const cards = host.querySelectorAll('article');
     const expected = [
-      ['Arcus', 'Beta', 'ariadne'],
-      ['Krios', 'Planned', 'krios'],
-      ['Athena', 'Planned', 'athena'],
-      ['Pinax', 'Alpha', 'pinax'],
-      ['Rune', 'Alpha', 'rune'],
+      ['Arcus', 'Beta'],
+      ['Krios', 'Planned'],
+      ['Serio', 'Planned'],
+      ['Pinax', 'Alpha'],
+      ['Rune', 'Alpha'],
     ];
     expect(cards).toHaveLength(expected.length);
     for (const [index, card] of cards.entries()) {
-      const [title, status, subdomain] = expected[index];
+      const [title, status] = expected[index];
       const slug = title.toLowerCase();
       const toggle = card.querySelector('button');
       expect(toggle?.textContent).toContain(title);
+      expect(toggle?.querySelector('img')).toBeNull();
+      expect(toggle?.querySelector('.project__name')?.textContent).toBe(title);
       expect(toggle?.getAttribute('aria-expanded')).toBe(String(index === 0));
       expect(
         toggle?.querySelector('.project__status')?.textContent?.trim()
@@ -34,11 +36,13 @@ describe('Projects', () => {
       expect(panel?.querySelector('p')?.textContent?.trim()).toBeTruthy();
       const visit = panel?.querySelector('a');
       expect(visit?.textContent).toContain('Visit Project');
-      expect(visit?.href).toBe(`https://${subdomain}.dogitect.com/`);
+      expect(visit?.href).toBe(`https://${slug}.dogitect.com/`);
       expect(visit?.target).toBe('_blank');
       expect(visit?.relList.contains('noopener')).toBe(true);
       expect(visit?.relList.contains('noreferrer')).toBe(true);
-      const image = card.querySelector('img');
+      const image = card.querySelector<HTMLImageElement>(
+        'app-optimized-image img'
+      );
       expect(image?.alt).toBe('');
       expect(image?.src).toContain(`/images/projects/${slug}.avif`);
     }

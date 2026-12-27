@@ -1,0 +1,23 @@
+// Copyright 2026 Leon Xia. MIT License.
+
+:host,
+svg {
+  display: block;
+}
+
+svg {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  mask path {
+    stroke-dasharray: 1 2;
+    animation: write var(--duration) linear calc(2.1s + var(--start)) backwards;
+  }
+
+  @keyframes write {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+}

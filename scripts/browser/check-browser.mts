@@ -250,6 +250,100 @@ async function checkArticle(
   await checkPage(page);
 }
 
+async function checkTribute(page: Page): Promise<void> {
+  // Focus a collapsed card to catch an Enter press leaking through on first load.
+  const card = page.getByRole('article').nth(2).getByRole('button');
+  await card.focus();
+  const stage = page.getByRole('dialog', {
+    name: /tribute to William Shakespeare/,
+  });
+  const performance = stage.getByRole('document');
+  await page.keyboard.type('ShAKeSPeaRe');
+  await page.keyboard.press('Enter');
+  await stage.waitFor();
+  assert.equal(await stage.getByRole('button').count(), 0);
+  assert.ok(
+    await performance.evaluate((node) => node === document.activeElement)
+  );
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Space');
+  assert.ok(
+    await stage.evaluate(
+      (node) => node.getAnimations({ subtree: true }).length > 0
+    )
+  );
+  await stage.waitFor({ state: 'detached', timeout: 20_000 });
+  assert.ok(await card.evaluate((button) => button === document.activeElement));
+  assert.equal(await card.getAttribute('aria-expanded'), 'false');
+
+  // Exercise real text entry, including an editable region with nested content.
+  for (const tag of ['input', 'textarea', 'div']) {
+    await page.evaluate((tag) => {
+      const editor = document.createElement(tag);
+      editor.id = 'test-editor';
+      if (tag === 'div') {
+        editor.contentEditable = 'true';
+        editor.append(document.createElement('span'));
+      }
+      document.body.append(editor);
+      editor.focus();
+    }, tag);
+    const editor = page.locator('#test-editor');
+    await page.keyboard.type('Shakespeare');
+    assert.equal(
+      await editor.evaluate((node) =>
+        node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement
+          ? node.value
+          : node.textContent
+      ),
+      'Shakespeare'
+    );
+    await editor.evaluate((node) => node.remove());
+    assert.equal(await stage.count(), 0);
+  }
+
+  await card.focus();
+  await page.keyboard.type('shake');
+  await page.keyboard.press('Alt+s');
+  await page.keyboard.type('peare');
+  await page.keyboard.type('shakexspeare');
+  assert.equal(await stage.count(), 0);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.keyboard.type('SHAKESPEARE');
+  await stage.waitFor();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Space');
+  assert.ok(
+    await performance.evaluate((node) => node === document.activeElement)
+  );
+  assert.equal(
+    await stage.locator('blockquote').innerText(),
+    '“All the world’s a stage.”'
+  );
+  assert.deepEqual(
+    await stage
+      .locator('li img')
+      .evaluateAll((images) =>
+        images.map((image) => image.getAttribute('src'))
+      ),
+    ['arcus', 'krios', 'serio', 'pinax', 'rune'].map(
+      (name) => '/marks/' + name + '.svg'
+    )
+  );
+  assert.equal(
+    await stage.evaluate(
+      (node) => node.getAnimations({ subtree: true }).length
+    ),
+    0
+  );
+  await checkPage(page);
+  await page.keyboard.press('Escape');
+  await stage.waitFor({ state: 'detached' });
+  assert.ok(await card.evaluate((button) => button === document.activeElement));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+}
+
 async function checkProjects(page: Page): Promise<void> {
   await navigate(page, 'Projects');
   await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor();
@@ -264,12 +358,28 @@ async function checkProjects(page: Page): Promise<void> {
   const visit = main.getByRole('link', { name: /Visit Project/ });
   assert.equal(await cards.count(), 5);
   assert.equal(await buttons.count(), 5);
-  assert.equal(await cards.locator('img').count(), 5);
+  assert.equal(await cards.locator('app-optimized-image img').count(), 5);
+  assert.equal(await buttons.locator('img').count(), 0);
+  assert.deepEqual(
+    await buttons
+      .locator('.project__name')
+      .evaluateAll((names) =>
+        names.map((name) => [name.textContent, getComputedStyle(name).color])
+      ),
+    [
+      ['Arcus', 'rgb(79, 186, 193)'],
+      ['Krios', 'rgb(151, 174, 187)'],
+      ['Serio', 'rgb(171, 171, 171)'],
+      ['Pinax', 'rgb(133, 182, 143)'],
+      ['Rune', 'rgb(128, 174, 226)'],
+    ]
+  );
   await main.evaluate(async (element) => {
     const artwork = element.querySelectorAll('img');
     await Promise.all(Array.from(artwork, (image) => image.decode()));
   });
   await checkBlackBackground(page);
+  await checkTribute(page);
 
   async function artworkFrame(): Promise<{
     width: number;
@@ -277,7 +387,7 @@ async function checkProjects(page: Page): Promise<void> {
     offset: number;
   }> {
     return cards.nth(1).evaluate((panel) => {
-      const image = panel.querySelector('img');
+      const image = panel.querySelector('app-optimized-image img');
       if (!image) {
         throw new Error('Missing project illustration');
       }
@@ -519,6 +629,8 @@ async function verify(page: Page): Promise<void> {
   await navigate(page, 'About');
   const heading = page.getByRole('heading', { name: INTRO });
   assert.equal(await heading.innerText(), INTRO);
+  await page.keyboard.type('Shakespeare');
+  assert.equal(await page.getByRole('dialog').count(), 0);
   assert.ok(
     await heading.evaluate(
       (element) => element.getAnimations({ subtree: true }).length === 0

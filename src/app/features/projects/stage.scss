@@ -1,0 +1,321 @@
+// Copyright 2026 Leon Xia. MIT License.
+
+dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: #39241e;
+  font-family: Baskerville, "Iowan Old Style", Georgia, serif;
+  text-align: center;
+
+  &::backdrop {
+    background: transparent;
+  }
+}
+
+.performance {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  transition-property: none;
+}
+
+figure,
+#playbill {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  align-items: center;
+  padding: 4rem 5vw;
+}
+
+figure {
+  color: #fff1d6;
+  background: #490916;
+}
+
+blockquote {
+  font-size: clamp(2.2rem, 5.6vw, 6rem);
+  line-height: 1.1;
+  font-style: italic;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+figcaption {
+  margin-top: 1.5rem;
+  font-size: clamp(1rem, 1.6vw, 1.375rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+app-signature {
+  width: min(61vw, 21rem);
+  margin-top: clamp(2rem, 6vh, 4rem);
+}
+
+#playbill {
+  background: radial-gradient(
+    ellipse at 50% 44%,
+    #fffaf1,
+    #f3e9d8 65%,
+    #ddcbb2
+  );
+}
+
+.dedication,
+li span {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font:
+    500 0.75rem/1.4 Inter,
+    sans-serif;
+}
+
+.name {
+  font-size: clamp(2.3rem, 9vw, 8rem);
+  line-height: 1.4;
+  color: #786652;
+  letter-spacing: -0.012em;
+
+  b {
+    color: #800f24;
+    font-weight: normal;
+    display: inline-block;
+  }
+}
+
+ol {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  width: min(90vw, 64rem);
+  margin-top: clamp(2rem, 7vh, 5rem);
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1rem, 3vh, 2rem);
+  font-size: clamp(1.3rem, 2.6vw, 2.25rem);
+
+  img {
+    object-fit: contain;
+    height: clamp(2.5rem, 8vh, 5rem);
+    width: auto;
+  }
+}
+
+@media (width < 40rem) and (orientation: portrait) {
+  .name {
+    font-size: 13vw;
+  }
+
+  ol {
+    grid-template-columns: auto;
+    justify-content: center;
+    gap: clamp(0.75rem, 3vh, 2rem);
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 4.5rem 2rem 5rem;
+    gap: 1.5rem;
+    text-align: left;
+    font-size: 1.5rem;
+
+    img {
+      height: 2.5rem;
+    }
+  }
+}
+
+@media (height < 30rem) {
+  figure,
+  #playbill {
+    padding-block: 1rem;
+  }
+
+  .name {
+    font-size: 13vh;
+  }
+
+  ol,
+  app-signature {
+    margin-top: 1rem;
+  }
+
+  li {
+    gap: 0.5rem;
+    font-size: 1.125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog {
+    background: #f3e9d8;
+    transition-property: none;
+  }
+
+  figure {
+    background: #490916 url("./velvet.avif") center / cover;
+    padding-bottom: 2rem;
+  }
+
+  #playbill {
+    padding-block: 2rem;
+  }
+
+  ol {
+    margin-top: 1.5rem;
+  }
+}
+
+// The two curtains and the playbill move as whole layers. The embroidered
+// marks are baked into the folds so the browser need only decode one texture.
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: fade-out 700ms ease 14.3s forwards;
+  }
+
+  #playbill {
+    position: absolute;
+    inset: 0;
+    min-height: 100%;
+    height: fit-content;
+    animation: appear 1ms step-end 1.6s backwards;
+  }
+
+  .wings {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .curtain {
+    --side: -1;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(50% + 1px);
+    background:
+      linear-gradient(to bottom, #18000891, transparent 27% 65%, #180008a6),
+      url("./velvet.avif") right center / max(100%, 42rem) max(100%, 54rem)
+        no-repeat #4d0614;
+    transform-origin: left top;
+    box-shadow:
+      inset -9px 0 20px #160007a6,
+      5px 0 18px #18000866;
+    animation:
+      close-curtain 1.5s backwards,
+      open-curtain 2.55s 7.1s forwards;
+
+    &.right {
+      --side: 1;
+      inset-inline: auto 0;
+      background-position:
+        center,
+        left center;
+      box-shadow:
+        inset 9px 0 20px #160007a6,
+        -5px 0 18px #18000866;
+      transform-origin: right top;
+    }
+  }
+
+  figure {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    background: radial-gradient(ellipse at center, #1c00095c, transparent 70%);
+    pointer-events: none;
+    animation:
+      appear 550ms ease-out 1.55s backwards,
+      fade-out 600ms ease-in 6.45s forwards;
+  }
+
+  // Each initial comes into focus on the same cue as its corresponding act.
+  @for $i from 1 through 5 {
+    .name b:nth-child(#{$i}),
+    li:nth-child(#{$i}) {
+      --cue: #{8.85s + ($i - 1) * 0.55s};
+    }
+  }
+
+  .name b {
+    animation: emphasis 550ms ease-out var(--cue) backwards;
+  }
+
+  li {
+    animation: take-stage 750ms cubic-bezier(0.19, 1, 0.22, 1) var(--cue)
+      backwards;
+  }
+}
+
+@keyframes close-curtain {
+  from {
+    transform: translateX(calc(var(--side) * 58%)) scaleX(0.5);
+    animation-timing-function: cubic-bezier(0.43, 0, 0.69, 0.54);
+  }
+  50% {
+    transform: translateX(calc(var(--side) * 24%)) scaleX(0.78)
+      skewX(calc(var(--side) * 2deg));
+    animation-timing-function: cubic-bezier(0.26, 0.52, 0.42, 1);
+  }
+  to {
+    transform: translateX(0) scaleX(1) skewX(0);
+  }
+}
+
+@keyframes open-curtain {
+  from {
+    transform: translateX(0) scaleX(1) skewX(0);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.78, 0.57);
+  }
+  42% {
+    transform: translateX(calc(var(--side) * 14%)) scaleX(0.75)
+      skewX(calc(var(--side) * -2.5deg));
+    animation-timing-function: cubic-bezier(0.22, 0.38, 0.35, 1);
+  }
+  to {
+    transform: translateX(calc(var(--side) * 54%)) scaleX(0.46) skewX(0);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes emphasis {
+  from {
+    opacity: 0.35;
+    transform: translateY(0.07em);
+  }
+  60% {
+    transform: translateY(-0.045em);
+  }
+}
+
+@keyframes take-stage {
+  from {
+    transform: translateY(1rem);
+    opacity: 0;
+  }
+}

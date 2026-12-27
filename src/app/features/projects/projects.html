@@ -9,8 +9,7 @@
     >
       <div
         class="project__art"
-        [attr.data-project]="project.title"
-        [style.--portrait]="'url(' + project.closeUp + ')'"
+        [style.--close-up]="'url(' + project.closeUp + ')'"
       >
         <app-optimized-image
           [src]="project.artwork"
@@ -29,7 +28,9 @@
           (click)="activeIndex.set(index)"
         >
           <span>
-            {{ project.title }}
+            <span class="project__name" [style.color]="project.brandColor">{{
+              project.title
+            }}</span>
             <span class="project__status" [attr.data-status]="project.status">{{
               project.status
             }}</span>
@@ -66,3 +67,8 @@
     </article>
   }
 </section>
+@defer (when performing()) {
+  @if (performing()) {
+    <app-stage (dismissed)="performing.set(false)" />
+  }
+}
