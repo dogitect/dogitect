@@ -38,9 +38,10 @@ emitting files. Keep private implementation types inferred where clear.
 Edit [projects.json](../content/projects/projects.json) to maintain the five
 project panels in display order. The first entry opens by default. Supply a
 unique `title`, a `status`, a short `description` and an AVIF path relative to
-`public/` in `artwork` (for example, `images/projects/ariadne.avif`).
-Set `url` to the project's own HTTPS subdomain (for example,
-`https://ariadne.dogitect.com`), even before the site is deployed.
+`public/` in `artwork` (for example, `images/projects/arcus.avif`).
+Set `url` to the project's own HTTPS subdomain, even before the site is deployed.
+Keep Arcus linked to `https://ariadne.dogitect.com` until the migration to
+`https://arcus.dogitect.com` is complete.
 Visit Project opens that URL in a new tab. Rebuild after editing the catalogue
 because it ships with the lazy Projects bundle.
 

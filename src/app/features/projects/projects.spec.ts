@@ -12,15 +12,15 @@ describe('Projects', () => {
     expect(host.querySelector('h1')?.textContent).toBe('Projects');
     const cards = host.querySelectorAll('article');
     const expected = [
-      ['Ariadne', 'Beta'],
-      ['Hermes', 'Planned'],
-      ['Athena', 'Planned'],
-      ['Pinax', 'Alpha'],
-      ['Rune', 'Alpha'],
+      ['Arcus', 'Beta', 'ariadne'],
+      ['Krios', 'Planned', 'krios'],
+      ['Athena', 'Planned', 'athena'],
+      ['Pinax', 'Alpha', 'pinax'],
+      ['Rune', 'Alpha', 'rune'],
     ];
     expect(cards).toHaveLength(expected.length);
     for (const [index, card] of cards.entries()) {
-      const [title, status] = expected[index];
+      const [title, status, subdomain] = expected[index];
       const slug = title.toLowerCase();
       const toggle = card.querySelector('button');
       expect(toggle?.textContent).toContain(title);
@@ -34,7 +34,7 @@ describe('Projects', () => {
       expect(panel?.querySelector('p')?.textContent?.trim()).toBeTruthy();
       const visit = panel?.querySelector('a');
       expect(visit?.textContent).toContain('Visit Project');
-      expect(visit?.href).toBe(`https://${slug}.dogitect.com/`);
+      expect(visit?.href).toBe(`https://${subdomain}.dogitect.com/`);
       expect(visit?.target).toBe('_blank');
       expect(visit?.relList.contains('noopener')).toBe(true);
       expect(visit?.relList.contains('noreferrer')).toBe(true);

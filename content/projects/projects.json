@@ -1,16 +1,16 @@
 [
   {
-    "title": "Ariadne",
-    "description": "An online architecture design tool for AI and cloud solutions architects, featuring an intuitive visual workspace and extensible component libraries.",
+    "title": "Arcus",
+    "description": "A visual workspace for designing AI and cloud architectures. Arcus means ‘arch’ in Latin.",
     "url": "https://ariadne.dogitect.com",
-    "artwork": "images/projects/ariadne.avif",
+    "artwork": "images/projects/arcus.avif",
     "status": "Beta"
   },
   {
-    "title": "Hermes",
-    "description": "An intelligent customer support system that understands enquiries and assists teams in delivering consistent, context-aware responses.",
-    "url": "https://hermes.dogitect.com",
-    "artwork": "images/projects/hermes.avif",
+    "title": "Krios",
+    "description": "A planned multi-cloud infrastructure management platform to organise resources from different providers in one place.",
+    "url": "https://krios.dogitect.com",
+    "artwork": "images/projects/krios.avif",
     "status": "Planned"
   },
   {
@@ -22,14 +22,14 @@
   },
   {
     "title": "Pinax",
-    "description": "A native macOS visual asset library for images, video, audio and fonts. A content-led masonry grid, immersive previews, smart folders, tags, colour analysis and secure local storage.",
+    "description": "A native macOS visual asset library for images, video, audio and fonts, with a masonry grid, immersive previews, smart folders, tags, colour analysis and secure local storage.",
     "url": "https://pinax.dogitect.com",
     "artwork": "images/projects/pinax.avif",
     "status": "Alpha"
   },
   {
     "title": "Rune",
-    "description": "A native macOS Markdown workspace for writing, thinking and presenting. Write notes in Zen Mode, connect ideas in Canvas and turn them into slides with Presentation.",
+    "description": "A native macOS Markdown workspace. Write notes in Zen Mode, organise ideas in Canvas and turn them into slides with Presentation.",
     "url": "https://rune.dogitect.com",
     "artwork": "images/projects/rune.avif",
     "status": "Alpha"
