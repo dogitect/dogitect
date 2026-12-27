@@ -379,6 +379,17 @@ async function checkProjects(page: Page): Promise<void> {
     await Promise.all(Array.from(artwork, (image) => image.decode()));
   });
   await checkBlackBackground(page);
+  const firstCard = buttons.first();
+  await firstCard.click();
+  await page.keyboard.press('a');
+  assert.deepEqual(
+    await firstCard.evaluate((button) => [
+      getComputedStyle(button).outlineStyle,
+      getComputedStyle(button, '::after').outlineStyle,
+    ]),
+    ['none', 'none'],
+    'Typing after a click must not outline the project card'
+  );
   await checkTribute(page);
 
   async function artworkFrame(): Promise<{

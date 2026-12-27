@@ -89,11 +89,6 @@
   &:focus-visible {
     outline: none;
   }
-
-  &:focus-visible::after {
-    outline: 2px solid currentColor;
-    outline-offset: -5px;
-  }
 }
 
 .project__name {
