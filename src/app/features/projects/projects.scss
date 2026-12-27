@@ -294,6 +294,13 @@
     @media (height < 42rem) {
       --optimized-image-position: 50% 8%;
 
+      // Keep the lit face and paintings below the last line of copy.
+      @media (width < 22.5rem) {
+        &[data-project="Pinax"] {
+          --optimized-image-position: 50% 2rem;
+        }
+      }
+
       app-optimized-image {
         margin-left: auto;
         width: min(64%, 18rem);

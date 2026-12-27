@@ -125,10 +125,11 @@ async function validateProjects(): Promise<void> {
     error('projects.json must list five projects');
   }
   const titles = new Set<string>();
+  const urls = new Set<string>();
   for (const project of projects) {
     const title = project.title.trim().toLowerCase();
     if (!title || !project.description.trim()) {
-      error(`Missing project title or description for ${project.repository}`);
+      error(`Missing project title or description for ${project.url}`);
     }
     if (titles.has(title)) {
       error(`Duplicate project title: ${project.title}`);
@@ -140,11 +141,14 @@ async function validateProjects(): Promise<void> {
       await validateReferencedImage(project.artwork, project.title);
     }
     if (
-      !/^[a-z\d-]+\/[\w.-]+$/i.test(project.repository) ||
-      /\/\.{1,2}$/.test(project.repository)
+      !/^https:\/\/[a-z0-9]+(?:-[a-z0-9]+)*\.dogitect\.com$/.test(project.url)
     ) {
-      error(`Expected a GitHub owner/repository for ${project.title}`);
+      error(`Expected an HTTPS project subdomain for ${project.title}`);
     }
+    if (urls.has(project.url)) {
+      error(`Duplicate project URL: ${project.url}`);
+    }
+    urls.add(project.url);
   }
 }
 

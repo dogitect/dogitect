@@ -11,30 +11,36 @@ describe('Projects', () => {
     const host: HTMLElement = fixture.nativeElement;
     expect(host.querySelector('h1')?.textContent).toBe('Projects');
     const cards = host.querySelectorAll('article');
-    expect(cards).toHaveLength(5);
-    const destinations = Array.from(
-      host.querySelectorAll<HTMLAnchorElement>('article a'),
-      (link) => link.href
-    );
-    expect(new Set(destinations).size).toBe(cards.length);
+    const expected = [
+      ['Ariadne', 'Beta'],
+      ['Hermes', 'Planned'],
+      ['Athena', 'Planned'],
+      ['Pinax', 'Alpha'],
+      ['Rune', 'Alpha'],
+    ];
+    expect(cards).toHaveLength(expected.length);
     for (const [index, card] of cards.entries()) {
+      const [title, status] = expected[index];
+      const slug = title.toLowerCase();
       const toggle = card.querySelector('button');
+      expect(toggle?.textContent).toContain(title);
       expect(toggle?.getAttribute('aria-expanded')).toBe(String(index === 0));
       expect(
         toggle?.querySelector('.project__status')?.textContent?.trim()
-      ).toBeTruthy();
+      ).toBe(status);
       const panel = card.querySelector<HTMLElement>('[id]');
       expect(panel?.id).toBe(toggle?.getAttribute('aria-controls'));
       expect(panel?.inert).toBe(index !== 0);
       expect(panel?.querySelector('p')?.textContent?.trim()).toBeTruthy();
       const visit = panel?.querySelector('a');
       expect(visit?.textContent).toContain('Visit Project');
-      expect(visit?.href).toMatch(
-        /^https:\/\/github\.com\/[a-z0-9-]+\/[a-z0-9_.-]+$/
-      );
+      expect(visit?.href).toBe(`https://${slug}.dogitect.com/`);
       expect(visit?.target).toBe('_blank');
       expect(visit?.relList.contains('noopener')).toBe(true);
-      expect(card.querySelector('img')?.alt).toBe('');
+      expect(visit?.relList.contains('noreferrer')).toBe(true);
+      const image = card.querySelector('img');
+      expect(image?.alt).toBe('');
+      expect(image?.src).toContain(`/images/projects/${slug}.avif`);
     }
   });
 

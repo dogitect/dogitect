@@ -37,12 +37,12 @@ emitting files. Keep private implementation types inferred where clear.
 
 Edit [projects.json](../content/projects/projects.json) to maintain the five
 project panels in display order. The first entry opens by default. Supply a
-unique `title`, a short `description`, an AVIF path relative to `public/` in
-`artwork` (for example, `images/projects/ariadne.avif`), and a distinct lowercase
-GitHub `owner/name` in `repository`.
-Visit Project opens that URL in a new tab. A repository must be public for
-visitors to access it. Rebuild after editing the catalog because it ships
-with the lazy Projects bundle.
+unique `title`, a `status`, a short `description` and an AVIF path relative to
+`public/` in `artwork` (for example, `images/projects/ariadne.avif`).
+Set `url` to the project's own HTTPS subdomain (for example,
+`https://ariadne.dogitect.com`), even before the site is deployed.
+Visit Project opens that URL in a new tab. Rebuild after editing the catalogue
+because it ships with the lazy Projects bundle.
 
 Keep `/privacy` accessible by direct URL. Exclude it from navigation, links and
 the sitemap and serve it with `noindex`. Keep the notice in sync with analytics,
@@ -120,11 +120,11 @@ The corresponding limits for each component stylesheet are 10 kB and 12 kB.
 The smoke test also caps gzip-compressed JavaScript and CSS linked directly
 from the home document at 115 kB. These are repository budgets.
 
-The browser check starts a local Worker and a temporary regular Chrome profile.
-It tests navigation, keyboard access, motion preferences, narrow screens, article
-links, contact retries, error pages and axe rules. It serves original image
-requests from local files, verifies full articles with public PDF links and
-intercepts the contact API and GitHub navigation.
+The browser check starts a local Worker and runs headless Chrome with a
+temporary profile. It tests navigation, keyboard access, motion preferences,
+narrow screens, article links, contact retries, error pages and axe rules.
+It serves original images from local files, verifies full articles with public
+PDF links and intercepts the contact API and navigation to project subdomains.
 On Linux without a display, run `xvfb-run -a bun run test:browser`. Review photographic contrast
 and cropping visually against [the design guide](../DESIGN.md).
 

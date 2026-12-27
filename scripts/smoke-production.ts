@@ -291,7 +291,7 @@ for (const suffix of ['', ...cases.map((item) => '/' + item.slug)]) {
 const sources = (await readInsightSource(true)).cases;
 const uploads = imagePaths(cases);
 for (const project of projects) {
-  assert.ok(!sitemap.includes(`https://github.com/${project.repository}`));
+  assert.ok(!sitemap.includes(project.url));
   assert.ok(uploads.includes(project.artwork));
   const variants = project.artwork
     .replace('images/', 'images-responsive/')

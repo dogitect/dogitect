@@ -11,7 +11,7 @@ interface Project {
   readonly title: string;
   readonly status: string;
   readonly description: string;
-  readonly repository: string;
+  readonly url: string;
   readonly artwork: string;
   readonly closeUp: string;
 }

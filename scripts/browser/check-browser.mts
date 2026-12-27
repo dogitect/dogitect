@@ -345,26 +345,30 @@ async function checkProjects(page: Page): Promise<void> {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await checkActive(0);
 
-  // Verify the configured GitHub destination without a live repository request.
-  const repository = await visit.getAttribute('href');
-  assert.ok(repository && repository.startsWith('https://github.com/'));
+  // Check every new tab without depending on the project sites being live.
   const context = page.context();
-  await context.route(repository, (route) =>
-    route.fulfill({
-      contentType: 'text/html',
-      body: '<title>Repository</title>',
-    })
-  );
-  const [popup] = await Promise.all([
-    page.waitForEvent('popup'),
-    visit.press('Enter'),
-  ]);
-  try {
-    await popup.waitForURL(repository);
-    assert.equal(new URL(page.url()).pathname, '/projects');
-  } finally {
-    await popup.close();
-    await context.unroute(repository);
+  for (const [index, button] of (await buttons.all()).entries()) {
+    await button.press('Enter');
+    await checkActive(index);
+    const site = await visit.evaluate((link: HTMLAnchorElement) => link.href);
+    assert.match(site, /^https:\/\/[a-z0-9-]+\.dogitect\.com\/$/);
+    await context.route(site, (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: '<title>Project</title>',
+      })
+    );
+    const [popup] = await Promise.all([
+      page.waitForEvent('popup'),
+      visit.press('Enter'),
+    ]);
+    try {
+      await popup.waitForURL(site);
+      assert.equal(new URL(page.url()).pathname, '/projects');
+    } finally {
+      await popup.close();
+      await context.unroute(site);
+    }
   }
   await page.setViewportSize(MOBILE);
 }
@@ -556,7 +560,7 @@ async function checkInChrome(baseURL: string): Promise<void> {
   try {
     const context = await chromium.launchPersistentContext(profile, {
       channel: 'chrome',
-      headless: false,
+      headless: true,
       baseURL,
       viewport: { width: 1366, height: 860 },
       reducedMotion: 'no-preference',
