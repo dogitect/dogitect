@@ -1,36 +1,46 @@
 [
   {
     "title": "Arcus",
-    "description": "A visual workspace for designing AI and cloud architectures. Arcus means ‘arch’ in Latin.",
-    "url": "https://ariadne.dogitect.com",
+    "brandColor": "#4FBAC1",
+    "description": "Arcus gives solutions architects a visual workspace for designing AI and cloud systems. It helps them estimate running costs and prepare design reports for clients and engineering teams.",
+    "url": "https://arcus.dogitect.com",
+    "mark": "/marks/arcus.svg",
     "artwork": "images/projects/arcus.avif",
     "status": "Beta"
   },
   {
     "title": "Krios",
-    "description": "A planned multi-cloud infrastructure management platform to organise resources from different providers in one place.",
+    "brandColor": "#97AEBB",
+    "description": "Krios aims to give site reliability engineers a single view of resources across cloud providers. AI-assisted change reviews, automated checks and CVE tracking would help teams prioritise fixes.",
     "url": "https://krios.dogitect.com",
+    "mark": "/marks/krios.svg",
     "artwork": "images/projects/krios.avif",
     "status": "Planned"
   },
   {
-    "title": "Athena",
-    "description": "An AI presentation design workspace for professionals, intended to turn a brief into a polished, editable slide deck.",
-    "url": "https://athena.dogitect.com",
-    "artwork": "images/projects/athena.avif",
+    "title": "Serio",
+    "brandColor": "#ABABAB",
+    "description": "Serio would build and publish technical documentation from MDX files in Git. It would track changes to code, APIs and configuration, then use AI to draft updates and release notes for engineers to review.",
+    "url": "https://serio.dogitect.com",
+    "mark": "/marks/serio.svg",
+    "artwork": "images/projects/serio.avif",
     "status": "Planned"
   },
   {
     "title": "Pinax",
-    "description": "A native macOS visual asset library for images, video, audio and fonts, with a masonry grid, immersive previews, smart folders, tags, colour analysis and secure local storage.",
+    "brandColor": "#85B68F",
+    "description": "Pinax is a native macOS library for still images and graphics. Import and tag your artwork, browse a masonry grid and open a full preview. Keep colours and fonts organised alongside your images.",
     "url": "https://pinax.dogitect.com",
+    "mark": "/marks/pinax.svg",
     "artwork": "images/projects/pinax.avif",
     "status": "Alpha"
   },
   {
     "title": "Rune",
-    "description": "A native macOS Markdown workspace. Write notes in Zen Mode, organise ideas in Canvas and turn them into slides with Presentation.",
+    "brandColor": "#80AEE2",
+    "description": "Rune is a native macOS app for Markdown notes and presentations. Write and edit notes, arrange ideas on a canvas and turn them into slides without switching tools.",
     "url": "https://rune.dogitect.com",
+    "mark": "/marks/rune.svg",
     "artwork": "images/projects/rune.avif",
     "status": "Alpha"
   }

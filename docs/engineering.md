@@ -37,13 +37,28 @@ emitting files. Keep private implementation types inferred where clear.
 
 Edit [projects.json](../content/projects/projects.json) to maintain the five
 project panels in display order. The first entry opens by default. Supply a
-unique `title`, a `status`, a short `description` and an AVIF path relative to
-`public/` in `artwork` (for example, `images/projects/arcus.avif`).
+unique `title`, a `status`, a two- or three-sentence `description` and an AVIF path
+relative to `public/` in `artwork` (for example, `images/projects/arcus.avif`).
+Set `mark` to the public path of the approved standalone SVG from
+[DOGITECT — Product Logos](https://www.figma.com/design/2Am2xkjhxJf8MNQiYFs3q4/DOGITECT-Product-Logos)
+(for example, `/marks/arcus.svg`). For the full project name, set `brandColor`
+to a lighter shade of the same hue for contrast on the dark cover.
+The tribute uses the original SVG.
+Use a 2:3 still life with its focal point about
+62% down the frame so the same image works in the open panel and collapsed row.
 Set `url` to the project's own HTTPS subdomain, even before the site is deployed.
-Keep Arcus linked to `https://ariadne.dogitect.com` until the migration to
-`https://arcus.dogitect.com` is complete.
 Visit Project opens that URL in a new tab. Rebuild after editing the catalogue
 because it ships with the lazy Projects bundle.
+
+On `/projects`, type `Shakespeare` outside an editor to check the silent
+tribute. The dialog closes after 15 seconds or on Escape. Enter and Space
+leave the performance running. With reduced motion the quotation and
+five acts appear together for the same duration. Keep the highlighted initials
+in [stage.html](../src/app/features/projects/stage.html) in catalogue order.
+The curtain texture uses the five marks as a woven pattern. The signature
+keeps the [public domain outline](https://commons.wikimedia.org/wiki/File:William_Shakespeare_Signature.svg)
+and animates only the mask. When adjusting timing, let the last stroke finish
+before the curtains part.
 
 Keep `/privacy` accessible by direct URL. Exclude it from navigation, links and
 the sitemap and serve it with `noindex`. Keep the notice in sync with analytics,

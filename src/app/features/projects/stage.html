@@ -1,0 +1,51 @@
+<dialog
+  #theatre
+  aria-label="A tribute to William Shakespeare in five acts"
+  aria-describedby="quotation playbill"
+  (close)="dismissed.emit()"
+  (animationend)="finish($event)"
+>
+  <div class="performance" role="document" tabindex="0">
+    <div class="wings" aria-hidden="true">
+      <div class="curtain"></div>
+      <div class="curtain right"></div>
+    </div>
+
+    <figure id="quotation">
+      <blockquote
+        cite="https://www.folger.edu/explore/shakespeares-works/as-you-like-it/read/2/7/"
+      >
+        “All the world’s a stage.”
+      </blockquote>
+      <figcaption>
+        William Shakespeare, <cite>As You Like It</cite>, Act II, Scene VII
+      </figcaption>
+      <app-signature />
+    </figure>
+
+    <div id="playbill">
+      <div>
+        <div class="dedication">A tribute in five acts</div>
+        <div class="name" aria-hidden="true">
+          Sh<b>A</b><b>K</b>e<b>S</b><b>P</b>ea<b>R</b>e
+        </div>
+      </div>
+      <ol>
+        @for (project of cast; track project.title; let i = $index) {
+          <li>
+            <span>Act {{ acts[i] }}</span>
+            <img
+              [ngSrc]="project.mark"
+              width="40"
+              height="59"
+              loading="eager"
+              alt=""
+              disableOptimizedSrcset
+            />
+            {{ project.title }}
+          </li>
+        }
+      </ol>
+    </div>
+  </div>
+</dialog>

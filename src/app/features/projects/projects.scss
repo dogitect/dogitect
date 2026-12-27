@@ -46,7 +46,8 @@
 
 .project__art {
   --optimized-image-height: 100%;
-  // Clip the full portrait as the panel opens so cover never zooms or pans down.
+  --optimized-image-position: 50% 62%;
+  // Clip the full still life so opening a panel never zooms or pans the image.
   position: absolute;
   inset-block: 0;
   left: 50%;
@@ -62,8 +63,8 @@
     inset: 0;
     background: linear-gradient(
       180deg,
-      rgb(1 6 22 / 39%) 15%,
-      transparent 57%,
+      rgb(1 6 22 / 58%) 34%,
+      transparent 60%,
       rgb(0 4 20 / 62%)
     );
   }
@@ -93,6 +94,10 @@
     outline: 2px solid currentColor;
     outline-offset: -5px;
   }
+}
+
+.project__name {
+  display: block;
 }
 
 .project__status {
@@ -200,10 +205,10 @@
     --bottom: 1.5rem;
     --rail: clamp(4rem, 10dvh, 6rem);
     --signature: calc(2.5rem + env(safe-area-inset-bottom, 0px));
-    --open: max(17rem, 100dvh - 4 * var(--rail) - var(--signature));
+    // Reserve room for up to eight lines without stretching the image on tap.
+    --open: max(22rem, 100dvh - 4 * var(--rail) - var(--signature));
     flex-direction: column;
 
-    // Fit five lines of copy without stretching the illustration on short phones.
     @media (height < 36.5rem) {
       --bottom: 1rem;
     }
@@ -273,50 +278,44 @@
   }
 
   .project__art {
-    --optimized-image-position: 50% 15%;
+    --optimized-image-position: 50% 18%;
     width: 100%;
     min-height: calc(var(--open) + var(--extra, 0px));
 
     @media (width >= 36rem) {
-      --optimized-image-position: 50% 32%;
+      --optimized-image-position: 50% 54%;
     }
 
     &::after {
       background: linear-gradient(
         180deg,
-        rgb(1 6 22 / 72%) 7rem,
-        transparent 16rem,
+        rgb(1 6 22 / 72%) 13.5rem,
+        transparent 19.5rem,
         rgb(0 4 20 / 34%)
       );
     }
 
-    // Leave room for the Visit Project link beside the face on short screens.
+    // Keep the still life beside the Visit Project link on short screens.
     @media (height < 42rem) {
-      --optimized-image-position: 50% 8%;
-
-      // Keep the lit face and paintings below the last line of copy.
-      @media (width < 22.5rem) {
-        &[data-project="Pinax"] {
-          --optimized-image-position: 50% 2rem;
-        }
-      }
+      --optimized-image-position: 50% 16%;
 
       app-optimized-image {
         margin-left: auto;
-        width: min(64%, 18rem);
-        mask-image: linear-gradient(90deg, transparent, black 36%);
+        width: min(74%, 19rem);
+        mask-image: linear-gradient(90deg, transparent, black 30%);
       }
 
       &::after {
         background: linear-gradient(
-          155deg,
-          rgb(1 6 22 / 86%) 35%,
-          transparent 78%
+          172deg,
+          rgb(1 6 22 / 83%) 55%,
+          rgb(1 6 22 / 62%) 66%,
+          transparent 82%
         );
       }
     }
 
-    // Crossfade a close-up over the fixed portrait without moving it on tap.
+    // Crossfade a close-up over the fixed image without moving it on tap.
     &::before {
       content: "";
       position: absolute;
@@ -326,7 +325,7 @@
       translate: -50% 0;
       height: var(--rail);
       width: min(72vw, 3.25 * var(--rail));
-      background: var(--portrait) center 45% / cover;
+      background: var(--close-up) center 62% / cover;
       mask-image: linear-gradient(
         90deg,
         transparent,
