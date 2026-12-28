@@ -197,6 +197,9 @@ describe('Worker document routing', () => {
 
   it.each([
     '/missing.html',
+    '/blog/index',
+    '/blog/post.json',
+    '/blog/post/more',
     '/insights/unknown.json',
     '/solutions/unknown.html',
     '/solutions',
@@ -225,7 +228,49 @@ describe('Worker document routing', () => {
     expect(await response.text()).toContain('<title>404 | DOGITECT</title>');
   });
 
-  it.each([['/insights/example', '/content/insights/index.json']])(
+  it('keeps a draft out of the Blog list and returns a noindex 404 for its URL', async () => {
+    const draft = {
+      slug: 'unpublished',
+      title: 'Private title',
+      description: 'Private copy',
+      date: '2026-12-01',
+      categories: ['Notes'],
+      draft: true,
+      cover: 'images/insights/default-cover.avif',
+    };
+    const env = {
+      ASSETS: {
+        fetch: async (request: Request | URL) =>
+          request instanceof URL
+            ? Response.json([draft])
+            : new Response(
+                '<head><title>Home</title></head><app-root></app-root>',
+                {
+                  headers: { 'content-type': 'text/html' },
+                }
+              ),
+      },
+    };
+    const list = await worker.fetch(
+      new Request('https://dogitect.com/blog'),
+      env
+    );
+    expect(list.status).toBe(200);
+    expect(await list.text()).not.toContain(draft.title);
+    const detail = await worker.fetch(
+      new Request('https://dogitect.com/blog/unpublished'),
+      env
+    );
+    expect(detail.status).toBe(404);
+    const html = await detail.text();
+    expect(html).toContain('noindex, nofollow');
+    expect(html).not.toContain(draft.description);
+  });
+
+  it.each([
+    ['/insights/example', '/content/insights/index.json'],
+    ['/blog/example', '/content/blog/index.json'],
+  ])(
     'returns a retryable 503 for index failures and a 404 only after loading the index for %s',
     async (path, index) => {
       const entries = [
@@ -234,6 +279,12 @@ describe('Worker document routing', () => {
           title: 'Example',
           description: 'Example page',
           updated: '2026-01-01',
+          ...(path === '/blog/example' && {
+            date: '2026-01-01',
+            cover: 'images/insights/default-cover.avif',
+            categories: ['Notes'],
+            draft: false,
+          }),
         },
       ];
       const fetchIndex = vi
@@ -269,7 +320,9 @@ describe('Worker document routing', () => {
         expect((await worker.fetch(request, env)).status).toBe(200);
         const missing = new Request(request.url.replace(/example$/, 'other'));
         expect((await worker.fetch(missing, env)).status).toBe(404);
-        expect(fetchIndex).toHaveBeenCalledTimes(5);
+        expect(fetchIndex).toHaveBeenCalledTimes(
+          path === '/blog/example' ? 6 : 5
+        );
       } finally {
         log.mockRestore();
       }

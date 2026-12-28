@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { ASSETS_ORIGIN, buildImageUrl } from '../src/shared/images';
 import { isInsightFile } from '../src/shared/insight-article';
 
+import { readBlogSource } from './blog-source';
 import { readInsightSource } from './insights-source';
 import { imagePaths } from './build-images';
 
@@ -39,7 +40,7 @@ async function main(): Promise<void> {
   if (errors.length) {
     throw new Error(errors.join('\n'));
   }
-  const keys = imagePaths(cases);
+  const keys = imagePaths(cases, await readBlogSource());
   if (keys.length === 0) {
     throw new Error('No AVIF originals found under public/images');
   }

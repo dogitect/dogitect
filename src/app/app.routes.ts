@@ -3,15 +3,24 @@
 /** @fileoverview Lazy route definitions. */
 
 import { inject } from '@angular/core';
-import type { Routes, ResolveFn } from '@angular/router';
-import { staticMeta, detailMeta, STATIC_PAGES } from '../shared/seo';
+import { Router, type Routes, type ResolveFn } from '@angular/router';
+import { LEGACY_POST_SLUG } from '../shared/blog';
+import { staticMeta, pageTitle, detailMeta, STATIC_PAGES } from '../shared/seo';
 import { SITE_DATA } from './core/site-data';
 
 // Fragment navigation reuses the article but reapplies the router title.
-const detailTitle: ResolveFn<string> = (route) => {
+const insightTitle: ResolveFn<string> = (route) => {
   const slug = route.paramMap.get('slug');
   const article = inject(SITE_DATA).insights.find((item) => item.slug === slug);
   return article ? detailMeta(article).title : staticMeta('notFound').title;
+};
+
+// Use a readable title while the selected article loads.
+const blogTitle: ResolveFn<string> = (route) => {
+  const slug = route.paramMap.get('slug') ?? '';
+  return pageTitle(
+    slug.charAt(0).toUpperCase() + slug.slice(1).replace(/-/g, ' ')
+  );
 };
 
 /** Lazy page routes with the home layout owned by the application shell. */
@@ -31,18 +40,38 @@ export const routes: Routes = [
     title: staticMeta('insights').title,
   },
   {
+    path: STATIC_PAGES.insights.path.slice(1) + '/' + LEGACY_POST_SLUG,
+    pathMatch: 'full',
+    redirectTo: ({ queryParams, fragment }) =>
+      inject(Router).createUrlTree([STATIC_PAGES.blog.path, LEGACY_POST_SLUG], {
+        queryParams,
+        fragment: fragment ?? undefined,
+      }),
+  },
+  {
     path: STATIC_PAGES.insights.path.slice(1) + '/:slug',
     loadComponent: () =>
       import('./features/insights/insight-article').then(
         (m) => m.InsightArticle
       ),
-    title: detailTitle,
+    title: insightTitle,
   },
   {
     path: STATIC_PAGES.projects.path.slice(1),
     loadComponent: () =>
       import('./features/projects/projects').then((m) => m.Projects),
     title: staticMeta('projects').title,
+  },
+  {
+    path: STATIC_PAGES.blog.path.slice(1),
+    loadComponent: () => import('./features/blog/blog').then((m) => m.Blog),
+    title: staticMeta('blog').title,
+  },
+  {
+    path: STATIC_PAGES.blog.path.slice(1) + '/:slug',
+    loadComponent: () =>
+      import('./features/blog/blog-article').then((m) => m.BlogArticle),
+    title: blogTitle,
   },
   {
     path: STATIC_PAGES.about.path.slice(1),

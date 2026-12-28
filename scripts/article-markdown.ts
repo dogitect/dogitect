@@ -1,15 +1,42 @@
 // Copyright 2026 Leon Xia. MIT License.
 
-/** @fileoverview Markdown parsing and HTML sanitization for Insights. */
+/** @fileoverview Markdown parsing and HTML sanitization for Insights and Blog. */
 
-import type { Root } from 'mdast';
+import type { Code, Root } from 'mdast';
+import mermaid from 'mermaid';
 import rehypeSanitize, { defaultSchema, type Options } from 'rehype-sanitize';
 import rehypeStringify from 'rehype-stringify';
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
+import type { ArticleBlock } from '../src/shared/article-block';
 import { isArticleDate } from '../src/shared/article-date';
+
+mermaid.initialize({
+  startOnLoad: false,
+  deterministic: true,
+  securityLevel: 'strict',
+  theme: 'base',
+  themeVariables: {
+    darkMode: true,
+    background: '#000000',
+    primaryColor: '#0e0e10',
+    primaryTextColor: '#f5f5f7',
+    primaryBorderColor: '#545458',
+    lineColor: '#98989d',
+    fontFamily: 'Inter, Arial, sans-serif',
+    fontSize: '16px',
+  },
+  flowchart: {
+    curve: 'linear',
+    nodeSpacing: 24,
+    rankSpacing: 38,
+    padding: 12,
+    wrappingWidth: 280,
+    useMaxWidth: false,
+  },
+});
 
 const REMOVED_TAGS = new Set([
   'img',
@@ -175,4 +202,24 @@ export async function renderProse(
   }
   emit(html.children.length);
   return parts;
+}
+
+/** Render a strict, standalone SVG. Only its dimensions and label enter the JSON. */
+export async function renderDiagram(
+  node: Code,
+  index: number
+): Promise<{ svg: string; block: ArticleBlock }> {
+  const { svg, width, height } = await mermaid.render(
+    'diagram-' + index,
+    node.value
+  );
+  return {
+    svg,
+    block: {
+      type: 'mermaid',
+      width,
+      height,
+      alt: node.meta?.trim() || 'Reference architecture',
+    },
+  };
 }

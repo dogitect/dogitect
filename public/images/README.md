@@ -2,7 +2,7 @@
 
 Compress images locally and commit the AVIF masters directly in this
 directory. The build generates smaller AVIFs for the home and About backgrounds,
-project artwork, and Insights photographs.
+project artwork, Blog covers and figures, and Insights photographs.
 
 ## Rules
 
@@ -40,6 +40,9 @@ public/images/
 ├── social-preview.avif     # Open Graph and Twitter
 ├── projects/
 │   └── <name>.avif         # Project artwork
+├── insights/               # Historical image keys for Blog
+│   ├── default-cover.avif
+│   └── <slug>/<name>.avif  # Cover or figure for a single post
 └── solutions/
     └── <slug>.avif         # Public Insights photograph
 ```
@@ -57,7 +60,7 @@ R2 keys mirror the paths under `public/`, so the first Insights photograph is
 `images/solutions/ai-work-agent.avif`. Responsive variants build into
 `.angular/site/images-responsive/` and ship with the Worker. The generated HTML contains the image candidates and measured social image sizes.
 
-The production build and R2 upload include the required site images, project stills, and the photographs referenced by published Insights. Draft-only assets and unreferenced files are excluded. This does not remove previously uploaded objects.
+The production build and R2 upload include the required site images, project stills, and the images referenced by published Blog posts and Insights. Draft-only assets and unreferenced files are excluded. This does not remove previously uploaded objects.
 
 Use `bun run deploy` as the release command, including in Cloudflare Workers
 Builds. It builds the site, uploads the AVIFs to R2, checks their public URLs,

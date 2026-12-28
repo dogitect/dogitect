@@ -17,7 +17,10 @@ photographs. Restart after editing content to regenerate the site data.
   head on subsequent navigations. Keep both paths in sync when changing a route.
   The Worker serves valid paths directly on both configured hosts, including
   a trailing slash. Canonical metadata uses the apex domain and slashless page
-  paths. Retired Solutions, project detail and blog URLs return 404 directly.
+  paths. Retired Solutions and project detail URLs return 404 directly.
+  The former short post at `/insights/hello-world` has a single compatibility
+  route. The Worker serves its Blog metadata without an HTTP redirect, and
+  Angular opens `/blog/hello-world`. Only the Blog URL belongs in the sitemap.
 - The contact form posts JSON to `/api/contact`. Only a 204 response leads to
   `/contact/thank-you`. The Worker enforces validation and rate limits.
 
@@ -30,10 +33,11 @@ emitting files. Keep private implementation types inferred where clear.
 
 ## Content and images
 
-| Public URL         | Authored source                      | AVIF master                           |
-| ------------------ | ------------------------------------ | ------------------------------------- |
-| `/projects`        | `content/projects/projects.json`     | `public/images/projects/<name>.avif`  |
-| `/insights/<slug>` | `content/insights/<slug>/article.md` | `public/images/solutions/<slug>.avif` |
+| Public URL         | Authored source                      | AVIF master                                 |
+| ------------------ | ------------------------------------ | ------------------------------------------- |
+| `/projects`        | `content/projects/projects.json`     | `public/images/projects/<name>.avif`        |
+| `/blog/<slug>`     | `content/blog/<slug>.md`             | `public/images/insights/<slug>/<name>.avif` |
+| `/insights/<slug>` | `content/insights/<slug>/article.md` | `public/images/solutions/<slug>.avif`       |
 
 Edit [projects.json](../content/projects/projects.json) to maintain the five
 project panels in display order. The first entry opens by default. Supply a
@@ -67,6 +71,30 @@ request logging and contact form processing.
 The browser loads Inter from Google Fonts. Keep the stylesheet and font origins in
 `public/_headers` and the Worker policy in sync. Angular font inlining is disabled
 so the build can run without a Google Fonts connection.
+
+### Blog
+
+Use `/blog` for short personal or technical notes. Start with the
+[original post](../content/blog/hello-world.md). Its filename must match the
+lowercase, kebab-case `slug`. The slug `index` is reserved. Supply a title,
+description, at least one category and a real publication `date` in
+`YYYY-MM-DD` format. Keep the article heading in the Markdown. The list sorts
+by descending date, then by slug.
+
+Set `draft: true` for unpublished work. Omitting the flag has the same effect
+as `draft: false`. Only the explicit local draft build includes drafts.
+The public build excludes draft posts, diagrams and their AVIFs before
+generating the index, responsive images, sitemap and R2 upload list.
+
+Keep the established `images/insights/` keys for Blog artwork. Set `cover`
+to an AVIF in the post's own folder or omit it for the default cover. Put
+inline images in the same folder and each Markdown image in its own paragraph.
+The card crops the cover to a square. The reader preserves each figure's
+aspect ratio. Both sections use the same sanitised Markdown and static Mermaid
+renderer. A legacy `figma` fence accepts a single validated HTTPS file link.
+The reader shows a link because the site disallows iframes.
+
+### Insights
 
 Set the order of Insights in [insights.json](../content/insights/insights.json).
 Each folder contains an [article.md](../content/insights/ai-work-agent/article.md).
@@ -126,6 +154,8 @@ the production article data, synchronises the images and reports, then
 verifies the served PDF bytes and attachment headers before deploying the site.
 Running `bun run images:sync` alone still uploads images only.
 
+### Image preparation
+
 Keep source photographs outside the repository. Run
 `bun run images:format <source-directory>` to create AVIF masters in
 `public/images/`, preserving the relative directory structure. Review existing
@@ -140,9 +170,9 @@ the site. Edit the authored sources. A production build writes to
 
 Keep the canonical URL, page title, social preview and structured data in
 `src/shared/seo.ts` aligned with the visible page. The Worker sets these fields
-on direct requests and Angular replaces them on navigation. Keep the article
-list on `/insights` and use the Markdown update dates for articles and sitemap
-entries.
+on direct requests and Angular replaces them on navigation. Keep the lists on `/insights`
+and `/blog` separate. Use the Markdown update date for Insights and publication
+date for Blog posts in article metadata and the sitemap.
 
 Only `https://dogitect.com` loads GA4. Angular sends one manual page view when
 the page metadata is ready, including the resolved title and canonical URL.

@@ -7,12 +7,18 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import axe from 'axe-core';
-import { chromium, type Page, type Request } from 'playwright-core';
+import {
+  chromium,
+  type Locator,
+  type Page,
+  type Request,
+} from 'playwright-core';
 import { unstable_dev } from 'wrangler';
 
 const RETIRED_PATHS = [
-  '/blog',
-  '/blog/hello-world/',
+  '/blog/index',
+  '/blog/ai-work-agent',
+  '/blog/not-a-real-post/',
   '/projects/hermit',
   '/projects/hermit/',
   '/solutions',
@@ -63,6 +69,138 @@ async function navigate(page: Page, name: string): Promise<void> {
     .getByRole('link', { name, exact: true })
     .click();
   await page.waitForURL('/' + name.toLowerCase());
+}
+
+async function decodeImage(image: Locator): Promise<void> {
+  await image.evaluate((node) => {
+    if (!(node instanceof HTMLImageElement)) {
+      throw new Error('Expected an image');
+    }
+    return node.decode();
+  });
+}
+
+async function checkBlogStart(page: Page): Promise<void> {
+  const start = await page.locator('.blog').evaluate((section) => {
+    const { left, top } = section.getBoundingClientRect();
+    const { paddingLeft, paddingTop } = getComputedStyle(section);
+    return [left + parseFloat(paddingLeft), top + parseFloat(paddingTop)];
+  });
+  const first = await page.locator('.blog-card').first().boundingBox();
+  assert.ok(first);
+  assert.deepEqual([first.x, first.y], start);
+}
+
+async function checkBlog(page: Page): Promise<void> {
+  const path = '/blog/hello-world';
+  const canonical = 'https://dogitect.com' + path;
+  const card = page.locator('a[href="/blog/hello-world"]');
+  const title = page.getByRole('heading', {
+    level: 1,
+    name: 'Hello world!',
+    exact: true,
+  });
+  const contact = page
+    .getByRole('article')
+    .getByRole('link', { name: 'Contact' });
+  const menu = page.getByRole('button', { name: 'Toggle navigation menu' });
+  const desktop = page.viewportSize();
+  assert.ok(desktop);
+  await navigate(page, 'Blog');
+  await card.waitFor();
+  assert.equal(await card.count(), 1);
+  assert.equal(await card.locator('time').innerText(), 'Dec 2026');
+  assert.equal(await card.locator('h2').innerText(), 'Hello world');
+  assert.equal(
+    await card.locator('time').getAttribute('datetime'),
+    '2026-12-01'
+  );
+  assert.equal(await page.locator('main a[href^="/insights/"]').count(), 0);
+  assert.equal(await page.title(), 'Blog | DOGITECT');
+  await decodeImage(card.locator('img'));
+  await checkPage(page);
+  await checkBlogStart(page);
+  await card.press('Enter');
+  await page.waitForURL(path);
+  await title.waitFor();
+  await page.getByText('Welcome to Insights.', { exact: true }).waitFor();
+  assert.equal(await contact.getAttribute('href'), '/contact');
+  assert.equal(
+    await page.locator('article time').getAttribute('datetime'),
+    '2026-12-01'
+  );
+  assert.equal(await page.locator('article time').innerText(), 'Dec 1, 2026');
+  assert.equal(
+    await page.locator('meta[property="og:image"]').getAttribute('content'),
+    'https://assets.dogitect.com/images/insights/hello-world/cover.avif'
+  );
+  assert.equal(await page.title(), 'Hello world | DOGITECT');
+  assert.equal(
+    await page.locator('link[rel="canonical"]').getAttribute('href'),
+    canonical
+  );
+  assert.equal(
+    await page
+      .locator('meta[property="article:published_time"]')
+      .getAttribute('content'),
+    '2026-12-01'
+  );
+  assert.equal(
+    await page.locator('article iframe, article a[download]').count(),
+    0
+  );
+  await checkReadingColumn(page, 'blog');
+  await checkBlackBackground(page);
+  await checkPage(page);
+  await menu.click();
+  const active = page.getByRole('navigation').locator('a[aria-current="page"]');
+  assert.equal(await active.innerText(), 'Blog');
+  await page.keyboard.press('Escape');
+  await page.goBack();
+  await card.waitFor();
+  assert.equal(
+    await page.locator('meta[property="article:published_time"]').count(),
+    0
+  );
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  const list = await page.goto('/blog/');
+  assert.equal(list?.status(), 200);
+  await card.waitFor();
+  await decodeImage(card.locator('img'));
+  await checkPage(page);
+  await checkBlogStart(page);
+  await card.click();
+  await title.waitFor();
+  await checkPage(page);
+  await page.setViewportSize(MOBILE);
+  const direct = await page.goto(path + '/?ref=test');
+  assert.equal(direct?.status(), 200);
+  assert.equal(direct?.request().redirectedFrom(), null);
+  await title.waitFor();
+  const refreshed = await page.reload();
+  assert.equal(refreshed?.status(), 200);
+  await title.waitFor();
+  assert.equal(
+    await page.locator('link[rel="canonical"]').getAttribute('href'),
+    canonical
+  );
+  await checkPage(page);
+  await contact.click();
+  await page.waitForURL('/contact');
+  await page.getByLabel('Your Email').waitFor();
+  await page.goBack();
+  await title.waitFor();
+  const suffix = '?ref=archive#hello';
+  const legacy = await page.goto('/insights/hello-world' + suffix);
+  assert.equal(legacy?.status(), 200);
+  await page.waitForURL(path + suffix);
+  await title.waitFor();
+  assert.equal(
+    await page.locator('link[rel="canonical"]').getAttribute('href'),
+    canonical
+  );
+  await page.setViewportSize(desktop);
 }
 
 async function checkIntroduction(page: Page): Promise<void> {
@@ -148,6 +286,11 @@ async function checkInsights(page: Page): Promise<void> {
   await navigate(page, 'Insights');
   const region = page.getByRole('region', { name: 'Insight cards' });
   await region.waitFor();
+  assert.equal(
+    await page.locator('meta[property="article:published_time"]').count(),
+    0
+  );
+  assert.equal(await page.locator('main a[href^="/blog/"]').count(), 0);
   assert.equal(await page.locator('a[href^="/api/"]').count(), 0);
   assert.deepEqual(
     await region.locator('h2').allTextContents(),
@@ -255,7 +398,7 @@ async function checkBlackBackground(page: Page): Promise<void> {
 
 async function checkReadingColumn(
   page: Page,
-  view: 'insight' | 'privacy'
+  view: 'insight' | 'privacy' | 'blog'
 ): Promise<void> {
   const title = await page.locator('article h1').boundingBox();
   const text = await page
@@ -265,7 +408,7 @@ async function checkReadingColumn(
   assert.ok(title && text);
   assert.equal(text.x, title.x);
   assert.equal(text.width, title.width);
-  if (view === 'privacy') {
+  if (view !== 'insight') {
     return;
   }
 
@@ -810,7 +953,12 @@ async function verify(page: Page): Promise<void> {
   );
   page.on('response', (response) => {
     const path = new URL(response.url()).pathname;
-    if (response.status() === 404 && RETIRED_PATHS.includes(path)) {
+    if (
+      response.status() === 404 &&
+      (RETIRED_PATHS.includes(path) ||
+        path === '/content/blog/ai-work-agent.json' ||
+        path === '/content/blog/not-a-real-post.json')
+    ) {
       return;
     }
     if (response.status() === 429 && path === '/api/contact') {
@@ -855,6 +1003,7 @@ async function verify(page: Page): Promise<void> {
     }
   };
   page.on('request', trackApi);
+  await checkBlog(page);
   await checkInsights(page);
   page.off('request', trackApi);
   assert.deepEqual(apiRequests, []);
@@ -904,6 +1053,10 @@ async function verify(page: Page): Promise<void> {
     assert.equal(response?.status(), 404);
     assert.equal(response?.request().redirectedFrom(), null);
     await page.getByText('Page Not Found').waitFor();
+    assert.match(
+      (await page.locator('meta[name="robots"]').getAttribute('content')) ?? '',
+      /noindex/
+    );
   }
   assert.deepEqual(errors, []);
 }

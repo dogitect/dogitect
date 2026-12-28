@@ -1,5 +1,6 @@
 // Copyright 2026 Leon Xia. MIT License.
 
+import type { BlogCard } from './blog';
 import { CONTACT_THANKS_PATH } from './contact';
 import {
   ASSETS_ORIGIN,
@@ -29,6 +30,7 @@ interface StaticPage {
 type StaticPageKey =
   | 'home'
   | 'insights'
+  | 'blog'
   | 'projects'
   | 'about'
   | 'contact'
@@ -57,6 +59,12 @@ export const STATIC_PAGES: Readonly<Record<StaticPageKey, StaticPage>> = {
     description:
       'Explore Arcus for AI and cloud design, Krios for cloud operations, Serio for technical documentation, Pinax for visual assets and Rune for notes and slides.',
     keywords: ['projects', 'products', 'Leon Xia', 'DOGITECT'],
+  },
+  blog: {
+    path: '/blog',
+    title: 'Blog',
+    description: 'Short personal reflections and technical notes by Leon Xia.',
+    keywords: ['blog', 'Leon Xia', 'DOGITECT'],
   },
   about: {
     path: '/about',
@@ -94,6 +102,7 @@ export const STATIC_PAGES: Readonly<Record<StaticPageKey, StaticPage>> = {
 export const NAVIGATION_PAGES: readonly StaticPage[] = [
   STATIC_PAGES.insights,
   STATIC_PAGES.projects,
+  STATIC_PAGES.blog,
   STATIC_PAGES.about,
   STATIC_PAGES.contact,
 ];
@@ -111,6 +120,7 @@ export interface DocumentMeta {
   readonly keywords?: readonly string[];
   readonly ogType?: 'website' | 'article';
   readonly ogImage?: string;
+  readonly locale?: 'en_GB' | 'en_US';
   readonly social?: ContentSummary['social'];
   readonly author?: string;
   readonly published?: string;
@@ -154,7 +164,7 @@ export function staticMeta(
     keywords: page.keywords,
     ...((key === 'contactThanks' || key === 'privacy') && NO_INDEX),
     ...(key === 'insights' &&
-      published.length > 0 && { schema: insightListSchema(published) }),
+      published.length > 0 && { schema: articleListSchema(page, published) }),
     breadcrumbs: [
       HOME,
       ...(key === 'contactThanks'
@@ -162,6 +172,16 @@ export function staticMeta(
         : []),
       ...(key === 'home' ? [] : [{ name: page.title, path: page.path }]),
     ],
+  };
+}
+
+export function blogIndexMeta(posts: readonly BlogCard[]): DocumentMeta {
+  const published = posts.filter((post) => !post.draft);
+  return {
+    ...staticMeta('blog'),
+    ...(published.length > 0 && {
+      schema: articleListSchema(STATIC_PAGES.blog, published),
+    }),
   };
 }
 
@@ -187,12 +207,32 @@ function articleAuthor(entry: ContentSummary): object {
 
 /** Share article metadata between the Worker and client-side navigation. */
 export function detailMeta(entry: ContentSummary): DocumentMeta {
-  const parent = STATIC_PAGES.insights;
+  return articleMeta(
+    STATIC_PAGES.insights,
+    entry,
+    entry.social
+      ? insightSocialUrl(entry.slug)
+      : ogImageUrl(insightStillPath(entry.slug))
+  );
+}
+
+export function blogPostMeta(post: BlogCard): DocumentMeta {
+  return articleMeta(
+    STATIC_PAGES.blog,
+    post,
+    ogImageUrl(post.cover),
+    post.date
+  );
+}
+
+function articleMeta(
+  parent: StaticPage,
+  entry: ContentSummary,
+  image: string,
+  published?: string
+): DocumentMeta {
   const path = `${parent.path}/${entry.slug}`;
   const url = SITE_ORIGIN + path;
-  const image = entry.social
-    ? insightSocialUrl(entry.slug)
-    : ogImageUrl(insightStillPath(entry.slug));
   const author = entry.author ?? CREATOR.name;
   return {
     title: entry.seoTitle ?? pageTitle(entry.title),
@@ -203,7 +243,9 @@ export function detailMeta(entry: ContentSummary): DocumentMeta {
     keywords: [parent.title, entry.title, author],
     ogType: 'article',
     ogImage: image,
+    locale: parent === STATIC_PAGES.insights ? 'en_GB' : 'en_US',
     imageAlt: entry.imageAlt,
+    published,
     modified: entry.updated,
     ...(entry.draft && NO_INDEX),
     breadcrumbs: [
@@ -216,11 +258,12 @@ export function detailMeta(entry: ContentSummary): DocumentMeta {
       description: entry.description,
       url,
       image,
-      '@type': 'Article',
+      '@type': published ? 'BlogPosting' : 'Article',
+      ...(published && { datePublished: published }),
       headline: entry.title,
       mainEntityOfPage: url,
       ...(entry.updated && { dateModified: entry.updated }),
-      inLanguage: 'en-GB',
+      ...(parent === STATIC_PAGES.insights && { inLanguage: 'en-GB' }),
       author: articleAuthor(entry),
     },
   };
@@ -245,24 +288,27 @@ export function breadcrumbSchema(
   };
 }
 
-/** Describe the list only on the page that presents these cases. */
-function insightListSchema(insights: readonly ContentSummary[]): object {
+/** Each list describes only the published articles in its own section. */
+function articleListSchema(
+  page: StaticPage,
+  articles: readonly ContentSummary[]
+): object {
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: STATIC_PAGES.insights.title,
-    description: STATIC_PAGES.insights.description,
-    numberOfItems: insights.length,
-    itemListElement: insights.map((entry, index) => ({
+    name: page.title,
+    description: page.description,
+    numberOfItems: articles.length,
+    itemListElement: articles.map((entry, index) => ({
       '@type': 'ListItem',
       position: index + 1,
       item: {
-        '@type': 'Article',
+        '@type': page === STATIC_PAGES.blog ? 'BlogPosting' : 'Article',
         name: entry.title,
         description: entry.description,
-        url: `${SITE_ORIGIN}${STATIC_PAGES.insights.path}/${entry.slug}`,
+        url: `${SITE_ORIGIN}${page.path}/${entry.slug}`,
         dateModified: entry.updated,
-        creator: articleAuthor(entry),
+        creator: page === STATIC_PAGES.blog ? CREATOR : articleAuthor(entry),
       },
     })),
   };
@@ -295,7 +341,7 @@ export function metaTags(
         'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1',
     ],
     ['name', 'keywords', meta.keywords?.join(', ')],
-    ['property', 'og:locale', meta.ogType === 'article' ? 'en_GB' : 'en_US'],
+    ['property', 'og:locale', meta.locale ?? 'en_US'],
     ['property', 'og:title', meta.social?.title ?? meta.title],
     [
       'property',

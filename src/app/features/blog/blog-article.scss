@@ -1,0 +1,32 @@
+// Copyright 2026 Leon Xia. MIT License.
+
+.blog-article__status,
+.blog-article__date {
+  color: var(--color-on-surface-variant);
+}
+
+.blog-article__status button {
+  padding: 0.75rem 1.5rem;
+  cursor: pointer;
+  background: var(--color-on-background);
+  color: var(--color-background);
+  border: 0;
+}
+
+.blog-article__date {
+  display: flex;
+  gap: var(--space-sm);
+  font-size: var(--font-size-sm);
+}
+
+.blog-article__figure,
+.blog-article__diagram {
+  margin: var(--space-xl) 0;
+}
+
+.blog-article__diagram img {
+  display: block;
+  width: min(100%, 34rem);
+  height: auto;
+  margin-inline: auto;
+}

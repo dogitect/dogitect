@@ -6,12 +6,12 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Code, RootContent } from 'mdast';
-import mermaid from 'mermaid';
 import sharp from 'sharp';
 import { insightStillPath, type ImageSize } from '../src/shared/images';
 import type { InsightBlock, InsightFile } from '../src/shared/insight-article';
 import {
   parseMarkdown,
+  renderDiagram,
   renderMethods,
   renderProse,
   requireDate,
@@ -30,31 +30,6 @@ const FIELDS = new Set([
   'ogTitle',
   'ogDescription',
 ]);
-
-mermaid.initialize({
-  startOnLoad: false,
-  deterministic: true,
-  securityLevel: 'strict',
-  theme: 'base',
-  themeVariables: {
-    darkMode: true,
-    background: '#000000',
-    primaryColor: '#0e0e10',
-    primaryTextColor: '#f5f5f7',
-    primaryBorderColor: '#545458',
-    lineColor: '#98989d',
-    fontFamily: 'Inter, Arial, sans-serif',
-    fontSize: '16px',
-  },
-  flowchart: {
-    curve: 'linear',
-    nodeSpacing: 24,
-    rankSpacing: 38,
-    padding: 12,
-    wrappingWidth: 280,
-    useMaxWidth: false,
-  },
-});
 
 interface InsightSection {
   readonly id: string;
@@ -248,17 +223,9 @@ export async function parseInsightMarkdown(
       });
       continue;
     }
-    const { svg, width, height } = await mermaid.render(
-      'diagram-' + index,
-      figure.value
-    );
+    const { svg, block } = await renderDiagram(figure, index);
     diagrams.set(index, svg);
-    blocks.push({
-      type: 'mermaid',
-      width,
-      height,
-      alt: figure.meta?.trim() || 'Reference architecture',
-    });
+    blocks.push(block);
   }
   if (!blocks.some((block) => block.type === 'html')) {
     throw new Error('Missing article text');

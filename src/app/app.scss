@@ -19,7 +19,14 @@
 @include responsive.phone-only {
   // Keep the signature at the document edge when content scrolls.
   .main-content:has(
-      > :is(app-contact, app-privacy, app-projects, app-insight-article)
+      > :is(
+        app-contact,
+        app-privacy,
+        app-projects,
+        app-insight-article,
+        app-blog,
+        app-blog-article
+      )
     )
     + app-footer {
     --footer-phone-position: absolute;

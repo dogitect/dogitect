@@ -4,6 +4,8 @@ import { inject, Service } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { DOCUMENT } from '@angular/common';
 import {
+  blogIndexMeta,
+  blogPostMeta,
   breadcrumbSchema,
   detailMeta,
   metaTags,
@@ -12,6 +14,7 @@ import {
   type DocumentMeta,
   type PageKey,
 } from '../../shared/seo';
+import type { BlogCard } from '../../shared/blog';
 import type { ContentSummary } from '../../shared/content';
 import { PageViews } from './page-view';
 import { SITE_DATA } from './site-data';
@@ -34,6 +37,14 @@ export class Seo {
 
   setInsightArticleSeo(entry: ContentSummary): void {
     this.apply(detailMeta(entry), !entry.draft);
+  }
+
+  setBlogSeo(posts: readonly BlogCard[]): void {
+    this.apply(blogIndexMeta(posts));
+  }
+
+  setBlogPostSeo(post: BlogCard): void {
+    this.apply(blogPostMeta(post), !post.draft);
   }
 
   private apply(page: DocumentMeta, track = true): void {

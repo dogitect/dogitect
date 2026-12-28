@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import sharp, { type Sharp } from 'sharp';
+import type { BlogDocument } from './blog-document';
 import type { InsightCase } from '../src/shared/content';
 import projects from '../content/projects/projects.json';
 import {
@@ -56,7 +57,10 @@ async function generateCandidates(
 }
 
 /** Use the same published originals for the responsive build and R2 upload. */
-export function imagePaths(cases: readonly InsightCase[]): string[] {
+export function imagePaths(
+  cases: readonly InsightCase[],
+  posts: readonly BlogDocument[]
+): string[] {
   return Array.from(
     new Set([
       HERO_IMAGE_PATH,
@@ -65,24 +69,32 @@ export function imagePaths(cases: readonly InsightCase[]): string[] {
       'images/logo.avif',
       ...cases.map((item) => item.imagePath),
       ...PROJECT_ARTWORK,
+      ...posts.flatMap((post) => post.imagePaths),
     ])
   ).sort();
 }
 
 /** Generates hashed AVIF variants and records original image dimensions. */
-export async function buildImages(cases: readonly InsightCase[]): Promise<{
+export async function buildImages(
+  cases: readonly InsightCase[],
+  posts: readonly BlogDocument[]
+): Promise<{
   images: Record<string, readonly ImageCandidate[]>;
   sizes: Record<string, ImageSize>;
 }> {
   const images: Record<string, readonly ImageCandidate[]> = {};
   const sizes: Record<string, ImageSize> = {};
-  const covers = new Set([...PROJECT_ARTWORK]);
-  for (const path of imagePaths(cases)) {
+  const covers = new Set([
+    ...PROJECT_ARTWORK,
+    ...posts.map((post) => post.cover),
+  ]);
+  for (const path of imagePaths(cases, posts)) {
     const widths = covers.has(path)
       ? COVER_WIDTHS
       : path === HERO_IMAGE_PATH ||
           path === ABOUT_IMAGE_PATH ||
-          path.startsWith('images/solutions/')
+          path.startsWith('images/solutions/') ||
+          path.startsWith('images/insights/')
         ? PHOTO_WIDTHS
         : [];
     if (!widths.length && path !== SOCIAL_PREVIEW_PATH) {
