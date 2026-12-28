@@ -6,6 +6,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright-core';
+import reports from '../content/insights/reports.json';
 import { formatArticleDate } from '../src/shared/article-date';
 import { SITE_ORIGIN } from '../src/shared/seo';
 import {
@@ -16,6 +17,11 @@ import {
 } from '../src/shared/support-model';
 import type { InsightDocument } from './insight-document';
 import { sectionPageNumbers } from './insight-pdf-pages';
+import {
+  fetchReport,
+  reportSourceHash,
+  type ReportRevision,
+} from './insight-report';
 
 const escape = Bun.escapeHTML;
 
@@ -151,10 +157,10 @@ async function printWithPageNumbers(
 export async function buildInsightPdfs(
   documents: readonly InsightDocument[],
   output: string
-): Promise<ReadonlyMap<string, string>> {
-  const hashes = new Map<string, string>();
+): Promise<ReadonlyMap<string, ReportRevision>> {
+  const revisions = new Map<string, ReportRevision>();
   if (!documents.length) {
-    return hashes;
+    return revisions;
   }
   const style = await readFile('scripts/insight-pdf/print.css', 'utf8');
   const font = await readFile('scripts/insight-pdf/Inter.woff2');
@@ -163,6 +169,41 @@ export async function buildInsightPdfs(
     'data:font/woff2;base64,' + font.toString('base64')
   );
   await mkdir(output, { recursive: true });
+  const pinned: Readonly<Record<string, ReportRevision>> = reports;
+  async function prepare(page?: Page): Promise<void> {
+    for (const doc of documents) {
+      const { slug } = doc.article;
+      const sections = doc.sections.filter(({ level }) => level === 2);
+      const ids = sections.map(({ id }) => id);
+      const html = await printDocument(doc, css, sections);
+      const sourceSha256 = reportSourceHash(
+        await readFile(join('content/insights', slug, 'article.md')),
+        html
+      );
+      let bytes: Uint8Array;
+      if (page) {
+        await page.setContent(html);
+        await page.locator('img').evaluateAll(async (images) => {
+          await Promise.all(images.map((image) => image.decode()));
+        });
+        bytes = await printWithPageNumbers(page, ids);
+      } else {
+        bytes = await fetchReport(slug, sourceSha256, pinned[slug]);
+        if (ids.length) {
+          await sectionPageNumbers(bytes, ids);
+        }
+      }
+      await writeFile(join(output, slug + '.pdf'), bytes);
+      revisions.set(slug, {
+        sourceSha256,
+        pdfSha256: createHash('sha256').update(bytes).digest('hex'),
+      });
+    }
+  }
+  if (process.env['WORKERS_CI'] === '1') {
+    await prepare();
+    return revisions;
+  }
   const profile = await mkdtemp(join(tmpdir(), 'dogitect-print-'));
   try {
     const browser = await chromium.launchPersistentContext(profile, {
@@ -173,25 +214,12 @@ export async function buildInsightPdfs(
     try {
       const page = browser.pages()[0];
       await page.emulateMedia({ media: 'print' });
-      for (const doc of documents) {
-        const { slug } = doc.article;
-        const sections = doc.sections.filter(({ level }) => level === 2);
-        await page.setContent(await printDocument(doc, css, sections));
-        await page.locator('img').evaluateAll(async (images) => {
-          await Promise.all(images.map((image) => image.decode()));
-        });
-        const bytes = await printWithPageNumbers(
-          page,
-          sections.map(({ id }) => id)
-        );
-        await writeFile(join(output, slug + '.pdf'), bytes);
-        hashes.set(slug, createHash('sha256').update(bytes).digest('hex'));
-      }
+      await prepare(page);
     } finally {
       await browser.close();
     }
   } finally {
     await rm(profile, { recursive: true, force: true });
   }
-  return hashes;
+  return revisions;
 }

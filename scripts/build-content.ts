@@ -41,6 +41,12 @@ async function build(): Promise<void> {
     source.articles,
     local ? join(OUTPUT, 'solutions') : '.angular/insight-pdfs'
   );
+  if (!local) {
+    await writeFile(
+      '.angular/insight-pdfs/reports.json',
+      JSON.stringify(Object.fromEntries(pdfs), null, 2) + '\n'
+    );
+  }
   const images = await buildImages(source.cases, posts);
   const data: SiteData = {
     ...images,
@@ -71,7 +77,7 @@ async function build(): Promise<void> {
     }
     await writeJson(`insights/${article.slug}/article.json`, {
       ...article,
-      pdfSha256: pdfs.get(article.slug),
+      pdfSha256: pdfs.get(article.slug)?.pdfSha256,
     });
   }
   await writeJson('blog/index.json', posts.map(toCard));

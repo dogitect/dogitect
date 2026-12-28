@@ -147,7 +147,21 @@ The article JSON includes the SHA-256 of the PDF, which versions the download
 URL. Check the article and click **Download PDF** to review the result.
 
 `bun run build` stages current public reports in `.angular/insight-pdfs/`,
-outside the Worker bundle. Production keeps the existing public keys at
+outside the Worker bundle. Local builds and GitHub Actions print with Chrome.
+Cloudflare Workers Builds (`WORKERS_CI=1`) reads the approved editions from R2.
+It checks the manuscript and full print HTML against the source digest in
+[`reports.json`](../content/insights/reports.json), then verifies the PDF
+digest and cover links. A missing or stale edition stops the build.
+
+For an authorised report update, run `bun run build` locally and review the
+printed files. Upload each changed PDF to
+`assets/solutions/releases/<pdfSha256>/<slug>.pdf` with type `application/pdf`.
+Use the matching entry from `.angular/insight-pdfs/reports.json` in
+`content/insights/reports.json`. Retain the entries for unchanged editions.
+Check the pinned set with `WORKERS_CI=1 bun run build` before pushing.
+Keep PDF binaries out of Git.
+
+Production keeps the existing public keys at
 `https://assets.dogitect.com/solutions/<slug>.pdf`. Only an explicitly
 authorised release runs `bun run deploy`. It checks the staged reports against
 the production article data, synchronises the images and reports, then
