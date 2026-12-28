@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d" width="400" height="1127" viewBox="0 0 400 1127"><title id="t">Exhibit 2. The deadline determines what to measure</title><desc id="d">Use the dominant constraint to choose a first test. A single product may span several rows. DOGITECT analysis. Retrieval and memory considerations draw on [8], [9] and [23].</desc><rect width="100%" height="100%" fill="white"/><g font-family="Inter, Arial, sans-serif">
+<path d="M16 3L384 3" stroke="#174EA6" stroke-width="4" fill="none"/>
+<text x="16" y="34" font-size="15" font-weight="700" text-anchor="start" fill="#174EA6">EXHIBIT  02</text>
+<text x="384" y="34" font-size="14" font-weight="500" text-anchor="end" fill="#586678">Workload selection</text>
+<text x="16" y="70" font-size="25" font-weight="600" text-anchor="start" fill="#161D27">The deadline determines what</text>
+<text x="16" y="100" font-size="25" font-weight="600" text-anchor="start" fill="#161D27">to measure</text>
+<text x="16" y="146" font-size="16" font-weight="600" text-anchor="start" fill="#174EA6">01</text>
+<text x="54" y="146" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">Live response</text>
+<text x="54" y="171" font-size="18" font-weight="400" text-anchor="start" fill="#384555">How soon is the first useful content</text>
+<text x="54" y="195" font-size="18" font-weight="400" text-anchor="start" fill="#384555">due? Stream a bounded read through</text>
+<text x="54" y="219" font-size="18" font-weight="400" text-anchor="start" fill="#384555">a nearby API. Reassess when tail</text>
+<text x="54" y="243" font-size="18" font-weight="400" text-anchor="start" fill="#384555">delay consumes the interaction</text>
+<text x="54" y="267" font-size="18" font-weight="400" text-anchor="start" fill="#384555">budget.</text>
+<path d="M16 286L384 286" stroke="#DFE4E9" stroke-width="1.1" fill="none"/>
+<text x="16" y="315" font-size="16" font-weight="600" text-anchor="start" fill="#174EA6">02</text>
+<text x="54" y="315" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">Batch</text>
+<text x="54" y="340" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Which records must land by close?</text>
+<text x="54" y="364" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Partition a manifest and checkpoint</text>
+<text x="54" y="388" font-size="18" font-weight="400" text-anchor="start" fill="#384555">each result. Reassess when the oldest</text>
+<text x="54" y="412" font-size="18" font-weight="400" text-anchor="start" fill="#384555">work will miss its delivery slot.</text>
+<path d="M16 431L384 431" stroke="#DFE4E9" stroke-width="1.1" fill="none"/>
+<text x="16" y="460" font-size="16" font-weight="600" text-anchor="start" fill="#174EA6">03</text>
+<text x="54" y="460" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">Knowledge search</text>
+<text x="54" y="485" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Which edition may this user see now?</text>
+<text x="54" y="509" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Filter by access, retrieve and verify</text>
+<text x="54" y="533" font-size="18" font-weight="400" text-anchor="start" fill="#384555">the source. Reassess when freshness</text>
+<text x="54" y="557" font-size="18" font-weight="400" text-anchor="start" fill="#384555">or citation checks fail.</text>
+<path d="M16 576L384 576" stroke="#DFE4E9" stroke-width="1.1" fill="none"/>
+<text x="16" y="605" font-size="16" font-weight="600" text-anchor="start" fill="#174EA6">04</text>
+<text x="54" y="605" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">Agent workflow</text>
+<text x="54" y="630" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Who can approve or resume this step?</text>
+<text x="54" y="654" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Persist state and dispatch bounded</text>
+<text x="54" y="678" font-size="18" font-weight="400" text-anchor="start" fill="#384555">steps. Reassess when waits outlive</text>
+<text x="54" y="702" font-size="18" font-weight="400" text-anchor="start" fill="#384555">requests or actions need review.</text>
+<path d="M16 721L384 721" stroke="#DFE4E9" stroke-width="1.1" fill="none"/>
+<text x="16" y="750" font-size="16" font-weight="600" text-anchor="start" fill="#174EA6">05</text>
+<text x="54" y="750" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">Training or tuning</text>
+<text x="54" y="775" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Does the improvement justify another</text>
+<text x="54" y="799" font-size="18" font-weight="400" text-anchor="start" fill="#384555">run? Isolate jobs, version data and</text>
+<text x="54" y="823" font-size="18" font-weight="400" text-anchor="start" fill="#384555">save checkpoints. Reassess when a</text>
+<text x="54" y="847" font-size="18" font-weight="400" text-anchor="start" fill="#384555">repeatable gain pays for retraining.</text>
+<path d="M16 866L384 866" stroke="#DFE4E9" stroke-width="1.1" fill="none"/>
+<text x="16" y="895" font-size="16" font-weight="600" text-anchor="start" fill="#174EA6">06</text>
+<text x="54" y="895" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">GPU inference</text>
+<text x="54" y="920" font-size="18" font-weight="400" text-anchor="start" fill="#384555">How much work fits at the target</text>
+<text x="54" y="944" font-size="18" font-weight="400" text-anchor="start" fill="#384555">latency? Group compatible jobs and</text>
+<text x="54" y="968" font-size="18" font-weight="400" text-anchor="start" fill="#384555">bound batch waits. Reassess when</text>
+<text x="54" y="992" font-size="18" font-weight="400" text-anchor="start" fill="#384555">memory pressure or queue age rises.</text>
+<path d="M16 1019L384 1019" stroke="#DFE4E9" stroke-width="1.7" fill="none"/>
+<text x="16" y="1043" font-size="15" font-weight="500" text-anchor="start" fill="#384555">Use the dominant constraint to choose a first test.</text>
+<text x="16" y="1064" font-size="15" font-weight="500" text-anchor="start" fill="#384555">A single product may span several rows.</text>
+<text x="16" y="1085" font-size="15" font-weight="400" text-anchor="start" fill="#586678">DOGITECT analysis. Retrieval and memory</text>
+<text x="16" y="1106" font-size="15" font-weight="400" text-anchor="start" fill="#586678">considerations draw on [8], [9] and [23].</text>
+</g></svg>

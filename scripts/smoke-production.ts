@@ -3,6 +3,7 @@
 /** @fileoverview Checks Worker document routing against the production build. */
 
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import sharp from 'sharp';
 import projects from '../content/projects/projects.json';
@@ -12,6 +13,8 @@ import { isInsightCase } from '../src/shared/content';
 import worker from '../workers/dogitect';
 import { ASSETS_ORIGIN } from '../src/shared/images';
 import { isInsightFile } from '../src/shared/insight-article';
+import { isBlogCard, isBlogFile } from '../src/shared/blog';
+import { readBlogSource } from './blog-source';
 import { readInsightSource } from './insights-source';
 
 const DIST = 'dist/dogitect/browser';
@@ -44,6 +47,7 @@ async function document(path: string, status: number): Promise<string> {
     /style-src [^;]*'nonce-[^']+'[^;]*https:\/\/fonts\.googleapis\.com/
   );
   assert.ok(policy.includes("font-src 'self' https://fonts.gstatic.com"));
+  assert.ok(policy.includes("frame-src 'none'"));
   const html = await response.text();
   assert.equal(
     html.match(/"@type":\s*"BreadcrumbList"/g)?.length ?? 0,
@@ -51,13 +55,17 @@ async function document(path: string, status: number): Promise<string> {
     path
   );
   assert.doesNotMatch(html, /"@type":\s*"FAQPage"/);
-  if (path !== '/insights') {
+  if (path !== '/insights' && !/^\/blog\/?$/.test(path)) {
     assert.doesNotMatch(html, /"@type":\s*"ItemList"/);
   }
   const image = html.match(/property="og:image" content="([^"]+)"/)?.[1];
   assert.ok(image, path);
+  const url = new URL(image);
+  assert.ok([ORIGIN, ASSETS_ORIGIN].includes(url.origin), path);
   const { width, height } = (
-    await sharp(join('public', new URL(image).pathname)).metadata()
+    await sharp(
+      join(url.origin === ORIGIN ? DIST : 'public', url.pathname)
+    ).metadata()
   ).autoOrient;
   assert.ok(
     html.includes(`property="og:image:width" content="${width}"`),
@@ -98,17 +106,16 @@ assert.ok(
   compressedBytes <= 115_000,
   'Initial JavaScript and CSS exceed 115 kB gzipped'
 );
-const { cases, errors } = await readInsightSource();
+const { cases, articles, errors } = await readInsightSource();
 assert.deepEqual(errors, []);
+assert.doesNotMatch(home, /"localPdfs"/);
 const insightUrls = cases.map(({ slug }) => `${ORIGIN}/insights/${slug}`);
 const sitemap = await Bun.file(join(DIST, 'sitemap.xml')).text();
-assert.doesNotMatch(
-  sitemap,
-  /<loc>https:\/\/dogitect\.com\/(?:projects\/|blog\b)/
-);
+assert.doesNotMatch(sitemap, /<loc>https:\/\/dogitect\.com\/projects\//);
 for (const [path, name] of [
   ['/insights', 'Insights'],
   ['/projects', 'Projects'],
+  ['/blog', 'Blog'],
   ['/about', 'About'],
   ['/contact', 'Contact'],
 ]) {
@@ -129,9 +136,11 @@ for (const path of [
   '/solutions/oceanmerce',
   '/projects/hermit',
   '/projects/hermit/',
-  '/blog',
-  '/blog/hello-world',
-  '/blog/',
+  '/blog/index',
+  '/blog/unknown.json',
+  '/blog/hello-world/extra',
+  '/blog/ai-work-agent',
+  '/blog/not-a-real-post/',
 ]) {
   const removed = await document(path, 404);
   assert.ok(removed.includes('content="noindex, nofollow"'), path);
@@ -158,6 +167,8 @@ const navigation = schemas.find(
 assert.ok(!JSON.stringify(navigation).includes('/privacy'));
 assert.equal(navigation.hasPart[1].name, 'Projects');
 assert.equal(navigation.hasPart[1].url, ORIGIN + '/projects');
+assert.equal(navigation.hasPart[2].name, 'Blog');
+assert.equal(navigation.hasPart[2].url, ORIGIN + '/blog');
 const jobTitle = 'AI & Cloud Solutions Architect';
 assert.equal(
   schemas.find((schema) => schema['@type'] === 'Person')?.jobTitle,
@@ -179,7 +190,15 @@ for (const [i, insight] of cases.entries()) {
   const entry = list.itemListElement[i];
   assert.equal(entry.position, i + 1);
   assert.equal(entry.item.url, insightUrls[i]);
-  assert.equal(entry.item.creator.jobTitle, jobTitle);
+  assert.equal(entry.item.creator.name, insight.author ?? 'Leon Xia');
+  if (insight.author === 'DOGITECT Insights') {
+    assert.equal(entry.item.creator['@type'], 'Organization');
+    assert.equal(entry.item.creator.url, ORIGIN);
+  } else {
+    assert.equal(entry.item.creator['@type'], 'Person');
+    assert.equal(entry.item.creator.jobTitle, jobTitle);
+    assert.equal(entry.item.creator.url, ORIGIN + '/about');
+  }
   assert.equal(entry.item.name, insight.title);
   assert.equal(entry.item.description, insight.description);
 }
@@ -212,17 +231,37 @@ for (const candidate of responsiveHero.split(', ')) {
 }
 assert.ok(responsiveHero.includes(`${ASSETS_ORIGIN}/images/bg.avif `));
 
-for (const insight of cases) {
+for (const [i, insight] of cases.entries()) {
   const path = `/insights/${insight.slug}`;
   const html = await document(path, 200);
-  assert.ok(html.includes(`<title>${insight.title} | DOGITECT</title>`), path);
+  const title = insight.seoTitle ?? insight.title + ' | DOGITECT';
+  assert.ok(html.includes('<title>' + title + '</title>'), path);
   assert.ok(html.includes(`rel="canonical" href="${ORIGIN}${path}"`), path);
+  const image = insight.social
+    ? ORIGIN + '/content/insights/' + insight.slug + '/social.jpg'
+    : ASSETS_ORIGIN + '/' + insight.imagePath;
+  assert.ok(html.includes('property="og:image" content="' + image + '"'), path);
   assert.ok(
     html.includes(
-      `property="og:image" content="${ASSETS_ORIGIN}/${insight.imagePath}"`
+      'property="og:title" content="' + (insight.social?.title ?? title) + '"'
     ),
     path
   );
+  assert.ok(
+    html.includes(
+      'property="og:description" content="' +
+        (insight.social?.description ?? insight.description) +
+        '"'
+    ),
+    path
+  );
+  assert.ok(
+    html.includes(
+      'name="author" content="' + (insight.author ?? 'Leon Xia') + '"'
+    ),
+    path
+  );
+  assert.ok(html.includes('property="og:locale" content="en_GB"'), path);
   assert.ok(await Bun.file(join('public', insight.imagePath)).exists());
   const article: unknown = await Bun.file(
     join(DIST, 'content/insights', insight.slug, 'article.json')
@@ -230,6 +269,16 @@ for (const insight of cases) {
   assert.ok(isInsightFile(article, insight.slug), path);
   assert.equal(article.title, insight.title);
   assert.equal(article.imagePath, insight.imagePath);
+  const pdf = await Bun.file(
+    `.angular/insight-pdfs/${insight.slug}.pdf`
+  ).bytes();
+  assert.equal(Buffer.from(pdf.subarray(0, 5)).toString(), '%PDF-');
+  assert.equal(
+    createHash('sha256').update(pdf).digest('hex'),
+    article.pdfSha256
+  );
+  assert.ok(!('sections' in article));
+  assert.deepEqual(article.blocks, articles[i].article.blocks);
   const metadata = schemaBlocks(html)
     .map((text) => JSON.parse(text))
     .find((item) => item['@type'] === 'Article');
@@ -239,8 +288,15 @@ for (const insight of cases) {
   assert.ok(!html.includes('id="hero-lcp"'));
   assert.notEqual(metadata.isAccessibleForFree, false);
   assert.ok(article.blocks.some((block) => block.type === 'html'));
-  assert.doesNotMatch(JSON.stringify(article), /\.pdf\b/i);
-  assert.equal(metadata.author.url, ORIGIN + '/about');
+  // References may legitimately cite public PDF reports. No local or release
+  // attachment belongs in the article data.
+  assert.doesNotMatch(
+    JSON.stringify(article),
+    /\/solutions\/[^"]+\.pdf|data:application\/pdf|"pdf"\s*:/i
+  );
+  assert.deepEqual(metadata.author, list.itemListElement[i].item.creator);
+  assert.equal(metadata.inLanguage, 'en-GB');
+  assert.equal(metadata.image, image);
   assert.ok(
     html.includes(
       'property="article:modified_time" content="' + article.updated + '"'
@@ -257,7 +313,22 @@ for (const insight of cases) {
     )
   );
   for (const [index, block] of article.blocks.entries()) {
-    if (block.type === 'mermaid') {
+    if (block.type === 'exhibit') {
+      const base = join(
+        DIST,
+        'content/insights',
+        insight.slug,
+        'diagram-' + index
+      );
+      assert.equal(
+        await Bun.file(base + '.svg').text(),
+        articles[i].diagrams.get(index)
+      );
+      assert.equal(
+        await Bun.file(base + '-mobile.svg').text(),
+        articles[i].mobileDiagrams.get(index)
+      );
+    } else if (block.type === 'mermaid') {
       const file = join(
         DIST,
         'content/insights',
@@ -289,7 +360,118 @@ for (const suffix of ['', ...cases.map((item) => '/' + item.slug)]) {
   await document('/solutions' + suffix + '/?ref=test', 404);
 }
 const sources = (await readInsightSource(true)).cases;
-const uploads = imagePaths(cases);
+const blog = await readBlogSource();
+const uploads = imagePaths(cases, blog);
+const cards: unknown = await Bun.file(
+  join(DIST, 'content/blog/index.json')
+).json();
+assert.ok(Array.isArray(cards) && cards.every(isBlogCard));
+assert.ok(cards.every((card) => !card.draft && !('blocks' in card)));
+assert.deepEqual(
+  cards.map((card) => card.slug),
+  blog.map((post) => post.slug)
+);
+assert.equal(new Set(cards.map((card) => card.slug)).size, cards.length);
+const blogUrls = blog.map((post) => ORIGIN + '/blog/' + post.slug);
+assert.deepEqual(
+  Array.from(
+    sitemap.matchAll(/<loc>([^<]+\/blog\/[^<]+)<\/loc>/g),
+    (match) => match[1]
+  ),
+  blogUrls
+);
+const blogList = schemaBlocks(await document('/blog/', 200))
+  .map((text) => JSON.parse(text))
+  .find((item) => item['@type'] === 'ItemList');
+assert.deepEqual(
+  blogList?.itemListElement.map(
+    (entry: { item: { url: string } }) => entry.item.url
+  ) ?? [],
+  blogUrls
+);
+assert.deepEqual(Array.from(new Bun.Glob('**/*.md').scanSync(DIST)), []);
+for (const post of blog) {
+  const path = '/blog/' + post.slug;
+  const html = await document(path, 200);
+  const article: unknown = await Bun.file(
+    join(DIST, 'content/blog', post.slug + '.json')
+  ).json();
+  assert.ok(isBlogFile(article, post.slug));
+  assert.deepEqual(article.blocks, post.blocks);
+  assert.equal(article.draft, false);
+  assert.equal(article.date, post.date);
+  assert.ok(html.includes('rel="canonical" href="' + ORIGIN + path + '"'));
+  assert.ok(html.includes('property="og:url" content="' + ORIGIN + path + '"'));
+  assert.ok(
+    html.includes(
+      'property="og:image" content="' + ASSETS_ORIGIN + '/' + post.cover + '"'
+    )
+  );
+  assert.ok(
+    html.includes(
+      'name="twitter:image" content="' + ASSETS_ORIGIN + '/' + post.cover + '"'
+    )
+  );
+  assert.ok(
+    html.includes(
+      'property="article:published_time" content="' + post.date + '"'
+    )
+  );
+  assert.ok(!html.includes('id="hero-lcp"'));
+  const metadata = schemaBlocks(html)
+    .map((text) => JSON.parse(text))
+    .find((item) => item['@type'] === 'BlogPosting');
+  assert.equal(metadata.headline, post.title);
+  assert.equal(metadata.datePublished, post.date);
+  assert.equal(metadata.url, ORIGIN + path);
+  assert.ok(
+    sitemap.includes(
+      '<loc>' +
+        ORIGIN +
+        path +
+        '</loc>\n    <lastmod>' +
+        post.date +
+        '</lastmod>'
+    )
+  );
+  for (const image of post.imagePaths) {
+    assert.ok(uploads.includes(image));
+    assert.ok(await Bun.file(join('public', image)).exists());
+  }
+  for (const index of post.diagrams.keys()) {
+    const svg = await Bun.file(
+      join(DIST, 'content/blog', post.slug, 'diagram-' + index + '.svg')
+    ).text();
+    assert.match(svg, /<svg\b[^>]*data-mermaid-version=/);
+    assert.doesNotMatch(svg, /<(script|foreignObject)\b/i);
+  }
+}
+for (const path of ['/blog/hello-world/', '/insights/hello-world']) {
+  const html = await document(path, 200);
+  assert.ok(
+    html.includes('rel="canonical" href="' + ORIGIN + '/blog/hello-world"')
+  );
+}
+for (const post of await readBlogSource(true)) {
+  if (!post.draft) {
+    continue;
+  }
+  await document('/blog/' + post.slug, 404);
+  assert.ok(!sitemap.includes('/blog/' + post.slug + '</loc>'));
+  assert.ok(
+    !(await Bun.file(join(DIST, 'content/blog', post.slug + '.json')).exists())
+  );
+  for (const prefix of ['content/blog/', 'images-responsive/insights/']) {
+    const dir = prefix + post.slug + '/';
+    assert.ok(!home.includes(dir));
+    assert.deepEqual(Array.from(new Bun.Glob(dir + '**').scanSync(DIST)), []);
+  }
+  assert.ok(
+    !uploads.some((path) =>
+      path.startsWith('images/insights/' + post.slug + '/')
+    )
+  );
+}
 for (const project of projects) {
   assert.ok(!sitemap.includes(project.url));
   assert.ok(uploads.includes(project.artwork));
@@ -299,6 +481,15 @@ for (const project of projects) {
   assert.ok(Array.from(new Bun.Glob(variants).scanSync(DIST)).length > 0);
 }
 for (const draft of sources.filter((post) => post.draft)) {
+  assert.ok(
+    !(await Bun.file(`.angular/insight-pdfs/${draft.slug}.pdf`).exists())
+  );
+  assert.deepEqual(
+    Array.from(
+      new Bun.Glob('content/insights/' + draft.slug + '/**').scanSync(DIST)
+    ),
+    []
+  );
   assert.ok(!uploads.includes(draft.imagePath));
   assert.ok(
     !home.includes(draft.slug) &&

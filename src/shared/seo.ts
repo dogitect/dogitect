@@ -1,5 +1,6 @@
 // Copyright 2026 Leon Xia. MIT License.
 
+import type { BlogCard } from './blog';
 import { CONTACT_THANKS_PATH } from './contact';
 import {
   ASSETS_ORIGIN,
@@ -29,6 +30,7 @@ interface StaticPage {
 type StaticPageKey =
   | 'home'
   | 'insights'
+  | 'blog'
   | 'projects'
   | 'about'
   | 'contact'
@@ -41,14 +43,14 @@ export const STATIC_PAGES: Readonly<Record<StaticPageKey, StaticPage>> = {
     path: '/',
     title: `DOGITECT — ${CREATOR.jobTitle}`,
     description:
-      'Explore AI and cloud architecture by Leon Xia, from agent workflows and customer support to elastic hosting on Google Cloud.',
+      'Explore AI and cloud architecture by Leon Xia, from agent workflows and customer support to AI-native cloud infrastructure.',
     keywords: ['Leon Xia', 'DOGITECT', CREATOR.jobTitle, 'cloud architecture'],
   },
   insights: {
     path: '/insights',
     title: 'Insights',
     description:
-      'AI agents for enterprise workflows, context-aware customer support and elastic application hosting on Google Cloud.',
+      'Research on AI employees, customer service and the cost of taking AI-native cloud applications from prototype to production.',
     keywords: ['insights', 'Leon Xia', CREATOR.jobTitle],
   },
   projects: {
@@ -57,6 +59,12 @@ export const STATIC_PAGES: Readonly<Record<StaticPageKey, StaticPage>> = {
     description:
       'Explore Arcus for AI and cloud design, Krios for cloud operations, Serio for technical documentation, Pinax for visual assets and Rune for notes and slides.',
     keywords: ['projects', 'products', 'Leon Xia', 'DOGITECT'],
+  },
+  blog: {
+    path: '/blog',
+    title: 'Blog',
+    description: 'Short personal reflections and technical notes by Leon Xia.',
+    keywords: ['blog', 'Leon Xia', 'DOGITECT'],
   },
   about: {
     path: '/about',
@@ -94,6 +102,7 @@ export const STATIC_PAGES: Readonly<Record<StaticPageKey, StaticPage>> = {
 export const NAVIGATION_PAGES: readonly StaticPage[] = [
   STATIC_PAGES.insights,
   STATIC_PAGES.projects,
+  STATIC_PAGES.blog,
   STATIC_PAGES.about,
   STATIC_PAGES.contact,
 ];
@@ -111,6 +120,9 @@ export interface DocumentMeta {
   readonly keywords?: readonly string[];
   readonly ogType?: 'website' | 'article';
   readonly ogImage?: string;
+  readonly locale?: 'en_GB' | 'en_US';
+  readonly social?: ContentSummary['social'];
+  readonly author?: string;
   readonly published?: string;
   readonly modified?: string;
   readonly imageAlt?: string;
@@ -144,6 +156,7 @@ export function staticMeta(
     };
   }
   const page = STATIC_PAGES[key];
+  const published = insights.filter((entry) => !entry.draft);
   return {
     title: key === 'home' ? page.title : pageTitle(page.title),
     description: page.description,
@@ -151,7 +164,7 @@ export function staticMeta(
     keywords: page.keywords,
     ...((key === 'contactThanks' || key === 'privacy') && NO_INDEX),
     ...(key === 'insights' &&
-      insights.length > 0 && { schema: insightListSchema(insights) }),
+      published.length > 0 && { schema: articleListSchema(page, published) }),
     breadcrumbs: [
       HOME,
       ...(key === 'contactThanks'
@@ -162,26 +175,77 @@ export function staticMeta(
   };
 }
 
+export function blogIndexMeta(posts: readonly BlogCard[]): DocumentMeta {
+  const published = posts.filter((post) => !post.draft);
+  return {
+    ...staticMeta('blog'),
+    ...(published.length > 0 && {
+      schema: articleListSchema(STATIC_PAGES.blog, published),
+    }),
+  };
+}
+
 /** Resolves an original image for external social previews. */
 export function ogImageUrl(path: string): string {
   return buildImageUrl(path, ASSETS_ORIGIN);
 }
 
+/** Social crops ship with their article, including in local builds. */
+export function insightSocialUrl(slug: string): string {
+  return `${SITE_ORIGIN}/content/insights/${slug}/social.jpg`;
+}
+
+function articleAuthor(entry: ContentSummary): object {
+  if (entry.author === 'DOGITECT Insights') {
+    return { '@type': 'Organization', name: entry.author, url: SITE_ORIGIN };
+  }
+  if (entry.author && entry.author !== CREATOR.name) {
+    return { '@type': 'Person', name: entry.author };
+  }
+  return { ...CREATOR, url: SITE_ORIGIN + STATIC_PAGES.about.path };
+}
+
 /** Share article metadata between the Worker and client-side navigation. */
 export function detailMeta(entry: ContentSummary): DocumentMeta {
-  const parent = STATIC_PAGES.insights;
+  return articleMeta(
+    STATIC_PAGES.insights,
+    entry,
+    entry.social
+      ? insightSocialUrl(entry.slug)
+      : ogImageUrl(insightStillPath(entry.slug))
+  );
+}
+
+export function blogPostMeta(post: BlogCard): DocumentMeta {
+  return articleMeta(
+    STATIC_PAGES.blog,
+    post,
+    ogImageUrl(post.cover),
+    post.date
+  );
+}
+
+function articleMeta(
+  parent: StaticPage,
+  entry: ContentSummary,
+  image: string,
+  published?: string
+): DocumentMeta {
   const path = `${parent.path}/${entry.slug}`;
   const url = SITE_ORIGIN + path;
-  const image = ogImageUrl(insightStillPath(entry.slug));
-  const author = { ...CREATOR, url: SITE_ORIGIN + STATIC_PAGES.about.path };
+  const author = entry.author ?? CREATOR.name;
   return {
-    title: pageTitle(entry.title),
+    title: entry.seoTitle ?? pageTitle(entry.title),
     description: entry.description,
+    social: entry.social,
+    author,
     canonicalPath: path,
-    keywords: [parent.title, entry.title, 'Leon Xia'],
+    keywords: [parent.title, entry.title, author],
     ogType: 'article',
     ogImage: image,
+    locale: parent === STATIC_PAGES.insights ? 'en_GB' : 'en_US',
     imageAlt: entry.imageAlt,
+    published,
     modified: entry.updated,
     ...(entry.draft && NO_INDEX),
     breadcrumbs: [
@@ -194,11 +258,13 @@ export function detailMeta(entry: ContentSummary): DocumentMeta {
       description: entry.description,
       url,
       image,
-      '@type': 'Article',
+      '@type': published ? 'BlogPosting' : 'Article',
+      ...(published && { datePublished: published }),
       headline: entry.title,
       mainEntityOfPage: url,
       ...(entry.updated && { dateModified: entry.updated }),
-      author,
+      ...(parent === STATIC_PAGES.insights && { inLanguage: 'en-GB' }),
+      author: articleAuthor(entry),
     },
   };
 }
@@ -222,23 +288,27 @@ export function breadcrumbSchema(
   };
 }
 
-/** Describe the list only on the page that presents these cases. */
-function insightListSchema(insights: readonly ContentSummary[]): object {
+/** Each list describes only the published articles in its own section. */
+function articleListSchema(
+  page: StaticPage,
+  articles: readonly ContentSummary[]
+): object {
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: STATIC_PAGES.insights.title,
-    description: STATIC_PAGES.insights.description,
-    numberOfItems: insights.length,
-    itemListElement: insights.map(({ slug, title, description }, index) => ({
+    name: page.title,
+    description: page.description,
+    numberOfItems: articles.length,
+    itemListElement: articles.map((entry, index) => ({
       '@type': 'ListItem',
       position: index + 1,
       item: {
-        '@type': 'Article',
-        name: title,
-        description,
-        url: `${SITE_ORIGIN}${STATIC_PAGES.insights.path}/${slug}`,
-        creator: CREATOR,
+        '@type': page === STATIC_PAGES.blog ? 'BlogPosting' : 'Article',
+        name: entry.title,
+        description: entry.description,
+        url: `${SITE_ORIGIN}${page.path}/${entry.slug}`,
+        dateModified: entry.updated,
+        creator: page === STATIC_PAGES.blog ? CREATOR : articleAuthor(entry),
       },
     })),
   };
@@ -257,6 +327,7 @@ export function metaTags(
       ? meta.title
       : 'A hiker with a backpack and wooden staff overlooks a mountain lake.');
   return [
+    ['name', 'author', meta.author ?? CREATOR.name],
     ['name', 'description', meta.description],
     [
       'name',
@@ -270,16 +341,25 @@ export function metaTags(
         'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1',
     ],
     ['name', 'keywords', meta.keywords?.join(', ')],
-    ['property', 'og:title', meta.title],
-    ['property', 'og:description', meta.description],
+    ['property', 'og:locale', meta.locale ?? 'en_US'],
+    ['property', 'og:title', meta.social?.title ?? meta.title],
+    [
+      'property',
+      'og:description',
+      meta.social?.description ?? meta.description,
+    ],
     ['property', 'og:url', SITE_ORIGIN + meta.canonicalPath],
     ['property', 'og:image', image],
     ['property', 'og:image:alt', alt],
     ['property', 'og:image:width', size?.width.toString()],
     ['property', 'og:image:height', size?.height.toString()],
     ['property', 'og:type', meta.ogType ?? 'website'],
-    ['name', 'twitter:title', meta.title],
-    ['name', 'twitter:description', meta.description],
+    ['name', 'twitter:title', meta.social?.title ?? meta.title],
+    [
+      'name',
+      'twitter:description',
+      meta.social?.description ?? meta.description,
+    ],
     ['name', 'twitter:image', image],
     ['name', 'twitter:image:alt', alt],
     ['property', 'article:published_time', meta.published],

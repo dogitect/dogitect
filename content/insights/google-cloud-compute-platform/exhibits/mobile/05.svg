@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d" width="400" height="980" viewBox="0 0 400 980"><title id="t">Exhibit 5. An uncertain write needs investigation before replay</title><desc id="d">The warehouse is authoritative for a reservation. The task register records what the application can prove. DOGITECT design using the outbox, delivery and idempotency principles in [5–7].</desc><rect width="100%" height="100%" fill="white"/><g font-family="Inter, Arial, sans-serif">
+<path d="M16 3L384 3" stroke="#174EA6" stroke-width="4" fill="none"/>
+<text x="16" y="34" font-size="15" font-weight="700" text-anchor="start" fill="#174EA6">EXHIBIT  05</text>
+<text x="384" y="34" font-size="14" font-weight="500" text-anchor="end" fill="#586678">Recovery</text>
+<text x="16" y="70" font-size="25" font-weight="600" text-anchor="start" fill="#161D27">An uncertain write needs</text>
+<text x="16" y="100" font-size="25" font-weight="600" text-anchor="start" fill="#161D27">investigation before replay</text>
+<text x="16" y="146" font-size="16" font-weight="600" text-anchor="start" fill="#174EA6">01</text>
+<path d="M26 161 L26 182" stroke="#174EA6" stroke-width="2.6" stroke-linejoin="round" fill="none"/>
+<path d="M26 182L20.300 171.000L31.700 171.000Z" fill="#174EA6"/>
+<text x="54" y="146" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">Accept once</text>
+<text x="54" y="171" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Commit the operation key and outbox.</text>
+<text x="54" y="195" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Duplicate submissions retrieve the</text>
+<text x="54" y="219" font-size="18" font-weight="400" text-anchor="start" fill="#384555">existing task.</text>
+<path d="M16 238L384 238" stroke="#DFE4E9" stroke-width="1.1" fill="none"/>
+<text x="16" y="267" font-size="16" font-weight="600" text-anchor="start" fill="#174EA6">02</text>
+<path d="M26 282 L26 303" stroke="#174EA6" stroke-width="2.6" stroke-linejoin="round" fill="none"/>
+<path d="M26 303L20.300 292.000L31.700 292.000Z" fill="#174EA6"/>
+<text x="54" y="267" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">Dispatch and claim</text>
+<text x="54" y="292" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Queue the next step. A time-limited</text>
+<text x="54" y="316" font-size="18" font-weight="400" text-anchor="start" fill="#384555">claim and generation number fence</text>
+<text x="54" y="340" font-size="18" font-weight="400" text-anchor="start" fill="#384555">stale updates. Save validated results.</text>
+<path d="M16 359L384 359" stroke="#DFE4E9" stroke-width="1.1" fill="none"/>
+<text x="16" y="388" font-size="16" font-weight="600" text-anchor="start" fill="#174EA6">03</text>
+<path d="M26 403 L26 424" stroke="#174EA6" stroke-width="2.6" stroke-linejoin="round" fill="none"/>
+<path d="M26 424L20.300 413.000L31.700 413.000Z" fill="#174EA6"/>
+<text x="54" y="388" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">Before a write</text>
+<text x="54" y="413" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Cancel atomically or retry a safe step</text>
+<text x="54" y="437" font-size="18" font-weight="400" text-anchor="start" fill="#384555">within its allowance. Isolate exhausted</text>
+<text x="54" y="461" font-size="18" font-weight="400" text-anchor="start" fill="#384555">work and assign an owner.</text>
+<path d="M16 480L384 480" stroke="#DFE4E9" stroke-width="1.1" fill="none"/>
+<text x="16" y="509" font-size="16" font-weight="600" text-anchor="start" fill="#174EA6">04</text>
+<path d="M26 524 L26 545" stroke="#174EA6" stroke-width="2.6" stroke-linejoin="round" fill="none"/>
+<path d="M26 545L20.300 534.000L31.700 534.000Z" fill="#174EA6"/>
+<text x="54" y="509" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">Submit the operation</text>
+<text x="54" y="534" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Pass the operation key to the</text>
+<text x="54" y="558" font-size="18" font-weight="400" text-anchor="start" fill="#384555">warehouse. Record a confirmed</text>
+<text x="54" y="582" font-size="18" font-weight="400" text-anchor="start" fill="#384555">receipt in the register.</text>
+<path d="M16 601L384 601" stroke="#DFE4E9" stroke-width="1.1" fill="none"/>
+<text x="16" y="630" font-size="16" font-weight="600" text-anchor="start" fill="#174EA6">05</text>
+<path d="M26 645 L26 666" stroke="#174EA6" stroke-width="2.6" stroke-linejoin="round" fill="none"/>
+<path d="M26 666L20.300 655.000L31.700 655.000Z" fill="#174EA6"/>
+<text x="54" y="630" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">If the outcome is unknown</text>
+<text x="54" y="655" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Look up the key. Repeat only with</text>
+<text x="54" y="679" font-size="18" font-weight="400" text-anchor="start" fill="#384555">enforced deduplication or proof the</text>
+<text x="54" y="703" font-size="18" font-weight="400" text-anchor="start" fill="#384555">first write cannot commit. Otherwise</text>
+<text x="54" y="727" font-size="18" font-weight="400" text-anchor="start" fill="#384555">escalate.</text>
+<path d="M16 746L384 746" stroke="#DFE4E9" stroke-width="1.1" fill="none"/>
+<text x="16" y="775" font-size="16" font-weight="600" text-anchor="start" fill="#174EA6">06</text>
+<text x="54" y="775" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">Cancellation after commit</text>
+<text x="54" y="800" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Issue a separate release and verify its</text>
+<text x="54" y="824" font-size="18" font-weight="400" text-anchor="start" fill="#384555">receipt. Preserve both records.</text>
+<path d="M16 851L384 851" stroke="#DFE4E9" stroke-width="1.7" fill="none"/>
+<text x="16" y="875" font-size="15" font-weight="500" text-anchor="start" fill="#384555">The warehouse is authoritative for a reservation.</text>
+<text x="16" y="896" font-size="15" font-weight="500" text-anchor="start" fill="#384555">The task register records what the application can</text>
+<text x="16" y="917" font-size="15" font-weight="500" text-anchor="start" fill="#384555">prove.</text>
+<text x="16" y="938" font-size="15" font-weight="400" text-anchor="start" fill="#586678">DOGITECT design using the outbox, delivery and</text>
+<text x="16" y="959" font-size="15" font-weight="400" text-anchor="start" fill="#586678">idempotency principles in [5–7].</text>
+</g></svg>

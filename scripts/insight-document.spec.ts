@@ -1,5 +1,8 @@
 // Copyright 2026 Leon Xia. MIT License.
 
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseInsightMarkdown } from './insight-document';
 
@@ -23,6 +26,26 @@ const source = [
 ].join('\n');
 
 describe('parseInsightMarkdown', () => {
+  it('gives sections stable, unique anchors across figures and inline markup', async () => {
+    const { article, sections } = await parseInsightMarkdown(
+      'help-desk',
+      source + '\n\n### **Routing**\n\n## Routing 2\n\n## What’s next?'
+    );
+    const prose = article.blocks
+      .flatMap((block) => (block.type === 'html' ? [block.html] : []))
+      .join('');
+    expect(sections.map(({ id }) => id)).toEqual([
+      'user-content-section-routing',
+      'user-content-section-routing-2',
+      'user-content-section-routing-2-2',
+      'user-content-section-whats-next',
+    ]);
+    for (const { level, id } of sections) {
+      expect(prose).toContain(`<h${level} id="${id}"`);
+    }
+    expect(sections[1]).toMatchObject({ level: 3, title: 'Routing' });
+  });
+
   it('renders a diagram between formatted paragraphs and keeps the SVG out of the payload', async () => {
     const { article, diagrams } = await parseInsightMarkdown(
       'help-desk',
@@ -62,6 +85,75 @@ describe('parseInsightMarkdown', () => {
         source.replace('flowchart TD', 'unrecognized-diagram')
       )
     ).rejects.toThrow(/diagram/i);
+  });
+
+  it('keeps one numbered footnote and both return links across a diagram', async () => {
+    const { article } = await parseInsightMarkdown(
+      'help-desk',
+      source.replace('question.', 'question.[^1]') +
+        '[^1]\n\n[^1]: Shared note.'
+    );
+    const [before, , after] = article.blocks;
+    expect(before.type === 'html' && before.html).toContain(
+      'href="#user-content-fn-1"'
+    );
+    expect(after.type === 'html' && after.html).toContain(
+      'href="#user-content-fnref-1-2"'
+    );
+    expect(after.type === 'html' && after.html).toContain(
+      'href="#user-content-fnref-1"'
+    );
+    expect(after.type === 'html' && after.html).toContain('Shared note.');
+  });
+
+  it.each([
+    '![Network](https://example.org/01.svg)',
+    '![Traversal](exhibits/../01.svg)',
+    '![Out of order](exhibits/02.svg)',
+    '![](exhibits/01.svg)',
+    '![Test](exhibits/01.svg)\n\n*Exhibit 2. Wrong number.*',
+  ])('rejects invalid exhibits before reading assets (%s)', async (image) => {
+    await expect(
+      parseInsightMarkdown('test', source + '\n\n' + image)
+    ).rejects.toThrow(/exhibit/);
+  });
+
+  it('requires a separate, static mobile drawing for every exhibit', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'exhibit-'));
+    const content = source.replace(
+      /```mermaid[\s\S]*?```/,
+      '![Answer](exhibits/01.svg)\n\n*Exhibit 1. A reply.*'
+    );
+    const wide =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"></svg>';
+    const mobile = join(dir, 'exhibits/mobile/01.svg');
+    try {
+      await mkdir(join(dir, 'exhibits/mobile'), { recursive: true });
+      await writeFile(join(dir, 'exhibits/01.svg'), wide);
+      await expect(
+        parseInsightMarkdown('sample', content, dir)
+      ).rejects.toThrow(/01.svg/);
+      await writeFile(
+        mobile,
+        wide.replace('</svg>', '<script>alert(1)</script></svg>')
+      );
+      await expect(
+        parseInsightMarkdown('sample', content, dir)
+      ).rejects.toThrow(/Unsupported SVG/);
+      await writeFile(mobile, wide.replace('600', '180'));
+      const { article } = await parseInsightMarkdown('sample', content, dir);
+      expect(article.blocks[1]).toEqual({
+        type: 'exhibit',
+        number: 1,
+        alt: 'Answer',
+        caption: 'Exhibit 1. A reply.',
+        width: 600,
+        height: 300,
+        mobile: { width: 180, height: 300 },
+      });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   it('reserves the page heading for the front matter title', async () => {

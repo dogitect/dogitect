@@ -16,6 +16,11 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://dogitect.com/blog</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://dogitect.com/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -26,4 +31,5 @@
     <priority>0.8</priority>
   </url>
   <!-- insights:cases -->
+  <!-- blog:posts -->
 </urlset>

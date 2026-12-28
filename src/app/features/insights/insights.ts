@@ -17,6 +17,7 @@ import {
 import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import type { InsightCase } from '../../../shared/content';
+import { formatArticleDate } from '../../../shared/article-date';
 import { Seo } from '../../core/seo';
 import { OptimizedImage } from '../../shared/optimized-image/optimized-image';
 import { computeStackedCardStyles, type CardStyle } from './card-animation';
@@ -45,7 +46,7 @@ export class Insights {
   private readonly document = inject(DOCUMENT);
   // A larger browser font needs more space before a fixed card can fit its text.
   private readonly compact = watchMedia(
-    '(width < 768px), (width < 48rem), (height < 28rem)',
+    '(width < 768px), (width < 48rem), (height < 32rem), (width < 64rem) and (height < 40rem)',
     this.document.defaultView,
     this.destroyRef
   );
@@ -63,6 +64,7 @@ export class Insights {
     () => this.compact() || this.reducedMotion()
   );
   protected readonly loading: Signal<boolean> = this.store.loading;
+  protected readonly formatDate: typeof formatArticleDate = formatArticleDate;
   protected readonly loadError: Signal<string | null> = this.store.loadError;
   protected readonly cases: Signal<readonly InsightCase[]> = computed(() =>
     this.store.cases.hasValue() ? this.store.cases.value() : []

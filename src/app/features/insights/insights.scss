@@ -53,29 +53,47 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  width: 50%;
+  row-gap: clamp(var(--space-lg), 4vh, var(--space-xl));
+  width: min(61.8%, 48rem);
   min-width: 0;
-  padding: 2rem 2.25rem 3.5rem 3.5rem;
+  padding: 2rem 0 3.5rem 3.5rem;
+
+  .insight-slide__action {
+    margin-top: var(--space-sm);
+  }
 
   @include responsive.tablet-down {
-    padding: 2rem 1.5rem 3.25rem 2.25rem;
-  }
-
-  @media (orientation: portrait) {
-    width: 45%;
+    padding: 2rem 0 3.25rem 2.25rem;
   }
 }
 
-.insight-slide[data-insight="ai-work-agent"] {
+// Keep the focal points in view and the overlaid copy clear of bright reflections.
+@media (orientation: portrait), (width < 70rem) {
+  .insight-slide[data-insight="ai-work-agent"] .insight-slide__background {
+    --optimized-image-position: 66% center;
+    opacity: 0.4;
+  }
+}
+
+.insight-slide[data-insight="ai-customer-service"] .insight-slide__background {
   --optimized-image-position: right center;
+  opacity: 0.45;
 }
 
-.insight-slide[data-insight="google-cloud-compute-platform"] {
-  --optimized-image-position: 60% center;
+.insight-slide[data-insight="google-cloud-compute-platform"]
+  .insight-slide__background {
+  --optimized-image-position: 40% center;
+  opacity: 0.45;
+}
+
+.insight-slide__byline {
+  margin: var(--space-md) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-on-surface-variant);
+  text-wrap: balance;
 }
 
 .insight-slide__title {
-  margin: 0 0 var(--space-sm);
   color: var(--color-on-background);
   font-size: var(--font-size-title);
   line-height: 1.2;
@@ -84,11 +102,9 @@
 }
 
 .insight-slide__subtitle {
-  max-width: 28em;
-  margin: 0 0 var(--space-md);
+  margin: 0;
   color: var(--color-on-surface);
   font-size: var(--font-size-subtitle);
-  line-height: 1.5;
   text-wrap: balance;
 }
 
@@ -108,7 +124,6 @@
   justify-content: center;
   width: 220px;
   min-height: 52px;
-  margin-top: 1.5rem;
   padding: 0.25em 0;
   border: 1px solid currentColor;
   border-radius: 0;
@@ -129,7 +144,6 @@
 
   @include responsive.phone-only {
     min-height: 48px;
-    margin-top: 1.25rem;
   }
 }
 
@@ -145,15 +159,11 @@
   font-size: var(--font-size-xs);
   font-weight: 500;
   letter-spacing: 0.12em;
-  color: var(--color-on-surface);
+  color: white;
   transform: translateY(-50%);
 }
 
-.nav-indicator__current {
-  color: var(--color-on-background);
-  line-height: 1;
-}
-
+.nav-indicator__current,
 .nav-indicator__separator,
 .nav-indicator__total {
   line-height: 1;
@@ -195,8 +205,23 @@
     padding-inline: 3.5rem;
   }
 
+  .insight-slide__title {
+    margin-bottom: var(--space-sm);
+  }
+
+  .insight-slide__subtitle {
+    max-width: 28em;
+    margin-bottom: var(--space-md);
+    line-height: 1.5;
+  }
+
   .insight-slide__action {
     width: 100%;
+    margin-top: var(--space-lg);
+
+    @include responsive.phone-only {
+      margin-top: 1.25rem;
+    }
   }
 }
 

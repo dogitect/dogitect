@@ -5,10 +5,13 @@
  * route-specific metadata, an HTTP status and a per-request style nonce.
  */
 
+import { isBlogCard, isBlogSlug, LEGACY_POST_SLUG } from '../src/shared/blog';
 import { CONTACT_PATH } from '../src/shared/contact';
 import { applyDocumentMeta, stripHomeHero } from '../src/shared/document-meta';
 import {
   STATIC_PAGES,
+  blogIndexMeta,
+  blogPostMeta,
   staticMeta,
   detailMeta,
   type DocumentMeta,
@@ -167,6 +170,28 @@ async function resolveDocument(
   if (path === '/') {
     return { status: 200, meta: null };
   }
+  const [, section, slug] = /^(\/[^/]+)\/([^/]+)$/.exec(path) ?? [];
+  const legacyPost =
+    section === STATIC_PAGES.insights.path && slug === LEGACY_POST_SLUG;
+  if (
+    path === STATIC_PAGES.blog.path ||
+    (section === STATIC_PAGES.blog.path && isBlogSlug(slug)) ||
+    legacyPost
+  ) {
+    const posts = await readIndex(
+      env,
+      requestUrl.origin,
+      '/content/blog/index.json',
+      isBlogCard
+    );
+    if (path === STATIC_PAGES.blog.path) {
+      return { status: 200, meta: blogIndexMeta(posts) };
+    }
+    const post = posts.find((entry) => entry.slug === slug && !entry.draft);
+    return post
+      ? { status: 200, meta: blogPostMeta(post) }
+      : { status: 404, meta: staticMeta('notFound', path) };
+  }
   for (const key of Object.keys(
     STATIC_PAGES
   ) as (keyof typeof STATIC_PAGES)[]) {
@@ -174,7 +199,6 @@ async function resolveDocument(
       return { status: 200, meta: staticMeta(key, path, insights) };
     }
   }
-  const [, section, slug] = /^(\/[^/]+)\/([^/]+)$/.exec(path) ?? [];
   if (isContentSlug(slug)) {
     if (section === STATIC_PAGES.insights.path) {
       const cases = (insightCache ??= await readIndex(

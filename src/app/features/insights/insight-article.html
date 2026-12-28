@@ -1,5 +1,5 @@
 @if (summary(); as insight) {
-  <article class="article">
+  <article class="article" lang="en-GB">
     <h1>{{ insight.title }}</h1>
     @if (article.error()) {
       <div class="insight__status">
@@ -8,21 +8,88 @@
       </div>
     } @else if (article.hasValue()) {
       @let item = article.value();
-      <p class="insight__subtitle">{{ item.subtitle }}</p>
       <p class="insight__updated">
+        @if (item.author) {
+          <span>{{ item.author }}</span> ·
+        }
         Updated <time [attr.datetime]="item.updated">{{ updatedLabel() }}</time>
       </p>
-      <app-optimized-image
-        [src]="item.imagePath"
-        [alt]="item.imageAlt"
-        aspectRatio="2 / 1"
-        sizes="(min-width: 960px) 53rem, (min-width: 768px) calc(100vw - 112px), calc(100vw - 40px)"
-        [priority]="true"
-        [fadeIn]="false"
-      />
+      <progress
+        class="insight__progress"
+        aria-label="Reading progress"
+        [value]="readingProgress()"
+        max="1"
+      ></progress>
       @for (block of item.blocks; track $index) {
         @if (block.type === 'html') {
           <app-article-prose [html]="block.html" [path]="articlePath()" />
+        } @else if (block.type === 'exhibit') {
+          @let path = 'content/insights/' + item.slug + '/diagram-' + $index;
+          <figure class="insight__exhibit" [id]="'exhibit-' + block.number">
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              [attr.aria-label]="
+                'Enlarge exhibit ' + block.number + '. ' + block.alt
+              "
+              (click)="
+                enlarged.set({ image: block, path: path }); viewer.showModal()
+              "
+            >
+              <picture>
+                <source
+                  media="(max-width: 820px)"
+                  [srcset]="path + '-mobile.svg'"
+                  [attr.width]="block.mobile.width"
+                  [attr.height]="block.mobile.height"
+                />
+                <!-- The two original layouts have different intrinsic ratios. -->
+                <img
+                  [src]="path + '.svg'"
+                  [alt]="block.alt"
+                  [width]="block.width"
+                  [height]="block.height"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </button>
+            <figcaption>
+              {{ block.caption }}
+              @if (item.slug === 'ai-customer-service') {
+                @for (note of supportNotes[block.number - 1]; track note) {
+                  <a
+                    [href]="articlePath() + '#user-content-fn-' + note"
+                    [attr.aria-label]="'Source ' + note"
+                    >[{{ note }}]</a
+                  >
+                }
+                @if (block.number === 11) {
+                  <a [href]="articlePath() + '#model'">Compare scenarios</a>
+                }
+              }
+            </figcaption>
+          </figure>
+          @if (
+            item.slug === 'ai-customer-service' &&
+            (block.number === 10 || block.number === 11)
+          ) {
+            <app-support-model [exhibit]="block.number" />
+          }
+          @if (
+            item.slug === 'google-cloud-compute-platform' && block.number === 10
+          ) {
+            <app-cloud-cost />
+          }
+          @if (block.methods) {
+            <details class="insight__methods">
+              <summary>Methods and assumptions</summary>
+              <app-article-prose
+                [html]="block.methods"
+                [path]="articlePath()"
+              />
+            </details>
+          }
         } @else {
           <figure class="insight__diagram" [attr.aria-label]="block.alt">
             <img
@@ -37,14 +104,40 @@
           </figure>
         }
       }
+      <dialog
+        #viewer
+        class="insight__viewer"
+        aria-labelledby="exhibit-title"
+        (close)="enlarged.set(undefined)"
+      >
+        <div>
+          <span id="exhibit-title">Exhibit {{ enlarged()?.image.number }}</span>
+          <button type="button" (click)="viewer.close()">Close</button>
+        </div>
+        @if (enlarged(); as display) {
+          <div
+            class="insight__canvas"
+            role="region"
+            aria-label="Full-size exhibit"
+            tabindex="0"
+          >
+            <img
+              [src]="display.path + '.svg'"
+              [alt]="display.image.alt"
+              [width]="display.image.width"
+              [height]="display.image.height"
+            />
+          </div>
+        }
+      </dialog>
     } @else {
       <p class="insight__status" role="status">Loading insight.</p>
     }
-    @if (!article.isLoading()) {
+    @if (article.hasValue() && pdf(); as downloadUrl) {
       <footer class="insight__footer">
         <a
-          [href]="pdf()"
-          download
+          [href]="downloadUrl"
+          [download]="insight.slug + '.pdf'"
           [attr.aria-label]="'Download PDF — ' + insight.title"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24">

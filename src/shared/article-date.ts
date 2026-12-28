@@ -1,6 +1,6 @@
 // Copyright 2026 Leon Xia. MIT License.
 
-/** @fileoverview Calendar dates for Insights. */
+/** @fileoverview Calendar dates for Insights and Blog. */
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -10,10 +10,27 @@ export function formatArticleDate(iso: string): string {
   if (!date) {
     return iso;
   }
+  return date.toLocaleDateString('en-GB', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+/** Blog cards show a short month. The reader also shows the day. */
+export function formatBlogDate(
+  iso: string,
+  precision: 'month' | 'day' = 'day'
+): string {
+  const date = parseDate(iso);
+  if (!date) {
+    return iso;
+  }
   return date.toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'short',
-    day: 'numeric',
+    day: precision === 'day' ? 'numeric' : undefined,
     timeZone: 'UTC',
   });
 }

@@ -15,6 +15,9 @@ export interface ContentSummary {
   readonly draft?: boolean;
   readonly updated?: string;
   readonly imageAlt?: string;
+  readonly author?: string;
+  readonly seoTitle?: string;
+  readonly social?: { readonly title: string; readonly description: string };
 }
 
 /** A case in presentation order. */
@@ -38,7 +41,16 @@ export function isContentSummary(value: unknown): value is ContentSummary {
     value.description.length > 0 &&
     (!('draft' in value) || typeof value.draft === 'boolean') &&
     (!('updated' in value) || isArticleDate(value.updated)) &&
-    (!('imageAlt' in value) || typeof value.imageAlt === 'string')
+    (!('imageAlt' in value) || typeof value.imageAlt === 'string') &&
+    (!('author' in value) || typeof value.author === 'string') &&
+    (!('seoTitle' in value) || typeof value.seoTitle === 'string') &&
+    (!('social' in value) ||
+      (!!value.social &&
+        typeof value.social === 'object' &&
+        'title' in value.social &&
+        typeof value.social.title === 'string' &&
+        'description' in value.social &&
+        typeof value.social.description === 'string'))
   );
 }
 

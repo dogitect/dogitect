@@ -13,6 +13,8 @@ import {
 } from '../src/shared/images';
 import projects from '../content/projects/projects.json';
 import { MAX_IMAGE_BYTES, SOURCE_EXTENSIONS, walkFiles } from './image-library';
+import { DEFAULT_BLOG_COVER } from '../src/shared/blog';
+import { readBlogSource } from './blog-source';
 import { readInsightSource } from './insights-source';
 
 const PUBLIC_DIR = 'public';
@@ -21,6 +23,7 @@ const REQUIRED_IMAGES = [
   HERO_IMAGE_PATH,
   SOCIAL_PREVIEW_PATH,
   'images/logo.avif',
+  DEFAULT_BLOG_COVER,
   ABOUT_IMAGE_PATH,
 ];
 const IMAGE_EXTENSIONS = new Set(['.avif']);
@@ -239,6 +242,14 @@ async function main(): Promise<void> {
   }
 
   await validateCaseLibraries(insights);
+  console.log('\nValidating blog posts...');
+  try {
+    const posts = await readBlogSource(true);
+    const drafts = posts.filter((post) => post.draft).length;
+    ok(`Published ${posts.length - drafts}, marked as draft ${drafts}`);
+  } catch (err) {
+    error(err instanceof Error ? err.message : String(err));
+  }
   await validateProjects();
   console.log('');
   if (errors.length > 0) {

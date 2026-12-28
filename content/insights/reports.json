@@ -1,0 +1,14 @@
+{
+  "ai-work-agent": {
+    "sourceSha256": "d621c3d9b55f005a4d0f41a42284d52637fd59ea48a524ccc22e1c6ed5442c41",
+    "pdfSha256": "e292e9a0adaeecdaccf5d0c3af3aa0def7b7fdba553f2c71ed677b994b98f64b"
+  },
+  "ai-customer-service": {
+    "sourceSha256": "b10aaa24152dd6923cbf4fe15e1e1f64df50ba87502e77d43a2a099b45837120",
+    "pdfSha256": "bad12cfb3f90a70f430352b061d74cc11678c8e802f788bde02eaf66d78e205f"
+  },
+  "google-cloud-compute-platform": {
+    "sourceSha256": "de1474872684fbcd344e69485eac18fdaf729763720f76c41eecd3a5aae27af4",
+    "pdfSha256": "cbb17ee611c31ea83465c0547371bde0aac4acdff68b2cc4cc77b8c60316a97a"
+  }
+}

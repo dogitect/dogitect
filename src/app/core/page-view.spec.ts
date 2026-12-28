@@ -47,6 +47,33 @@ describe('GA4 page views', () => {
     );
   });
 
+  it('records only the Blog index and published canonical URL, once each', () => {
+    const gtag = vi.fn();
+    vi.stubGlobal('gtag', gtag);
+    const seo = TestBed.inject(Seo);
+    const post = {
+      slug: 'first-note',
+      title: 'First note',
+      description: 'A short note.',
+      date: '2026-12-01',
+      categories: ['Personal'],
+      cover: 'images/insights/default-cover.avif',
+      draft: false,
+    };
+    seo.setBlogSeo([]);
+    seo.setBlogSeo([post]);
+    seo.setBlogPostSeo(post);
+    seo.setBlogPostSeo(post);
+    seo.setBlogPostSeo({ ...post, slug: 'draft', draft: true });
+    seo.setPageSeo('notFound');
+    expect(gtag).toHaveBeenCalledTimes(2);
+    expect(gtag).toHaveBeenNthCalledWith(2, 'event', 'page_view', {
+      page_title: 'First note | DOGITECT',
+      page_location: 'https://dogitect.com/blog/first-note',
+      page_referrer: 'https://dogitect.com/blog',
+    });
+  });
+
   it('keeps missing pages and draft articles out of events and referrers', () => {
     const gtag = vi.fn();
     vi.stubGlobal('gtag', gtag);

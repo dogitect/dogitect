@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d" width="1100" height="788" viewBox="0 0 1100 788"><title id="t">Exhibit 10. Breaking even requires sustained throughput</title><desc id="d">One Iowa G4 VM, 720 hours. Global managed pricing. Equal review and quality. Unit costs include shared expenses. DOGITECT calculations using [17] and [20], 28 December 2026. Illustrative scenario — not benchmark data.</desc><rect width="100%" height="100%" fill="white"/><g font-family="Inter, Arial, sans-serif">
+<path d="M31 3L1069 3" stroke="#174EA6" stroke-width="4" fill="none"/>
+<text x="31" y="40" font-size="18" font-weight="700" text-anchor="start" fill="#174EA6">EXHIBIT  10</text>
+<text x="1069" y="40" font-size="17" font-weight="500" text-anchor="end" fill="#586678">Catalogue economics</text>
+<text x="31" y="88" font-size="34" font-weight="600" text-anchor="start" fill="#161D27">Breaking even requires sustained throughput</text>
+<text x="31" y="149" font-size="21" font-weight="600" text-anchor="start" fill="#161D27">Monthly cost above shared costs, US$</text>
+<path d="M112 530.0L634 530.0" stroke="#DFE4E9" stroke-width="1.5" fill="none"/>
+<text x="102" y="536.0" font-size="18" font-weight="400" text-anchor="end" fill="#586678">0</text>
+<path d="M112 455.0L634 455.0" stroke="#DFE4E9" stroke-width="1.5" fill="none"/>
+<text x="102" y="461.0" font-size="18" font-weight="400" text-anchor="end" fill="#586678">2,000</text>
+<path d="M112 380.0L634 380.0" stroke="#DFE4E9" stroke-width="1.5" fill="none"/>
+<text x="102" y="386.0" font-size="18" font-weight="400" text-anchor="end" fill="#586678">4,000</text>
+<path d="M112 305.0L634 305.0" stroke="#DFE4E9" stroke-width="1.5" fill="none"/>
+<text x="102" y="311.0" font-size="18" font-weight="400" text-anchor="end" fill="#586678">6,000</text>
+<path d="M112 230.0L634 230.0" stroke="#DFE4E9" stroke-width="1.5" fill="none"/>
+<text x="102" y="236.0" font-size="18" font-weight="400" text-anchor="end" fill="#586678">8,000</text>
+<text x="112.0" y="557" font-size="18" font-weight="500" text-anchor="middle" fill="#586678">0</text>
+<text x="242.5" y="557" font-size="18" font-weight="500" text-anchor="middle" fill="#586678">5</text>
+<text x="373.0" y="557" font-size="18" font-weight="500" text-anchor="middle" fill="#586678">10</text>
+<text x="503.5" y="557" font-size="18" font-weight="500" text-anchor="middle" fill="#586678">15</text>
+<text x="634.0" y="557" font-size="18" font-weight="500" text-anchor="middle" fill="#586678">20</text>
+<path d="M418.5679485714286 363.50189L418.5679485714286 530" stroke="#586678" stroke-width="1.6" fill="none" stroke-dasharray="7 6"/>
+<path d="M112 363.50189L634.0 363.50189" stroke="#246967" stroke-width="3.8" fill="none" stroke-dasharray="7 6"/>
+<path d="M112 530.0L634.0 246.5" stroke="#174EA6" stroke-width="4" fill="none"/>
+<circle cx="418.5679485714286" cy="363.50189" r="8" fill="#FFFFFF"/>
+<circle cx="418.5679485714286" cy="363.50189" r="6" fill="#174EA6"/>
+<text x="411.5679485714286" y="343.50189" font-size="21" font-weight="600" text-anchor="end" fill="#161D27">11.75m</text>
+<text x="373.0" y="586" font-size="19" font-weight="500" text-anchor="middle" fill="#586678">Submitted records, millions</text>
+<path d="M31 187L55 187" stroke="#174EA6" stroke-width="3.7" fill="none"/>
+<text x="62" y="193" font-size="18" font-weight="500" text-anchor="start" fill="#174EA6">Managed API</text>
+<path d="M263 187L287 187" stroke="#246967" stroke-width="3.7" fill="none" stroke-dasharray="7 6"/>
+<text x="294" y="193" font-size="18" font-weight="500" text-anchor="start" fill="#246967">One VM + overhead</text>
+<text x="700" y="149" font-size="21" font-weight="600" text-anchor="start" fill="#161D27">US$ per 1,000 successes</text>
+<text x="700" y="181" font-size="18" font-weight="400" text-anchor="start" fill="#586678">At one million submissions</text>
+<text x="700" y="226" font-size="18" font-weight="500" text-anchor="start" fill="#161D27">Managed API</text>
+<text x="1069" y="226" font-size="20" font-weight="600" text-anchor="end" fill="#174EA6">7.19</text>
+<rect x="700" y="236" width="186.987755102044" height="12" rx="0" fill="#174EA6" stroke="none" stroke-width="1.6"/>
+<text x="700" y="289" font-size="18" font-weight="500" text-anchor="start" fill="#161D27">One VM</text>
+<text x="1069" y="289" font-size="20" font-weight="600" text-anchor="end" fill="#246967">11.34</text>
+<rect x="700" y="299" width="294.753764897956" height="12" rx="0" fill="#246967" stroke="none" stroke-width="1.6"/>
+<path d="M700 345L1069 345" stroke="#DFE4E9" stroke-width="1.5" fill="none"/>
+<text x="700" y="387" font-size="21" font-weight="600" text-anchor="start" fill="#161D27">Extra monthly cost, US$</text>
+<text x="700" y="419" font-size="18" font-weight="400" text-anchor="start" fill="#586678">One change to the managed case</text>
+<text x="700" y="468" font-size="18" font-weight="500" text-anchor="start" fill="#384555">Output 500 to 1,000 tokens</text>
+<text x="1069" y="468" font-size="19" font-weight="600" text-anchor="end" fill="#174EA6">+189</text>
+<rect x="700" y="480" width="49.14" height="13" rx="0" fill="#174EA6" stroke="none" stroke-width="1.6"/>
+<text x="700" y="533" font-size="18" font-weight="500" text-anchor="start" fill="#384555">Review 0.5% to 0.6%</text>
+<text x="1069" y="533" font-size="19" font-weight="600" text-anchor="end" fill="#174EA6">+1,200</text>
+<rect x="700" y="545" width="312.0" height="13" rx="0" fill="#174EA6" stroke="none" stroke-width="1.6"/>
+<rect x="31" y="626" width="1038" height="65" rx="0" fill="#EAF1FB" stroke="none" stroke-width="1.6"/>
+<text x="48" y="666" font-size="20" font-weight="600" text-anchor="start" fill="#174EA6">Capacity required</text>
+<text x="318" y="666" font-size="19" font-weight="400" text-anchor="start" fill="#384555">At parity, 4.76 attempts a second continuously, before any spare capacity.</text>
+<path d="M31 711L1069 711" stroke="#DFE4E9" stroke-width="1.7" fill="none"/>
+<text x="31" y="740" font-size="17" font-weight="500" text-anchor="start" fill="#384555">One Iowa G4 VM, 720 hours. Global managed pricing. Equal review and quality. Unit costs include shared expenses.</text>
+<text x="31" y="764" font-size="17" font-weight="400" text-anchor="start" fill="#586678">DOGITECT calculations using [17] and [20], 28 December 2026. Illustrative scenario — not benchmark data.</text>
+</g></svg>

@@ -52,7 +52,7 @@ typography:
     fontFamily: Inter
     fontSize: 1.125rem
     fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: 1.6
   insight-description:
     fontFamily: Inter
     fontSize: 1rem
@@ -64,9 +64,10 @@ typography:
     fontWeight: 500
   prose:
     fontFamily: Inter
-    fontSize: 1rem
+    fontSize: 1.125rem
     fontWeight: 400
-    lineHeight: 1.6
+    lineHeight: 1.6667
+    letterSpacing: '-0.01em'
 rounded:
   square: 0px
   focus: 4px
@@ -163,26 +164,28 @@ Load Inter from Google Fonts for interface text and prose. Use the system sans-s
 | Role                                             | Desktop  | Tablet   | Phone    |
 | ------------------------------------------------ | -------- | -------- | -------- |
 | Home greeting, About introduction and error code | 3rem     | 2.5rem   | 2.25rem  |
-| Page and article titles, insight names           | 2.25rem  | 2rem     | 1.75rem  |
-| Card titles and article section headings         | 1.375rem | 1.375rem | 1.25rem  |
+| Page titles and insight names                    | 2.25rem  | 2rem     | 1.75rem  |
+| Card titles                                      | 1.375rem | 1.375rem | 1.25rem  |
 | Insight subtitles                                | 1.125rem | 1.125rem | 1rem     |
 | Body, form fields and actions                    | 1rem     | 1rem     | 1rem     |
 | Navigation, dates, labels and copyright          | 0.875rem | 0.875rem | 0.875rem |
 | Insight counter                                  | 0.75rem  | 0.75rem  | 0.75rem  |
 
-Use a line height of 1.6 for prose. Keep insight subtitles within `28em` on the index and descriptions within `50ch`. Let card summaries wrap in full.
+Use 600 weight for Insight article titles and headings. Scale the title from 1.75rem to 2.5rem, sections from 1.625rem to 2rem and subsections from 1.3125rem to 1.75rem. Let longer titles wrap into balanced lines. Separate sections with white space. Set prose at 1.125rem with a 1.875rem line height, or 1rem with a 1.625rem line height on phones. Leave 1.5rem between paragraphs.
+
+On stacked Insights cards, keep the right edge of the copy within 61.8% of the viewport width and cap the column at `48rem` including the left inset. In the reading layout, keep subtitles within `28em` with a 1.5 line height and descriptions within `50ch`. Let both wrap in full.
 
 See `@src/styles/_theme.scss`, `@src/index.html`, `@src/styles.scss` and `@src/styles/_article.scss`.
 
 ## Layout
 
-| View                 | Composition                                                                                                                                                                                                                                            |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Home and About       | Both photographs fill the viewport. Home places the slogan at the lower left on desktop and centers it along the lower edge on tablet and phone. About centers its title and adjusts the crop to keep the hiker and wooden staff in frame.             |
-| Insights             | Stack viewport-sized cases at widths of at least both 768px and 48rem and heights of at least 28rem. Keep copy in the left half and frame the image subject to the right. On smaller screens, use a 4:3 image above each case’s text and article link. |
-| Projects             | Fill the viewport with five adjoining panels, each featuring a still life. Expand one horizontally on wide screens or vertically in portrait and below 64rem.                                                                                          |
-| Articles and Privacy | Align titles and prose in a centered `60rem` container with `3.5rem` side padding (`1.25rem` on phones). Give figures and diagrams space between paragraphs.                                                                                           |
-| Contact              | Center the form in a container up to `56rem` wide. Keep fields and copy left-aligned and make the submit button full-width on phones.                                                                                                                  |
+| View                 | Composition                                                                                                                                                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Home and About       | Both photographs fill the viewport. Home places the slogan at the lower left on desktop and centers it along the lower edge on tablet and phone. About centers its title and adjusts the crop to keep the hiker and wooden staff in frame. |
+| Insights             | Stack viewport-sized cases when the viewport has room for the copy. Frame the image subject to the right. On smaller screens, use a 4:3 image above each case’s text and article link.                                                     |
+| Projects             | Fill the viewport with five adjoining panels, each featuring a still life. Expand one horizontally on wide screens or vertically in portrait and below 64rem.                                                                              |
+| Articles and Privacy | Center the reading column. Align both edges of Insights titles, prose, figures and captions up to `57rem` wide. Use `53rem` for Privacy. Keep `3.5rem` side padding (`1.25rem` on phones).                                                 |
+| Contact              | Center the form in a container up to `56rem` wide. Keep fields and copy left-aligned and make the submit button full-width on phones.                                                                                                      |
 
 The shared container caps at `1440px`, with `16px`, `32px`, and `64px` side gutters for phone, tablet, and desktop. Shared breakpoints are phone through `767px`, tablet from `768px` through `1024px`, and desktop from `1025px`. Keep the fixed navigation, hero text, and footer clear of device safe areas. The copyright is vertical at the lower right on larger screens and horizontal at the lower left on phones. Set it in the muted text color over a small, translucent black backing so the signature stays legible across photo crops. On mobile Insights it follows the last case in the page flow. On phone-sized Contact, Projects, Insights and Privacy pages it stays at the end of the document so scrolling text remains clear. The home page leaves that space to the photograph and slogan.
 
@@ -198,7 +201,7 @@ Keep menus, cards, form fields, insight actions, and photographs square-edged. U
 
 ## Motion & Micro-interaction
 
-Use short transitions to show a state change. Ordinary links take `150ms` to change color with `ease`. The menu opens with a small vertical translation and fade over `300ms` with `cubic-bezier(0.4, 0, 0.2, 1)`. The shared image component supports a `320ms` `ease-out` fade. Home and About images and article covers opt out.
+Use short transitions to show a state change. Ordinary links take `150ms` to change color with `ease`. The menu opens with a small vertical translation and fade over `300ms` with `cubic-bezier(0.4, 0, 0.2, 1)`. The shared image component supports a `320ms` `ease-out` fade. Home and About images opt out.
 
 On About, reserve the final heading width and reveal one character every 85 ms after a 250 ms delay. A thin caret follows the visible text and disappears after the last character. Keep the complete accessible heading available throughout. With reduced motion, show the full introduction immediately and skip route transitions.
 
@@ -215,8 +218,8 @@ Edit authored content in `content/insights/` and `content/projects/`. Use the [c
 ## Components
 
 - **Navigation and shell.** Keep the 44px menu toggle in the upper right. The open menu is a compact black list. Keep Privacy accessible by direct URL only, with no links in the site interface. Mark the current route and preserve keyboard traversal, Escape dismissal, and the shell’s skip link. See `@src/app/layout/navigation/navigation.html` and `@src/app/app.html`.
-- **Insight case.** Use the same image, title, subtitle, description, and destination in the stacked and phone layouts. Give the destination link an accessible name that includes the insight title. See `@src/app/features/insights/insights.html`.
-- **Insight article.** Start with the title, subtitle, last updated date and photograph. Keep the upper-right global menu as the only navigation. Center the Mermaid diagram on black and align the PDF download with the left edge of the prose after the last paragraph. See `@src/app/features/insights/insight-article.html`.
+- **Insight case.** Show the title, subtitle and Read More link over the photograph in the stacked layout. In the reading layout, include the description and any available byline and date below the subtitle. Give the destination link an accessible name that includes the insight title. See `@src/app/features/insights/insights.html`.
+- **Insight article.** Start the prose directly below the title, optional byline and last updated date. Keep cover photographs and subtitles on the index and PDF covers. Show reading progress in a fixed 3px accent bar along the top of the viewport at every width. Keep the linked contents list with right-aligned, two-digit page numbers on the PDF cover only. Center the Mermaid diagram on black and align the PDF download with the left edge of the prose after the last paragraph. See `@src/app/features/insights/insight-article.html`.
 - **Project card.** Start with the first panel open. Show each full project name in its brand colour without a separate mark. Keep all names visible and show the description and bottom Visit Project link only on the open panel. Use mouse movement or the panel button to switch projects. Animate the panel size and reveal the text after it has room. Keep the still life at its open size and clip it to the panel throughout the transition. Fade the close-up on collapsed rows without panning the image. Skip transitions for reduced motion. See `@src/app/features/projects/projects.html`.
 - **Contact form.** Keep accessible field labels, associate error descriptions with their fields, and announce delivery errors to assistive technology. Keep error descriptions visually hidden. Only the red rule appears below an invalid field or a failed submission. On the confirmation page, center the heading and reply-time message. Maintain a clear focus treatment and at least 44px of height for text inputs and the submit action. See `@src/app/features/contact/contact.html`.
 - **Optimized image.** Use the shared `NgOptimizedImage` wrapper for photographic content. Supply dimensions or an aspect ratio where needed to reserve space, match `sizes` to the rendered layout for responsive candidates, and set the crop by view. Prioritize the main above-the-fold image and lazy-load offscreen media. See `@src/app/shared/optimized-image/optimized-image.html`.
