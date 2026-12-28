@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="642" viewBox="0 0 800 642" role="img" aria-labelledby="e8title e8desc"><title id="e8title">$15,000 of time released leaves a $5,000 margin</title><desc id="e8desc">Monthly cost falls from $38,000 to $33,000 at 9,500 accepted cases. Labour falls by $15,000 while fixed and usage costs rise by $10,000. The implied cost per accepted decision is $4.00 against $3.47.</desc><rect width="800" height="642" fill="#fff"/>
+<g id="heading">
+<path d="M16 3 L784 3" stroke="#174EA6" stroke-width="3" stroke-dasharray="none" fill="none"/>
+<text x="16" y="28" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#174EA6" text-anchor="start" letter-spacing="0.95">EXHIBIT  08</text>
+<text x="784" y="28" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#586678" text-anchor="end" letter-spacing="0.85">UNIT ECONOMICS</text>
+<text x="16" y="65.1" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="600" fill="#161D27" text-anchor="start" letter-spacing="0">$15,000 of time released leaves a $5,000 margin</text>
+<text x="16" y="95.6" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#586678" text-anchor="start" letter-spacing="0">Monthly costs in USD / 10,000 incoming cases and 9,500 accepted in each route</text>
+</g>
+<text x="16" y="147" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="600" fill="#161D27" text-anchor="start" letter-spacing="0">Rules and analysts</text>
+<text x="784" y="147" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="600" fill="#174EA6" text-anchor="end" letter-spacing="0">$38,000</text>
+<rect x="16" y="159" width="727.579" height="33" fill="#174EA6" stroke="none" stroke-width="1"/>
+<rect x="743.579" y="159" width="20.2105" height="33" fill="#96BEFF" stroke="none" stroke-width="1"/>
+<rect x="763.789" y="159" width="20.2105" height="33" fill="#C6CDD6" stroke="none" stroke-width="1"/>
+<text x="16" y="233" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="600" fill="#161D27" text-anchor="start" letter-spacing="0">Worker and analysts</text>
+<text x="784" y="233" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="600" fill="#174EA6" text-anchor="end" letter-spacing="0">$33,000</text>
+<rect x="16" y="245" width="424.421" height="33" fill="#174EA6" stroke="none" stroke-width="1"/>
+<rect x="440.421" y="245" width="161.684" height="33" fill="#96BEFF" stroke="none" stroke-width="1"/>
+<rect x="602.105" y="245" width="60.6316" height="33" fill="#586678" stroke="none" stroke-width="1"/>
+<rect x="662.737" y="245" width="20.2105" height="33" fill="#C6CDD6" stroke="none" stroke-width="1"/>
+<text x="16" y="320" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="600" fill="#586678" text-anchor="start" letter-spacing="0">Cost</text>
+<text x="580" y="320" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="600" fill="#586678" text-anchor="end" letter-spacing="0">Rules</text>
+<text x="780" y="320" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="600" fill="#586678" text-anchor="end" letter-spacing="0">Worker</text>
+<path d="M16 331 L784 331" stroke="#DFE4E9" stroke-width="1" stroke-dasharray="none" fill="none"/>
+<rect x="18" y="344" width="11" height="11" fill="#174EA6" stroke="none" stroke-width="1"/>
+<text x="38" y="355" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="500" fill="#161D27" text-anchor="start" letter-spacing="0">Human time</text>
+<text x="580" y="355" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="end" letter-spacing="0">$36,000</text>
+<text x="780" y="355" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="end" letter-spacing="0">$21,000</text>
+<path d="M16 371 L784 371" stroke="#DFE4E9" stroke-width="1" stroke-dasharray="none" fill="none"/>
+<rect x="18" y="384" width="11" height="11" fill="#96BEFF" stroke="none" stroke-width="1"/>
+<text x="38" y="395" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="500" fill="#161D27" text-anchor="start" letter-spacing="0">Fixed costs</text>
+<text x="580" y="395" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="end" letter-spacing="0">$1,000</text>
+<text x="780" y="395" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="end" letter-spacing="0">$8,000</text>
+<path d="M16 411 L784 411" stroke="#DFE4E9" stroke-width="1" stroke-dasharray="none" fill="none"/>
+<rect x="18" y="424" width="11" height="11" fill="#586678" stroke="none" stroke-width="1"/>
+<text x="38" y="435" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="500" fill="#161D27" text-anchor="start" letter-spacing="0">Usage</text>
+<text x="580" y="435" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="end" letter-spacing="0">$0</text>
+<text x="780" y="435" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="end" letter-spacing="0">$3,000</text>
+<path d="M16 451 L784 451" stroke="#DFE4E9" stroke-width="1" stroke-dasharray="none" fill="none"/>
+<rect x="18" y="464" width="11" height="11" fill="#C6CDD6" stroke="none" stroke-width="1"/>
+<text x="38" y="475" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="500" fill="#161D27" text-anchor="start" letter-spacing="0">Loss provision</text>
+<text x="580" y="475" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="end" letter-spacing="0">$1,000</text>
+<text x="780" y="475" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="end" letter-spacing="0">$1,000</text>
+<rect x="16" y="491" width="768" height="47" fill="#EAF1FB" stroke="none" stroke-width="1"/>
+<text x="22" y="520" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="600" fill="#174EA6" text-anchor="start" letter-spacing="0">Per accepted case</text>
+<text x="580" y="520" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="600" fill="#174EA6" text-anchor="end" letter-spacing="0">$4.00</text>
+<text x="780" y="520" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="600" fill="#174EA6" text-anchor="end" letter-spacing="0">$3.47</text>
+<g id="source">
+<path d="M16 560 L784 560" stroke="#C6CDD6" stroke-width="1" stroke-dasharray="none" fill="none"/>
+<text x="16" y="583.56" font-family="Inter, Arial, sans-serif" font-size="13.6" font-weight="400" fill="#586678" text-anchor="start" letter-spacing="0">Source DOGITECT model. Human time costs $36 an hour. Both routes allow $0.10 of residual loss per incoming</text>
+<text x="16" y="602.56" font-family="Inter, Arial, sans-serif" font-size="13.6" font-weight="400" fill="#586678" text-anchor="start" letter-spacing="0">case. Total costs include failed attempts.</text>
+<text x="16" y="624.56" font-family="Inter, Arial, sans-serif" font-size="13.6" font-weight="500" fill="#174EA6" text-anchor="start" letter-spacing="0">Illustrative scenario — not survey data</text>
+</g>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="556" viewBox="0 0 800 556" role="img" aria-labelledby="e4title e4desc"><title id="e4title">Give each action its own limit</title><desc id="e4desc">Authority ranges from observing to proposing, acting with approval and acting within a narrow mandate. Each permission has a separate stop condition.</desc><rect width="800" height="556" fill="#fff"/>
+<g id="heading">
+<path d="M16 3 L784 3" stroke="#174EA6" stroke-width="3" stroke-dasharray="none" fill="none"/>
+<text x="16" y="28" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#174EA6" text-anchor="start" letter-spacing="0.95">EXHIBIT  04</text>
+<text x="784" y="28" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#586678" text-anchor="end" letter-spacing="0.85">AUTHORITY</text>
+<text x="16" y="65.1" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="600" fill="#161D27" text-anchor="start" letter-spacing="0">Give each action its own limit</text>
+<text x="16" y="95.6" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#586678" text-anchor="start" letter-spacing="0">Illustrative permissions for one finance worker, from least to most discretion</text>
+</g>
+<text x="24" y="143" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#586678" text-anchor="start" letter-spacing="0">Scope</text>
+<text x="254" y="143" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#586678" text-anchor="start" letter-spacing="0">Permitted action</text>
+<text x="518" y="143" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#586678" text-anchor="start" letter-spacing="0">Stop when</text>
+<path d="M16 156 L784 156" stroke="#C6CDD6" stroke-width="1" stroke-dasharray="none" fill="none"/>
+<rect x="22" y="175" width="8" height="12" fill="#174EA6" stroke="none" stroke-width="1"/>
+<rect x="33" y="175" width="8" height="12" fill="#DFE4E9" stroke="none" stroke-width="1"/>
+<rect x="44" y="175" width="8" height="12" fill="#DFE4E9" stroke="none" stroke-width="1"/>
+<rect x="55" y="175" width="8" height="12" fill="#DFE4E9" stroke="none" stroke-width="1"/>
+<text x="79" y="187" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="#161D27" text-anchor="start" letter-spacing="0">Observe</text>
+<text x="254" y="185.6" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="start" letter-spacing="0">Read selected receipts</text>
+<text x="518" y="185.6" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="start" letter-spacing="0">An entity or purpose is missing.</text>
+<path d="M16 209.6 L784 209.6" stroke="#C6CDD6" stroke-width="1" stroke-dasharray="none" fill="none"/>
+<rect x="22" y="228.6" width="8" height="12" fill="#174EA6" stroke="none" stroke-width="1"/>
+<rect x="33" y="228.6" width="8" height="12" fill="#174EA6" stroke="none" stroke-width="1"/>
+<rect x="44" y="228.6" width="8" height="12" fill="#DFE4E9" stroke="none" stroke-width="1"/>
+<rect x="55" y="228.6" width="8" height="12" fill="#DFE4E9" stroke="none" stroke-width="1"/>
+<text x="79" y="240.6" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="#161D27" text-anchor="start" letter-spacing="0">Propose</text>
+<text x="254" y="239.2" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="start" letter-spacing="0">Draft a finding and cite the</text>
+<text x="254" y="260.8" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="start" letter-spacing="0">evidence</text>
+<text x="518" y="239.2" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="start" letter-spacing="0">The sources disagree or the</text>
+<text x="518" y="260.8" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="start" letter-spacing="0">policy is out of date.</text>
+<path d="M16 284.8 L784 284.8" stroke="#C6CDD6" stroke-width="1" stroke-dasharray="none" fill="none"/>
+<rect x="22" y="303.8" width="8" height="12" fill="#174EA6" stroke="none" stroke-width="1"/>
+<rect x="33" y="303.8" width="8" height="12" fill="#174EA6" stroke="none" stroke-width="1"/>
+<rect x="44" y="303.8" width="8" height="12" fill="#174EA6" stroke="none" stroke-width="1"/>
+<rect x="55" y="303.8" width="8" height="12" fill="#DFE4E9" stroke="none" stroke-width="1"/>
+<text x="79" y="315.8" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="#161D27" text-anchor="start" letter-spacing="0">Act on approval</text>
+<text x="254" y="314.4" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="start" letter-spacing="0">Send a supplier enquiry in the</text>
+<text x="254" y="336" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="start" letter-spacing="0">exact form approved</text>
+<text x="518" y="314.4" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="start" letter-spacing="0">The wording, recipient or case</text>
+<text x="518" y="336" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="start" letter-spacing="0">version changes.</text>
+<path d="M16 360 L784 360" stroke="#C6CDD6" stroke-width="1" stroke-dasharray="none" fill="none"/>
+<rect x="22" y="379" width="8" height="12" fill="#174EA6" stroke="none" stroke-width="1"/>
+<rect x="33" y="379" width="8" height="12" fill="#174EA6" stroke="none" stroke-width="1"/>
+<rect x="44" y="379" width="8" height="12" fill="#174EA6" stroke="none" stroke-width="1"/>
+<rect x="55" y="379" width="8" height="12" fill="#174EA6" stroke="none" stroke-width="1"/>
+<text x="79" y="391" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="#161D27" text-anchor="start" letter-spacing="0">Act within limits</text>
+<text x="254" y="389.6" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="start" letter-spacing="0">Request a missing receipt from</text>
+<text x="254" y="411.2" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="start" letter-spacing="0">a named internal team</text>
+<text x="518" y="389.6" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="start" letter-spacing="0">A request already exists or the</text>
+<text x="518" y="411.2" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#384555" text-anchor="start" letter-spacing="0">deadline has passed.</text>
+<text x="21" y="465.8" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="#174EA6" text-anchor="start" letter-spacing="0">Reserved for people at every level / Release funds or change a supplier’s bank details.</text>
+<g id="source">
+<path d="M16 492.8 L784 492.8" stroke="#C6CDD6" stroke-width="1" stroke-dasharray="none" fill="none"/>
+<text x="16" y="516.36" font-family="Inter, Arial, sans-serif" font-size="13.6" font-weight="400" fill="#586678" text-anchor="start" letter-spacing="0">Source DOGITECT analysis, informed by NIST guidance [8]. Wider authority is optional.</text>
+<text x="16" y="538.36" font-family="Inter, Arial, sans-serif" font-size="13.6" font-weight="500" fill="#174EA6" text-anchor="start" letter-spacing="0">Illustrative scenario — not survey data</text>
+</g>
+</svg>

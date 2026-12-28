@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d" width="1100" height="559" viewBox="0 0 1100 559"><title id="t">Exhibit 1. A correct part number leaves two questions open</title><desc id="d">Each claim needs evidence from the party entitled to make it. Illustrative scenario — not benchmark data. DOGITECT analysis of the hypothetical depot case.</desc><rect width="100%" height="100%" fill="white"/><g font-family="Inter, Arial, sans-serif">
+<path d="M31 3L1069 3" stroke="#174EA6" stroke-width="4" fill="none"/>
+<text x="31" y="40" font-size="18" font-weight="700" text-anchor="start" fill="#174EA6">EXHIBIT  01</text>
+<text x="1069" y="40" font-size="17" font-weight="500" text-anchor="end" fill="#586678">Service design</text>
+<text x="31" y="88" font-size="34" font-weight="600" text-anchor="start" fill="#161D27">A correct part number leaves two questions open</text>
+<path d="M240 165 L359 165" stroke="#586678" stroke-width="2.6" stroke-linejoin="round" fill="none"/>
+<path d="M359 165L348.000 170.700L348.000 159.300Z" fill="#586678"/>
+<text x="31" y="173" font-size="24" font-weight="600" text-anchor="start" fill="#174EA6">01   Identify</text>
+<rect x="31" y="201" width="326" height="254" rx="0" fill="#F4F6FA" stroke="none" stroke-width="1.6"/>
+<text x="48" y="245" font-size="24" font-weight="600" text-anchor="start" fill="#161D27">Which seal fits?</text>
+<text x="48" y="282" font-size="19" font-weight="600" text-anchor="start" fill="#174EA6">Engineering</text>
+<text x="48" y="317" font-size="20" font-weight="400" text-anchor="start" fill="#384555">Approved bulletin and serial</text>
+<text x="48" y="344" font-size="20" font-weight="400" text-anchor="start" fill="#384555">range</text>
+<path d="M48 371L340 371" stroke="#C6CDD6" stroke-width="1.5" fill="none"/>
+<text x="48" y="404" font-size="19" font-weight="500" text-anchor="start" fill="#161D27">Show the applicable revision.</text>
+<path d="M596 165 L715 165" stroke="#586678" stroke-width="2.6" stroke-linejoin="round" fill="none"/>
+<path d="M715 165L704.000 170.700L704.000 159.300Z" fill="#586678"/>
+<text x="387" y="173" font-size="24" font-weight="600" text-anchor="start" fill="#174EA6">02   Reserve</text>
+<rect x="387" y="201" width="326" height="254" rx="0" fill="#EAF1FB" stroke="none" stroke-width="1.6"/>
+<text x="404" y="245" font-size="24" font-weight="600" text-anchor="start" fill="#161D27">Who holds it?</text>
+<text x="404" y="282" font-size="19" font-weight="600" text-anchor="start" fill="#174EA6">Warehouse</text>
+<text x="404" y="317" font-size="20" font-weight="400" text-anchor="start" fill="#384555">Reservation key, depot and</text>
+<text x="404" y="344" font-size="20" font-weight="400" text-anchor="start" fill="#384555">part</text>
+<path d="M404 371L696 371" stroke="#C6CDD6" stroke-width="1.5" fill="none"/>
+<text x="404" y="404" font-size="19" font-weight="500" text-anchor="start" fill="#161D27">Reconcile an uncertain write.</text>
+<text x="743" y="173" font-size="24" font-weight="600" text-anchor="start" fill="#174EA6">03   Collect</text>
+<rect x="743" y="201" width="326" height="254" rx="0" fill="#F4F6FA" stroke="none" stroke-width="1.6"/>
+<text x="760" y="245" font-size="24" font-weight="600" text-anchor="start" fill="#161D27">Did it leave?</text>
+<text x="760" y="282" font-size="19" font-weight="600" text-anchor="start" fill="#174EA6">Dispatch</text>
+<text x="760" y="317" font-size="20" font-weight="400" text-anchor="start" fill="#384555">Collection scan against the</text>
+<text x="760" y="344" font-size="20" font-weight="400" text-anchor="start" fill="#384555">order</text>
+<path d="M760 371L1052 371" stroke="#C6CDD6" stroke-width="1.5" fill="none"/>
+<text x="760" y="404" font-size="19" font-weight="500" text-anchor="start" fill="#161D27">Arrange another collection.</text>
+<path d="M31 482L1069 482" stroke="#DFE4E9" stroke-width="1.7" fill="none"/>
+<text x="31" y="511" font-size="17" font-weight="500" text-anchor="start" fill="#384555">Each claim needs evidence from the party entitled to make it. Illustrative scenario — not benchmark data.</text>
+<text x="31" y="535" font-size="17" font-weight="400" text-anchor="start" fill="#586678">DOGITECT analysis of the hypothetical depot case.</text>
+</g></svg>

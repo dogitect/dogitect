@@ -41,14 +41,14 @@ export const STATIC_PAGES: Readonly<Record<StaticPageKey, StaticPage>> = {
     path: '/',
     title: `DOGITECT — ${CREATOR.jobTitle}`,
     description:
-      'Explore AI and cloud architecture by Leon Xia, from agent workflows and customer support to elastic hosting on Google Cloud.',
+      'Explore AI and cloud architecture by Leon Xia, from agent workflows and customer support to AI-native cloud infrastructure.',
     keywords: ['Leon Xia', 'DOGITECT', CREATOR.jobTitle, 'cloud architecture'],
   },
   insights: {
     path: '/insights',
     title: 'Insights',
     description:
-      'AI agents for enterprise workflows, context-aware customer support and elastic application hosting on Google Cloud.',
+      'Research on AI employees, customer service and the cost of taking AI-native cloud applications from prototype to production.',
     keywords: ['insights', 'Leon Xia', CREATOR.jobTitle],
   },
   projects: {
@@ -111,6 +111,8 @@ export interface DocumentMeta {
   readonly keywords?: readonly string[];
   readonly ogType?: 'website' | 'article';
   readonly ogImage?: string;
+  readonly social?: ContentSummary['social'];
+  readonly author?: string;
   readonly published?: string;
   readonly modified?: string;
   readonly imageAlt?: string;
@@ -144,6 +146,7 @@ export function staticMeta(
     };
   }
   const page = STATIC_PAGES[key];
+  const published = insights.filter((entry) => !entry.draft);
   return {
     title: key === 'home' ? page.title : pageTitle(page.title),
     description: page.description,
@@ -151,7 +154,7 @@ export function staticMeta(
     keywords: page.keywords,
     ...((key === 'contactThanks' || key === 'privacy') && NO_INDEX),
     ...(key === 'insights' &&
-      insights.length > 0 && { schema: insightListSchema(insights) }),
+      published.length > 0 && { schema: insightListSchema(published) }),
     breadcrumbs: [
       HOME,
       ...(key === 'contactThanks'
@@ -167,18 +170,37 @@ export function ogImageUrl(path: string): string {
   return buildImageUrl(path, ASSETS_ORIGIN);
 }
 
+/** Social crops ship with their article, including in local builds. */
+export function insightSocialUrl(slug: string): string {
+  return `${SITE_ORIGIN}/content/insights/${slug}/social.jpg`;
+}
+
+function articleAuthor(entry: ContentSummary): object {
+  if (entry.author === 'DOGITECT Insights') {
+    return { '@type': 'Organization', name: entry.author, url: SITE_ORIGIN };
+  }
+  if (entry.author && entry.author !== CREATOR.name) {
+    return { '@type': 'Person', name: entry.author };
+  }
+  return { ...CREATOR, url: SITE_ORIGIN + STATIC_PAGES.about.path };
+}
+
 /** Share article metadata between the Worker and client-side navigation. */
 export function detailMeta(entry: ContentSummary): DocumentMeta {
   const parent = STATIC_PAGES.insights;
   const path = `${parent.path}/${entry.slug}`;
   const url = SITE_ORIGIN + path;
-  const image = ogImageUrl(insightStillPath(entry.slug));
-  const author = { ...CREATOR, url: SITE_ORIGIN + STATIC_PAGES.about.path };
+  const image = entry.social
+    ? insightSocialUrl(entry.slug)
+    : ogImageUrl(insightStillPath(entry.slug));
+  const author = entry.author ?? CREATOR.name;
   return {
-    title: pageTitle(entry.title),
+    title: entry.seoTitle ?? pageTitle(entry.title),
     description: entry.description,
+    social: entry.social,
+    author,
     canonicalPath: path,
-    keywords: [parent.title, entry.title, 'Leon Xia'],
+    keywords: [parent.title, entry.title, author],
     ogType: 'article',
     ogImage: image,
     imageAlt: entry.imageAlt,
@@ -198,7 +220,8 @@ export function detailMeta(entry: ContentSummary): DocumentMeta {
       headline: entry.title,
       mainEntityOfPage: url,
       ...(entry.updated && { dateModified: entry.updated }),
-      author,
+      inLanguage: 'en-GB',
+      author: articleAuthor(entry),
     },
   };
 }
@@ -230,15 +253,16 @@ function insightListSchema(insights: readonly ContentSummary[]): object {
     name: STATIC_PAGES.insights.title,
     description: STATIC_PAGES.insights.description,
     numberOfItems: insights.length,
-    itemListElement: insights.map(({ slug, title, description }, index) => ({
+    itemListElement: insights.map((entry, index) => ({
       '@type': 'ListItem',
       position: index + 1,
       item: {
         '@type': 'Article',
-        name: title,
-        description,
-        url: `${SITE_ORIGIN}${STATIC_PAGES.insights.path}/${slug}`,
-        creator: CREATOR,
+        name: entry.title,
+        description: entry.description,
+        url: `${SITE_ORIGIN}${STATIC_PAGES.insights.path}/${entry.slug}`,
+        dateModified: entry.updated,
+        creator: articleAuthor(entry),
       },
     })),
   };
@@ -257,6 +281,7 @@ export function metaTags(
       ? meta.title
       : 'A hiker with a backpack and wooden staff overlooks a mountain lake.');
   return [
+    ['name', 'author', meta.author ?? CREATOR.name],
     ['name', 'description', meta.description],
     [
       'name',
@@ -270,16 +295,25 @@ export function metaTags(
         'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1',
     ],
     ['name', 'keywords', meta.keywords?.join(', ')],
-    ['property', 'og:title', meta.title],
-    ['property', 'og:description', meta.description],
+    ['property', 'og:locale', meta.ogType === 'article' ? 'en_GB' : 'en_US'],
+    ['property', 'og:title', meta.social?.title ?? meta.title],
+    [
+      'property',
+      'og:description',
+      meta.social?.description ?? meta.description,
+    ],
     ['property', 'og:url', SITE_ORIGIN + meta.canonicalPath],
     ['property', 'og:image', image],
     ['property', 'og:image:alt', alt],
     ['property', 'og:image:width', size?.width.toString()],
     ['property', 'og:image:height', size?.height.toString()],
     ['property', 'og:type', meta.ogType ?? 'website'],
-    ['name', 'twitter:title', meta.title],
-    ['name', 'twitter:description', meta.description],
+    ['name', 'twitter:title', meta.social?.title ?? meta.title],
+    [
+      'name',
+      'twitter:description',
+      meta.social?.description ?? meta.description,
+    ],
     ['name', 'twitter:image', image],
     ['name', 'twitter:image:alt', alt],
     ['property', 'article:published_time', meta.published],

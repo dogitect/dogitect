@@ -10,9 +10,9 @@ export function formatArticleDate(iso: string): string {
   if (!date) {
     return iso;
   }
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString('en-GB', {
     year: 'numeric',
-    month: 'short',
+    month: 'long',
     day: 'numeric',
     timeZone: 'UTC',
   });

@@ -59,7 +59,7 @@ async function checkPage(page: Page): Promise<void> {
 async function navigate(page: Page, name: string): Promise<void> {
   await page.getByRole('button', { name: 'Toggle navigation menu' }).click();
   await page
-    .getByRole('navigation')
+    .getByRole('navigation', { name: 'Main navigation' })
     .getByRole('link', { name, exact: true })
     .click();
   await page.waitForURL('/' + name.toLowerCase());
@@ -87,22 +87,88 @@ async function checkIntroduction(page: Page): Promise<void> {
   );
 }
 
+const insights = {
+  'ai-work-agent': {
+    name: 'When does an AI agent become a digital worker?',
+    title: 'AI employees and the cost of reliable work | DOGITECT',
+    sections: 10,
+    exhibits: 11,
+    notes: 15,
+  },
+  'ai-customer-service': {
+    name: 'AI customer service and the cost of closing a case too soon',
+    title: 'AI customer service and the cost of closing a case too soon',
+    sections: 13,
+    exhibits: 12,
+    notes: 19,
+  },
+  'google-cloud-compute-platform': {
+    name: 'Architecting the AI-Native Cloud: From Prototype to Production',
+    title: 'Architecting the AI-Native Cloud | DOGITECT Insights',
+    sections: 12,
+    exhibits: 12,
+    notes: 27,
+  },
+};
+
+// Finish decoding the requested covers before a resize or navigation can
+// replace them. The reading layout loads each image as it comes into view.
+async function checkCovers(page: Page): Promise<void> {
+  const covers = page.locator('article[data-insight] img');
+  await covers.first().waitFor({ state: 'attached' });
+  assert.equal(await covers.count(), Object.keys(insights).length);
+  const reading = (await page.locator('.reading-case').count()) > 0;
+  for (const cover of await covers.all()) {
+    if (reading) {
+      await cover.scrollIntoViewIfNeeded();
+    } else {
+      const fillsSlide = await cover.evaluate((image) => {
+        const slide = image.closest('article');
+        if (!slide) {
+          return false;
+        }
+        const bounds = slide.getBoundingClientRect();
+        const photo = image.getBoundingClientRect();
+        return (['left', 'right', 'top', 'bottom'] as const).every(
+          (edge) => Math.abs(bounds[edge] - photo[edge]) < 1
+        );
+      });
+      assert.ok(fillsSlide, 'A stacked Insights photo must fill its slide');
+    }
+    await cover.evaluate(async (image) => {
+      if (!(image instanceof HTMLImageElement && image.alt.trim())) {
+        throw new Error('Expected cover art with a text alternative');
+      }
+      await image.decode();
+    });
+  }
+}
+
 async function checkInsights(page: Page): Promise<void> {
   await navigate(page, 'Insights');
   const region = page.getByRole('region', { name: 'Insight cards' });
   await region.waitFor();
   assert.equal(await page.locator('a[href^="/api/"]').count(), 0);
-  assert.deepEqual(await region.locator('h2').allTextContents(), [
-    'Agentic Workflow Automation',
-    'Intelligent Customer Support',
-    'Elastic Application Hosting',
-  ]);
+  assert.deepEqual(
+    await region.locator('h2').allTextContents(),
+    Object.values(insights).map(({ name }) => name)
+  );
   assert.deepEqual(await region.locator('article a').allTextContents(), [
     'Read More',
     'Read More',
     'Read More',
   ]);
   await checkPage(page);
+  const copy = region.locator('article h2, article p');
+  assert.ok(
+    await copy.evaluateAll((elements) =>
+      elements.every(
+        (element) =>
+          element.getBoundingClientRect().right <= innerWidth * 0.618 + 1
+      )
+    ),
+    'Stacked card text must stay within the left 61.8% of the viewport'
+  );
   const unhandled = await page.evaluate(() => {
     const key = new KeyboardEvent('keydown', {
       key: 'j',
@@ -128,28 +194,30 @@ async function checkInsights(page: Page): Promise<void> {
       .first()
       .evaluate((article) => article instanceof HTMLElement && article.inert)
   );
+  await checkCovers(page);
   await active
-    .getByRole('link', { name: 'Read More — Intelligent Customer Support' })
+    .getByRole('link', {
+      name: 'Read More — ' + insights['ai-customer-service'].name,
+    })
     .press('Enter');
   await page.waitForURL('/insights/ai-customer-service');
-  await checkArticle(
-    page,
-    'Intelligent Customer Support',
-    'ai-customer-service'
-  );
+  await checkArticle(page, 'ai-customer-service');
   await navigate(page, 'Insights');
   await region.waitFor();
+  await checkCovers(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.locator('.reading-case').first().waitFor();
   assert.equal(await region.count(), 0);
+  await checkCovers(page);
   await page.goto('/insights?slug=missing');
   await page.getByRole('heading', { name: 'Insights', exact: true }).waitFor();
+  await checkCovers(page);
   await checkPage(page);
   await page.setViewportSize({ width: 768, height: 320 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.locator('.reading-case').first().waitFor();
   const lastLink = page.getByRole('link', {
-    name: 'Read More — Elastic Application Hosting',
+    name: 'Read More — ' + insights['google-cloud-compute-platform'].name,
   });
   await lastLink.scrollIntoViewIfNeeded();
   const action = await lastLink.boundingBox();
@@ -157,21 +225,21 @@ async function checkInsights(page: Page): Promise<void> {
   assert.ok(action && signature && action.x + action.width <= signature.x);
   await checkPage(page);
   await page.setViewportSize(MOBILE);
+  await checkCovers(page);
   await page
-    .getByRole('link', { name: 'Read More — Agentic Workflow Automation' })
+    .getByRole('link', {
+      name: 'Read More — ' + insights['ai-work-agent'].name,
+    })
     .click();
   await page.waitForURL('/insights/ai-work-agent');
-  await checkArticle(page, 'Agentic Workflow Automation', 'ai-work-agent');
+  await checkArticle(page, 'ai-work-agent');
   await page.setViewportSize({ width: 320, height: 568 });
   const direct = await page.goto('/insights/google-cloud-compute-platform');
   assert.equal(direct?.status(), 200);
   assert.equal(direct?.request().redirectedFrom(), null);
-  await checkArticle(
-    page,
-    'Elastic Application Hosting',
-    'google-cloud-compute-platform'
-  );
+  await checkArticle(page, 'google-cloud-compute-platform');
   await navigate(page, 'Insights');
+  await checkCovers(page);
 }
 
 async function checkBlackBackground(page: Page): Promise<void> {
@@ -185,43 +253,209 @@ async function checkBlackBackground(page: Page): Promise<void> {
   );
 }
 
-async function checkReadingColumn(page: Page): Promise<void> {
+async function checkReadingColumn(
+  page: Page,
+  view: 'insight' | 'privacy'
+): Promise<void> {
   const title = await page.locator('article h1').boundingBox();
   const text = await page
     .locator('article .article-prose p')
     .first()
     .boundingBox();
-  assert.ok(title && text && title.x === text.x && title.width === text.width);
+  assert.ok(title && text);
+  assert.equal(text.x, title.x);
+  assert.equal(text.width, title.width);
+  if (view === 'privacy') {
+    return;
+  }
+
+  assert.equal(await page.locator('article > app-optimized-image').count(), 0);
+  const exhibits = page.locator('article figure img, article figcaption');
+  assert.ok(
+    await exhibits.evaluateAll(
+      (elements, column) =>
+        elements.every((element) => {
+          const { x, width } = element.getBoundingClientRect();
+          return x === column.x && width === column.width;
+        }),
+      text
+    ),
+    'Align both edges of exhibits and captions with the prose'
+  );
+  const download = await page
+    .locator('article > footer a[download]')
+    .boundingBox();
+  assert.ok(
+    download && download.x === text.x,
+    'Left-align the PDF link with the prose'
+  );
 }
 
 async function checkArticle(
   page: Page,
-  name: string,
-  slug: string
+  slug: keyof typeof insights
 ): Promise<void> {
+  const { name, title, sections, exhibits, notes } = insights[slug];
   await page.getByRole('heading', { name, level: 1, exact: true }).waitFor();
-  await page.getByRole('heading', { name: 'Reference architecture' }).waitFor();
+  await page.locator('article .footnotes').waitFor();
   const update = page.locator('article time');
   assert.match(
     (await update.getAttribute('datetime')) ?? '',
     /^\d{4}-\d{2}-\d{2}$/
   );
   assert.ok(await update.isVisible());
-  const diagram = page.locator('article figure img');
-  await diagram.scrollIntoViewIfNeeded();
-  await diagram.evaluate((image) => {
-    if (!(image instanceof HTMLImageElement)) {
-      throw new Error('Expected an architecture image');
-    }
-    return image.decode();
+  assert.equal(await page.locator('article h1 + p time').count(), 1);
+  assert.equal(await page.locator('article nav').count(), 0);
+  assert.equal(
+    await page.getByText('On this page', { exact: true }).count(),
+    0
+  );
+  const progress = page.getByRole('progressbar', { name: 'Reading progress' });
+  await progress.waitFor();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
   });
-  assert.equal(await page.locator('article .article-prose h2').count(), 5);
+  for (const position of [0, 0.5, 1, 0]) {
+    await page.evaluate((fraction) => {
+      const root = document.documentElement;
+      scrollTo({
+        top: (root.scrollHeight - root.clientHeight) * fraction,
+        behavior: 'instant',
+      });
+    }, position);
+    await page.waitForFunction((fraction) => {
+      const bar = document.querySelector('article progress');
+      return (
+        bar instanceof HTMLProgressElement &&
+        Math.abs(bar.position - fraction) < 0.001
+      );
+    }, position);
+    assert.ok(
+      await progress.evaluate((bar) => {
+        const bounds = bar.getBoundingClientRect();
+        return (
+          bounds.top === 0 &&
+          bounds.left === 0 &&
+          bounds.width === document.documentElement.clientWidth &&
+          bounds.height > 0
+        );
+      })
+    );
+  }
+  const subheading = page.locator('article > app-article-prose h3[id]').first();
+  const target = await subheading.getAttribute('id');
+  assert.ok(target);
+  await page.goto('/insights/' + slug + '#' + target);
+  await page.waitForFunction(
+    (id) =>
+      location.hash === '#' + id &&
+      Math.abs(
+        (document.getElementById(id)?.getBoundingClientRect().top ?? 0) - 80
+      ) < 2,
+    target
+  );
+  const sizes = await page.evaluate(() =>
+    [
+      'article h1',
+      'article .article-prose h2',
+      'article .article-prose h3',
+      'article .article-prose p',
+    ].map((selector) => {
+      const element = document.querySelector(selector);
+      if (!element) {
+        throw new Error('Missing article element: ' + selector);
+      }
+      return parseFloat(getComputedStyle(element).fontSize);
+    })
+  );
+  assert.ok(sizes[0] > sizes[1] && sizes[1] > sizes[2] && sizes[2] > sizes[3]);
+  const diagrams = page.locator('article figure img');
+  assert.equal(await diagrams.count(), exhibits);
+  assert.equal(
+    await page
+      .locator('article > app-article-prose .article-prose > h2')
+      .count(),
+    sections
+  );
+  assert.equal(await page.locator('article .footnotes li').count(), notes);
+  for (const [index, diagram] of (await diagrams.all()).entries()) {
+    await diagram.scrollIntoViewIfNeeded();
+    const valid = await diagram.evaluate(async (image) => {
+      if (!(image instanceof HTMLImageElement)) {
+        return false;
+      }
+      await image.decode();
+      const { width, height } = image.getBoundingClientRect();
+      return (
+        image.alt.length > 0 &&
+        width > 0 &&
+        Math.abs((width * image.naturalHeight) / image.naturalWidth - height) <
+          1 &&
+        image.currentSrc.endsWith('-mobile.svg') ===
+          matchMedia('(max-width:820px)').matches
+      );
+    });
+    assert.ok(valid, slug + ' exhibit ' + (index + 1));
+    assert.ok(
+      (
+        await page.locator('article figure figcaption').nth(index).innerText()
+      ).startsWith('Exhibit ' + (index + 1) + '. ')
+    );
+  }
+  const enlarge = page.locator('article figure button').first();
+  await enlarge.press('Enter');
+  const viewer = page.getByRole('dialog', { name: 'Exhibit 1', exact: true });
+  await viewer.locator('img').evaluate(async (image) => {
+    if (!(image instanceof HTMLImageElement)) {
+      throw new Error('Expected a full-size exhibit');
+    }
+    await image.decode();
+  });
+  await page.keyboard.press('Escape');
+  await viewer.waitFor({ state: 'hidden' });
+  assert.ok(
+    await enlarge.evaluate((button) => button === document.activeElement)
+  );
+  if (slug === 'ai-customer-service') {
+    assert.equal(await page.locator('#model tbody tr').count(), 4);
+    await page.getByRole('radio', { name: '40%' }).check();
+    await page
+      .locator('app-support-model dl')
+      .filter({ hasText: '155,472' })
+      .waitFor();
+    assert.ok(
+      (await page.locator('app-support-model dl').innerText()).includes(
+        '$13.38'
+      )
+    );
+    await page.getByText('Methods and assumptions', { exact: true }).click();
+    await page
+      .getByRole('heading', { name: 'What if the rota does not change?' })
+      .waitFor();
+  }
+  if (slug === 'google-cloud-compute-platform') {
+    const result = page.locator('app-cloud-cost [role=status]');
+    assert.deepEqual(await result.locator('strong').allTextContents(), [
+      '$7.19',
+      '$11.34',
+    ]);
+    const machines = page.getByLabel('VMs running continuously');
+    await machines.fill('2');
+    await result.filter({ hasText: '20.32 million' }).waitFor();
+    await machines.fill('0');
+    await result.filter({ hasText: 'must be between' }).waitFor();
+    await page.getByRole('button', { name: 'Reset', exact: true }).click();
+    await result.filter({ hasText: '11.75 million' }).waitFor();
+    assert.equal(await machines.inputValue(), '1');
+    await page
+      .getByText('Assumptions and calculation', { exact: true })
+      .click();
+    await page.locator('app-cloud-cost details a').first().waitFor();
+  }
   const toggle = page.getByRole('button', { name: 'Toggle navigation menu' });
   assert.ok(await toggle.isVisible(), page.url());
   assert.equal(
-    await page
-      .locator('article header, article nav, article a[href="/insights"]')
-      .count(),
+    await page.locator('article header, article a[href="/insights"]').count(),
     0
   );
   assert.equal(
@@ -229,24 +463,20 @@ async function checkArticle(
     1
   );
   await checkBlackBackground(page);
-  await checkReadingColumn(page);
+  await checkReadingColumn(page, 'insight');
   assert.equal(await page.locator('.cards-viewport').count(), 0);
-  assert.equal(await page.title(), name + ' | DOGITECT');
+  assert.equal(await page.title(), title);
   assert.equal(
     await page.locator('link[rel="canonical"]').getAttribute('href'),
     'https://dogitect.com/insights/' + slug
   );
   const download = page.getByRole('link', { name: 'Download PDF — ' + name });
-  const button = await download.boundingBox();
-  const heading = await page.locator('article h1').boundingBox();
-  assert.ok(
-    button && heading && button.x === heading.x,
-    'Left-align the PDF link with the article'
-  );
+  const downloadUrl = new URL((await download.getAttribute('href')) ?? '');
   assert.equal(
-    await download.getAttribute('href'),
+    downloadUrl.origin + downloadUrl.pathname,
     'https://assets.dogitect.com/solutions/' + slug + '.pdf'
   );
+  assert.match(downloadUrl.search, /^\?v=[a-f0-9]{64}$/);
   await checkPage(page);
 }
 
@@ -665,7 +895,7 @@ async function verify(page: Page): Promise<void> {
   await page.getByText('Cloudflare Observability', { exact: true }).waitFor();
   await page.getByText(/Google Analytics helps/).waitFor();
   await checkBlackBackground(page);
-  await checkReadingColumn(page);
+  await checkReadingColumn(page, 'privacy');
   await checkPage(page);
   await checkContact(page);
   assert.equal(attempts, 2);

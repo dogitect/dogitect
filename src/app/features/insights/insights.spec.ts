@@ -133,7 +133,7 @@ describe('Insights', () => {
       {
         slug: 'first',
         title: 'First',
-        subtitle: 'First insight',
+        subtitle: 'A short introduction',
         description: 'First insight description',
         imagePath: 'images/solutions/ai-work-agent.avif',
       },
@@ -142,12 +142,16 @@ describe('Insights', () => {
 
     const host = fixture.nativeElement as HTMLElement;
     expect(host.querySelector('.insight-slide')).toBeTruthy();
+    expect(host.textContent).toContain('A short introduction');
+    expect(host.textContent).not.toContain('First insight description');
     reducedMotionQuery.dispatchEvent(
       Object.assign(new Event('change'), { matches: true })
     );
     await fixture.whenStable();
 
     expect(host.querySelector('.insight-slide')).toBeNull();
+    expect(host.textContent).toContain('A short introduction');
+    expect(host.textContent).toContain('First insight description');
     expect(host.querySelector('#insight-first a')?.getAttribute('href')).toBe(
       '/insights/first'
     );

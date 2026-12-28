@@ -2,7 +2,7 @@
 
 /** @fileoverview Markdown parsing and HTML sanitization for Insights. */
 
-import type { Root, RootContent } from 'mdast';
+import type { Root } from 'mdast';
 import rehypeSanitize, { defaultSchema, type Options } from 'rehype-sanitize';
 import rehypeStringify from 'rehype-stringify';
 import remarkGfm from 'remark-gfm';
@@ -30,6 +30,8 @@ const sanitizeSchema: Options = {
   ),
 };
 
+const markdown = unified().use(remarkParse).use(remarkGfm);
+
 const htmlProcessor = unified()
   .use(remarkRehype)
   .use(rehypeSanitize, sanitizeSchema)
@@ -46,11 +48,17 @@ export function parseMarkdown(
   }
 
   const data = parseFrontmatter(filename, match[1], keys);
-  const tree = unified()
-    .use(remarkParse)
-    .use(remarkGfm)
-    .parse(source.slice(match[0].length));
+  const tree = markdown.parse(source.slice(match[0].length));
   return { data, tree };
+}
+
+/** Supplementary methods use the same Markdown and sanitisation as the article. */
+export async function renderMethods(source: string): Promise<string> {
+  const [html] = await renderProse(markdown.parse(source), new Set());
+  if (!html) {
+    throw new Error('Missing exhibit methods');
+  }
+  return html;
 }
 
 function parseFrontmatter(
@@ -109,6 +117,9 @@ function unquote(value: string): string {
   if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) {
     return trimmed.slice(1, -1);
   }
+  if (trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2) {
+    return trimmed.slice(1, -1).replaceAll("''", "'");
+  }
   return trimmed;
 }
 
@@ -138,12 +149,30 @@ export function requireText(
   return value.trim();
 }
 
-/** Converts prose nodes to sanitized HTML, keeping media out of innerHTML. */
-export async function renderHtml(nodes: RootContent[]): Promise<string> {
-  if (nodes.length === 0) {
-    return '';
+/** Resolve GFM notes once, then split the sanitised tree at standalone media. */
+export async function renderProse(
+  tree: Root,
+  mediaOffsets: ReadonlySet<number>
+): Promise<string[]> {
+  const html = await htmlProcessor.run(tree);
+  const parts: string[] = [];
+  let start = 0;
+  function emit(end: number): void {
+    const children = html.children.slice(start, end);
+    parts.push(
+      String(htmlProcessor.stringify({ type: 'root', children })).trim()
+    );
+    start = end + 1;
   }
-  const root: Root = { type: 'root', children: nodes };
-  const transformed = await htmlProcessor.run(root);
-  return String(htmlProcessor.stringify(transformed)).trim();
+  for (const [index, node] of html.children.entries()) {
+    const offset = node.position?.start.offset;
+    if (offset !== undefined && mediaOffsets.has(offset)) {
+      emit(index);
+    }
+  }
+  if (parts.length !== mediaOffsets.size) {
+    throw new Error('Could not place every article figure');
+  }
+  emit(html.children.length);
+  return parts;
 }

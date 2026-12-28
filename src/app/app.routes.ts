@@ -2,15 +2,16 @@
 
 /** @fileoverview Lazy route definitions. */
 
+import { inject } from '@angular/core';
 import type { Routes, ResolveFn } from '@angular/router';
-import { staticMeta, pageTitle, STATIC_PAGES } from '../shared/seo';
+import { staticMeta, detailMeta, STATIC_PAGES } from '../shared/seo';
+import { SITE_DATA } from './core/site-data';
 
-// Use a readable title while the selected article loads.
+// Fragment navigation reuses the article but reapplies the router title.
 const detailTitle: ResolveFn<string> = (route) => {
-  const slug = route.paramMap.get('slug') ?? '';
-  return pageTitle(
-    slug.charAt(0).toUpperCase() + slug.slice(1).replace(/-/g, ' ')
-  );
+  const slug = route.paramMap.get('slug');
+  const article = inject(SITE_DATA).insights.find((item) => item.slug === slug);
+  return article ? detailMeta(article).title : staticMeta('notFound').title;
 };
 
 /** Lazy page routes with the home layout owned by the application shell. */

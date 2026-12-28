@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="472" viewBox="0 0 800 472" role="img" aria-labelledby="e2title e2desc"><title id="e2title">Opposite shifts in ratings disappear in the average</title><desc id="e2desc">Estimated effects on customer ratings in the Taobao experiment were minus 0.412 points for eligible chats, plus 0.091 for ineligible chats and plus 0.055 overall. The overall interval includes zero.</desc><rect width="800" height="472" fill="#fff"/>
+<g id="heading">
+<path d="M16 3 L784 3" stroke="#174EA6" stroke-width="3" stroke-dasharray="none" fill="none"/>
+<text x="16" y="28" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#174EA6" text-anchor="start" letter-spacing="0.95">EXHIBIT  02</text>
+<text x="784" y="28" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#586678" text-anchor="end" letter-spacing="0.85">CUSTOMER SERVICE</text>
+<text x="16" y="65.1" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="600" fill="#161D27" text-anchor="start" letter-spacing="0">Opposite shifts in ratings disappear in the average</text>
+<text x="16" y="95.6" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#586678" text-anchor="start" letter-spacing="0">Estimated change in customer rating, in points on a 1–5 scale</text>
+</g>
+<path d="M257.778 136 L257.778 334" stroke="#DFE4E9" stroke-width="1" stroke-dasharray="none" fill="none"/>
+<text x="257.778" y="352" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#586678" text-anchor="middle" letter-spacing="0">−0.6</text>
+<path d="M361.333 136 L361.333 334" stroke="#DFE4E9" stroke-width="1" stroke-dasharray="none" fill="none"/>
+<text x="361.333" y="352" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#586678" text-anchor="middle" letter-spacing="0">−0.4</text>
+<path d="M464.889 136 L464.889 334" stroke="#DFE4E9" stroke-width="1" stroke-dasharray="none" fill="none"/>
+<text x="464.889" y="352" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#586678" text-anchor="middle" letter-spacing="0">−0.2</text>
+<path d="M568.444 136 L568.444 334" stroke="#586678" stroke-width="1.5" stroke-dasharray="none" fill="none"/>
+<text x="568.444" y="352" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#586678" text-anchor="middle" letter-spacing="0">0</text>
+<path d="M672 136 L672 334" stroke="#DFE4E9" stroke-width="1" stroke-dasharray="none" fill="none"/>
+<text x="672" y="352" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#586678" text-anchor="middle" letter-spacing="0">+0.2</text>
+<text x="16" y="174" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="500" fill="#161D27" text-anchor="start" letter-spacing="0">Eligible chats</text>
+<text x="784" y="174" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="600" fill="#174EA6" text-anchor="end" letter-spacing="0">−0.412</text>
+<path d="M239.428 169 L470.812 169" stroke="#174EA6" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<path d="M239.428 163 L239.428 175" stroke="#174EA6" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<path d="M470.812 163 L470.812 175" stroke="#174EA6" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<circle cx="355.12" cy="169" r="6.5" fill="#174EA6"/>
+<text x="16" y="240" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="500" fill="#161D27" text-anchor="start" letter-spacing="0">Ineligible chats</text>
+<text x="784" y="240" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="600" fill="#174EA6" text-anchor="end" letter-spacing="0">+0.091</text>
+<path d="M582.072 235 L649.052 235" stroke="#174EA6" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<path d="M582.072 229 L582.072 241" stroke="#174EA6" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<path d="M649.052 229 L649.052 241" stroke="#174EA6" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<circle cx="615.562" cy="235" r="6.5" fill="#174EA6"/>
+<text x="16" y="306" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="500" fill="#161D27" text-anchor="start" letter-spacing="0">All chats</text>
+<text x="784" y="306" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="600" fill="#586678" text-anchor="end" letter-spacing="0">+0.055</text>
+<path d="M563.432 301 L630.412 301" stroke="#586678" stroke-width="2.5" stroke-dasharray="none" fill="none"/>
+<path d="M563.432 295 L563.432 307" stroke="#586678" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<path d="M630.412 295 L630.412 307" stroke="#586678" stroke-width="2" stroke-dasharray="none" fill="none"/>
+<circle cx="596.922" cy="301" r="6.5" fill="#586678"/>
+<text x="16" y="383.6" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="500" fill="#384555" text-anchor="start" letter-spacing="0">Bars show approximate 95% confidence intervals. Only the interval for all chats crosses zero.</text>
+<g id="source">
+<path d="M16 411.6 L784 411.6" stroke="#C6CDD6" stroke-width="1" stroke-dasharray="none" fill="none"/>
+<text x="16" y="435.16" font-family="Inter, Arial, sans-serif" font-size="13.6" font-weight="400" fill="#586678" text-anchor="start" letter-spacing="0">Source [4] Wang et al., Tables 2–4. Taobao, August 2024. Ratings on 115,243 of 680,676 chats. Worker-day</text>
+<text x="16" y="454.16" font-family="Inter, Arial, sans-serif" font-size="13.6" font-weight="400" fill="#586678" text-anchor="start" letter-spacing="0">estimates ± 1.96 times the reported clustered standard error. Voluntary ratings, short intervention, preprint.</text>
+</g>
+</svg>

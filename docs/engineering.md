@@ -71,10 +71,13 @@ so the build can run without a Google Fonts connection.
 Set the order of Insights in [insights.json](../content/insights/insights.json).
 Each folder contains an [article.md](../content/insights/ai-work-agent/article.md).
 The build excludes `draft: true` entries from public output. Keep the existing
-`images/solutions/` keys for the cover photographs.
+`images/solutions/` keys for the cover artwork.
 The folder name sets the URL. Set `title`, `subtitle`, `description`, `imageAlt`
 and `updated` in the front matter. Set `updated` to the date of the last
-content change in `YYYY-MM-DD` format. The index loads only the summaries.
+content change in `YYYY-MM-DD` format. Use `author` for the byline and
+`seoTitle` for a supplied search title. For a dedicated social preview, supply
+`ogDescription` and a 1200 × 630 `social.jpg` beside the Markdown. Set `ogTitle`
+only if it differs from the headline. The index loads only the summaries.
 
 Write the introduction in Markdown and start sections with `##`. For an
 architecture diagram, use a fenced `mermaid` block with a short text alternative
@@ -82,10 +85,46 @@ after the language name. The build renders each diagram to a separate SVG
 alongside the generated article JSON. Run `bun run validate-content` to check
 the Markdown and diagrams, then rebuild to preview edits.
 
-Write the complete article in its Markdown file. Each article links directly
-to its PDF at `https://assets.dogitect.com/solutions/<slug>.pdf`. Keep these
-existing public asset keys independent of the site routes. PDFs are managed
-separately from the image sync and site build.
+For an original exhibit, put a standalone Markdown image such as
+`![Diagram description](exhibits/01.svg)` in the manuscript. Use consecutive
+two-digit numbers (`exhibit-01.svg` also works) and include the narrow drawing
+with the same filename under `exhibits/mobile/`. The two drawings can have
+different proportions. Use static, self-contained SVGs and include the Inter
+licence beside drawings with embedded Inter. An italic paragraph starting
+with `Exhibit 1.` supplies the caption. Otherwise the site uses the numbered
+text alternative. A matching `exhibits/01.md` adds an expandable methods
+section. The compiler resolves footnotes across the entire manuscript before
+it separates diagrams from sanitised prose.
+
+Use US dollars for all example prices, including chart labels and assumptions.
+Level-two and level-three headings keep stable fragment links, including
+duplicate headings across exhibits. The web article shows reading progress
+at the top of the viewport.
+
+### Insights PDF downloads
+
+The content build prints the same compiled article, figures, methods and notes
+as the web edition. The [print template](../scripts/insight-pdf.ts) runs offline
+in the installed Chrome with a temporary profile. Its [A4 stylesheet](../scripts/insight-pdf/print.css)
+uses a local copy of the Inter font embedded in the exhibits. The first print
+locates each level-two heading through its PDF link destination. The second
+prints those page numbers on the cover, counting the cover as page one.
+The build stops if a cover link is missing or a section moves between prints.
+
+Rebuild after editing a manuscript or exhibit, even if the date has not
+changed. `bun run start` includes drafts. `bun run build:dev` generates local
+downloads for published articles. Both use `.angular/site/solutions/` and
+ignore old proofs in `tmp/insights-pdf/`. Keep the preview on loopback.
+The article JSON includes the SHA-256 of the PDF, which versions the download
+URL. Check the article and click **Download PDF** to review the result.
+
+`bun run build` stages current public reports in `.angular/insight-pdfs/`,
+outside the Worker bundle. Production keeps the existing public keys at
+`https://assets.dogitect.com/solutions/<slug>.pdf`. Only an explicitly
+authorised release runs `bun run deploy`. It checks the staged reports against
+the production article data, synchronises the images and reports, then
+verifies the served PDF bytes and attachment headers before deploying the site.
+Running `bun run images:sync` alone still uploads images only.
 
 Keep source photographs outside the repository. Run
 `bun run images:format <source-directory>` to create AVIF masters in
@@ -146,5 +185,5 @@ and cropping visually against [the design guide](../DESIGN.md).
 
 Production serves masters from the asset origin and responsive variants from the
 Worker. For an authorized release, the existing deployment script builds the
-site, synchronizes published masters to R2 and verifies their URLs before
-deploying. Both image sync and deployment write to remote infrastructure.
+site, synchronizes published masters and reports to R2 and verifies their
+URLs before deploying. Both image sync and deployment write to remote infrastructure.

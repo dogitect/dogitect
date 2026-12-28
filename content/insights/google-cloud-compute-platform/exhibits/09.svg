@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d" width="1100" height="762" viewBox="0 0 1100 762"><title id="t">Exhibit 9. The queue accounts for half of this 24-second task</title><desc id="d">Durations add only for non-overlapping intervals on the path to completion. DOGITECT sequential trace. All spans are constructed for diagnosis. Illustrative scenario — not benchmark data.</desc><rect width="100%" height="100%" fill="white"/><g font-family="Inter, Arial, sans-serif">
+<path d="M31 3L1069 3" stroke="#174EA6" stroke-width="4" fill="none"/>
+<text x="31" y="40" font-size="18" font-weight="700" text-anchor="start" fill="#174EA6">EXHIBIT  09</text>
+<text x="1069" y="40" font-size="17" font-weight="500" text-anchor="end" fill="#586678">Trace analysis</text>
+<text x="31" y="88" font-size="34" font-weight="600" text-anchor="start" fill="#161D27">The queue accounts for half of this 24-second task</text>
+<text x="31" y="156" font-size="17" font-weight="600" text-anchor="start" fill="#586678">STAGE</text>
+<text x="273" y="156" font-size="17" font-weight="600" text-anchor="start" fill="#586678">ELAPSED SECONDS</text>
+<text x="688" y="156" font-size="17" font-weight="600" text-anchor="start" fill="#586678">WHERE TO LOOK FIRST</text>
+<text x="271" y="195" font-size="18" font-weight="500" text-anchor="middle" fill="#586678">0</text>
+<path d="M271 209L271 571" stroke="#DFE4E9" stroke-width="1" fill="none" stroke-dasharray="7 6"/>
+<text x="361" y="195" font-size="18" font-weight="500" text-anchor="middle" fill="#586678">6</text>
+<path d="M361 209L361 571" stroke="#DFE4E9" stroke-width="1" fill="none" stroke-dasharray="7 6"/>
+<text x="451" y="195" font-size="18" font-weight="500" text-anchor="middle" fill="#586678">12</text>
+<path d="M451 209L451 571" stroke="#DFE4E9" stroke-width="1" fill="none" stroke-dasharray="7 6"/>
+<text x="541" y="195" font-size="18" font-weight="500" text-anchor="middle" fill="#586678">18</text>
+<path d="M541 209L541 571" stroke="#DFE4E9" stroke-width="1" fill="none" stroke-dasharray="7 6"/>
+<text x="631" y="195" font-size="18" font-weight="500" text-anchor="middle" fill="#586678">24</text>
+<path d="M631 209L631 571" stroke="#DFE4E9" stroke-width="1" fill="none" stroke-dasharray="7 6"/>
+<path d="M31 262L1069 262" stroke="#DFE4E9" stroke-width="1.5" fill="none"/>
+<text x="31" y="238" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">Admission</text>
+<text x="245" y="238" font-size="18" font-weight="600" text-anchor="end" fill="#586678">1 s</text>
+<rect x="271" y="222" width="15" height="19" rx="0" fill="#586678" stroke="none" stroke-width="1.6"/>
+<text x="687" y="238" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Identity and policy calls</text>
+<path d="M31 324L1069 324" stroke="#DFE4E9" stroke-width="1.5" fill="none"/>
+<text x="31" y="300" font-size="19" font-weight="600" text-anchor="start" fill="#174EA6">Queue</text>
+<text x="245" y="300" font-size="18" font-weight="600" text-anchor="end" fill="#174EA6">12 s</text>
+<rect x="286" y="284" width="180" height="19" rx="0" fill="#174EA6" stroke="none" stroke-width="1.6"/>
+<text x="687" y="300" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Oldest task, quota and tenant share</text>
+<path d="M31 386L1069 386" stroke="#DFE4E9" stroke-width="1.5" fill="none"/>
+<text x="31" y="362" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">Retrieval</text>
+<text x="245" y="362" font-size="18" font-weight="600" text-anchor="end" fill="#586678">2 s</text>
+<rect x="466" y="346" width="30" height="19" rx="0" fill="#586678" stroke="none" stroke-width="1.6"/>
+<text x="687" y="362" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Index, object reads and cache misses</text>
+<path d="M31 448L1069 448" stroke="#DFE4E9" stroke-width="1.5" fill="none"/>
+<text x="31" y="424" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">First model token</text>
+<text x="245" y="424" font-size="18" font-weight="600" text-anchor="end" fill="#586678">3 s</text>
+<rect x="496" y="408" width="45" height="19" rx="0" fill="#586678" stroke="none" stroke-width="1.6"/>
+<text x="687" y="424" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Network, supplier wait and prompt work</text>
+<path d="M31 510L1069 510" stroke="#DFE4E9" stroke-width="1.5" fill="none"/>
+<text x="31" y="486" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">Generation</text>
+<text x="245" y="486" font-size="18" font-weight="600" text-anchor="end" fill="#586678">4 s</text>
+<rect x="541" y="470" width="60" height="19" rx="0" fill="#586678" stroke="none" stroke-width="1.6"/>
+<text x="687" y="486" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Output length and tokens per second</text>
+<path d="M31 572L1069 572" stroke="#DFE4E9" stroke-width="1.5" fill="none"/>
+<text x="31" y="548" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">Confirmation</text>
+<text x="245" y="548" font-size="18" font-weight="600" text-anchor="end" fill="#586678">2 s</text>
+<rect x="601" y="532" width="30" height="19" rx="0" fill="#586678" stroke="none" stroke-width="1.6"/>
+<text x="687" y="548" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Tool, commit and receipt delivery</text>
+<rect x="31" y="600" width="1038" height="65" rx="0" fill="#EAF1FB" stroke="none" stroke-width="1.6"/>
+<text x="48" y="640" font-size="20" font-weight="600" text-anchor="start" fill="#174EA6">If time fell by half</text>
+<text x="318" y="640" font-size="19" font-weight="400" text-anchor="start" fill="#384555">Cutting queue time saves six seconds. Cutting generation time saves two.</text>
+<path d="M31 685L1069 685" stroke="#DFE4E9" stroke-width="1.7" fill="none"/>
+<text x="31" y="714" font-size="17" font-weight="500" text-anchor="start" fill="#384555">Durations add only for non-overlapping intervals on the path to completion.</text>
+<text x="31" y="738" font-size="17" font-weight="400" text-anchor="start" fill="#586678">DOGITECT sequential trace. All spans are constructed for diagnosis. Illustrative scenario — not benchmark data.</text>
+</g></svg>

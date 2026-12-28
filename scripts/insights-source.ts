@@ -7,6 +7,7 @@
 
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import sharp from 'sharp';
 import { isContentSlug, type InsightCase } from '../src/shared/content';
 import { parseInsightMarkdown, type InsightDocument } from './insight-document';
 
@@ -70,7 +71,23 @@ export async function readInsightSource(
     const filename = join(slug, 'article.md');
     try {
       const source = await readFile(join(sourceDir, filename), 'utf8');
-      const document = await parseInsightMarkdown(slug, source);
+      const document = await parseInsightMarkdown(
+        slug,
+        source,
+        join(sourceDir, slug)
+      );
+      if (document.article.social) {
+        const crop = await sharp(
+          join(sourceDir, slug, 'social.jpg')
+        ).metadata();
+        if (
+          crop.format !== 'jpeg' ||
+          crop.width !== 1200 ||
+          crop.height !== 630
+        ) {
+          throw new Error('Expected a 1200 × 630 social.jpg');
+        }
+      }
       if (document.article.draft && !includeDrafts) {
         continue;
       }

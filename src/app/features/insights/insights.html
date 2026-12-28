@@ -25,6 +25,7 @@
         @let style = reading ? null : cardStyles()[i];
         @let inactive = !reading && i !== activeIndex();
         <article
+          lang="en-GB"
           [class]="reading ? 'reading-case' : 'insight-slide'"
           [attr.data-insight]="item.slug"
           [attr.id]="reading ? 'insight-' + item.slug : null"
@@ -42,7 +43,7 @@
           >
             <app-optimized-image
               [src]="item.imagePath"
-              [alt]="item.title"
+              [alt]="item.imageAlt ?? item.title"
               [priority]="i === 0"
               [loading]="!reading && isNearby(i) ? 'eager' : 'lazy'"
               [sizes]="reading ? 'min(56rem, 100vw)' : '100vw'"
@@ -53,7 +54,17 @@
           >
             <h2 class="insight-slide__title">{{ item.title }}</h2>
             <p class="insight-slide__subtitle">{{ item.subtitle }}</p>
-            <p class="insight-slide__description">{{ item.description }}</p>
+            @if (reading) {
+              <p class="insight-slide__description">{{ item.description }}</p>
+              @if (item.author && item.updated) {
+                <p class="insight-slide__byline">
+                  {{ item.author }} · Updated
+                  <time [attr.datetime]="item.updated">{{
+                    formatDate(item.updated)
+                  }}</time>
+                </p>
+              }
+            }
             <a
               class="insight-slide__action"
               [routerLink]="['/insights', item.slug]"

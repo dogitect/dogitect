@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d" width="400" height="1103" viewBox="0 0 400 1103"><title id="t">Exhibit 3. Where the app runs need not dictate who runs the model</title><desc id="d">A decision guide for the first production design. Reassess after observing actual demand. DOGITECT analysis of service constraints [2–4] and model availability [18].</desc><rect width="100%" height="100%" fill="white"/><g font-family="Inter, Arial, sans-serif">
+<path d="M16 3L384 3" stroke="#174EA6" stroke-width="4" fill="none"/>
+<text x="16" y="34" font-size="15" font-weight="700" text-anchor="start" fill="#174EA6">EXHIBIT  03</text>
+<text x="384" y="34" font-size="14" font-weight="500" text-anchor="end" fill="#586678">Deployment choices</text>
+<text x="16" y="70" font-size="25" font-weight="600" text-anchor="start" fill="#161D27">Where the app runs need not</text>
+<text x="16" y="100" font-size="25" font-weight="600" text-anchor="start" fill="#161D27">dictate who runs the model</text>
+<text x="16" y="146" font-size="16" font-weight="600" text-anchor="start" fill="#174EA6">01</text>
+<text x="54" y="146" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">Edge runtime</text>
+<text x="54" y="171" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Admission, small transformations and</text>
+<text x="54" y="195" font-size="18" font-weight="400" text-anchor="start" fill="#384555">streamed responses. Check</text>
+<text x="54" y="219" font-size="18" font-weight="400" text-anchor="start" fill="#384555">concurrent memory use and round</text>
+<text x="54" y="243" font-size="18" font-weight="400" text-anchor="start" fill="#384555">trips to the system of record.</text>
+<path d="M16 262L384 262" stroke="#DFE4E9" stroke-width="1.1" fill="none"/>
+<text x="16" y="291" font-size="16" font-weight="600" text-anchor="start" fill="#174EA6">02</text>
+<text x="54" y="291" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">Managed container</text>
+<text x="54" y="316" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Regional APIs, parsers and stateless</text>
+<text x="54" y="340" font-size="18" font-weight="400" text-anchor="start" fill="#384555">application services. Check request</text>
+<text x="54" y="364" font-size="18" font-weight="400" text-anchor="start" fill="#384555">timeout, cold starts and work</text>
+<text x="54" y="388" font-size="18" font-weight="400" text-anchor="start" fill="#384555">continuing after disconnection.</text>
+<path d="M16 407L384 407" stroke="#DFE4E9" stroke-width="1.1" fill="none"/>
+<text x="16" y="436" font-size="16" font-weight="600" text-anchor="start" fill="#174EA6">03</text>
+<text x="54" y="436" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">VM or GPU host</text>
+<text x="54" y="461" font-size="18" font-weight="400" text-anchor="start" fill="#384555">A pinned driver, a warm model or a</text>
+<text x="54" y="485" font-size="18" font-weight="400" text-anchor="start" fill="#384555">predictable continuous job. Check</text>
+<text x="54" y="509" font-size="18" font-weight="400" text-anchor="start" fill="#384555">replacement time, idle cost and</text>
+<text x="54" y="533" font-size="18" font-weight="400" text-anchor="start" fill="#384555">capacity during upgrades.</text>
+<path d="M16 552L384 552" stroke="#DFE4E9" stroke-width="1.1" fill="none"/>
+<text x="16" y="581" font-size="16" font-weight="600" text-anchor="start" fill="#174EA6">04</text>
+<text x="54" y="581" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">Managed Kubernetes</text>
+<text x="54" y="606" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Several workloads compete for</text>
+<text x="54" y="630" font-size="18" font-weight="400" text-anchor="start" fill="#384555">specialised nodes. Check placement,</text>
+<text x="54" y="654" font-size="18" font-weight="400" text-anchor="start" fill="#384555">quotas, draining and who owns the</text>
+<text x="54" y="678" font-size="18" font-weight="400" text-anchor="start" fill="#384555">scheduling policy.</text>
+<path d="M16 697L384 697" stroke="#DFE4E9" stroke-width="1.1" fill="none"/>
+<text x="16" y="726" font-size="16" font-weight="600" text-anchor="start" fill="#174EA6">05</text>
+<text x="54" y="726" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">Managed model API</text>
+<text x="54" y="751" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Variable demand with an approved</text>
+<text x="54" y="775" font-size="18" font-weight="400" text-anchor="start" fill="#384555">processing route. Check version</text>
+<text x="54" y="799" font-size="18" font-weight="400" text-anchor="start" fill="#384555">changes, refusal behaviour, quotas</text>
+<text x="54" y="823" font-size="18" font-weight="400" text-anchor="start" fill="#384555">and tail latency.</text>
+<path d="M16 842L384 842" stroke="#DFE4E9" stroke-width="1.1" fill="none"/>
+<text x="16" y="871" font-size="16" font-weight="600" text-anchor="start" fill="#174EA6">06</text>
+<text x="54" y="871" font-size="19" font-weight="600" text-anchor="start" fill="#161D27">Private or hybrid model</text>
+<text x="54" y="896" font-size="18" font-weight="400" text-anchor="start" fill="#384555">Control over weights or different</text>
+<text x="54" y="920" font-size="18" font-weight="400" text-anchor="start" fill="#384555">processing rules by data class. Check</text>
+<text x="54" y="944" font-size="18" font-weight="400" text-anchor="start" fill="#384555">quality after a route change and who</text>
+<text x="54" y="968" font-size="18" font-weight="400" text-anchor="start" fill="#384555">maintains each runtime.</text>
+<path d="M16 995L384 995" stroke="#DFE4E9" stroke-width="1.7" fill="none"/>
+<text x="16" y="1019" font-size="15" font-weight="500" text-anchor="start" fill="#384555">A decision guide for the first production design.</text>
+<text x="16" y="1040" font-size="15" font-weight="500" text-anchor="start" fill="#384555">Reassess after observing actual demand.</text>
+<text x="16" y="1061" font-size="15" font-weight="400" text-anchor="start" fill="#586678">DOGITECT analysis of service constraints [2–4]</text>
+<text x="16" y="1082" font-size="15" font-weight="400" text-anchor="start" fill="#586678">and model availability [18].</text>
+</g></svg>

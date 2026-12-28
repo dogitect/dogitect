@@ -3,6 +3,7 @@
 /** @fileoverview Checks Worker document routing against the production build. */
 
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import sharp from 'sharp';
 import projects from '../content/projects/projects.json';
@@ -56,8 +57,12 @@ async function document(path: string, status: number): Promise<string> {
   }
   const image = html.match(/property="og:image" content="([^"]+)"/)?.[1];
   assert.ok(image, path);
+  const url = new URL(image);
+  assert.ok([ORIGIN, ASSETS_ORIGIN].includes(url.origin), path);
   const { width, height } = (
-    await sharp(join('public', new URL(image).pathname)).metadata()
+    await sharp(
+      join(url.origin === ORIGIN ? DIST : 'public', url.pathname)
+    ).metadata()
   ).autoOrient;
   assert.ok(
     html.includes(`property="og:image:width" content="${width}"`),
@@ -98,8 +103,9 @@ assert.ok(
   compressedBytes <= 115_000,
   'Initial JavaScript and CSS exceed 115 kB gzipped'
 );
-const { cases, errors } = await readInsightSource();
+const { cases, articles, errors } = await readInsightSource();
 assert.deepEqual(errors, []);
+assert.doesNotMatch(home, /"localPdfs"/);
 const insightUrls = cases.map(({ slug }) => `${ORIGIN}/insights/${slug}`);
 const sitemap = await Bun.file(join(DIST, 'sitemap.xml')).text();
 assert.doesNotMatch(
@@ -179,7 +185,15 @@ for (const [i, insight] of cases.entries()) {
   const entry = list.itemListElement[i];
   assert.equal(entry.position, i + 1);
   assert.equal(entry.item.url, insightUrls[i]);
-  assert.equal(entry.item.creator.jobTitle, jobTitle);
+  assert.equal(entry.item.creator.name, insight.author ?? 'Leon Xia');
+  if (insight.author === 'DOGITECT Insights') {
+    assert.equal(entry.item.creator['@type'], 'Organization');
+    assert.equal(entry.item.creator.url, ORIGIN);
+  } else {
+    assert.equal(entry.item.creator['@type'], 'Person');
+    assert.equal(entry.item.creator.jobTitle, jobTitle);
+    assert.equal(entry.item.creator.url, ORIGIN + '/about');
+  }
   assert.equal(entry.item.name, insight.title);
   assert.equal(entry.item.description, insight.description);
 }
@@ -212,17 +226,37 @@ for (const candidate of responsiveHero.split(', ')) {
 }
 assert.ok(responsiveHero.includes(`${ASSETS_ORIGIN}/images/bg.avif `));
 
-for (const insight of cases) {
+for (const [i, insight] of cases.entries()) {
   const path = `/insights/${insight.slug}`;
   const html = await document(path, 200);
-  assert.ok(html.includes(`<title>${insight.title} | DOGITECT</title>`), path);
+  const title = insight.seoTitle ?? insight.title + ' | DOGITECT';
+  assert.ok(html.includes('<title>' + title + '</title>'), path);
   assert.ok(html.includes(`rel="canonical" href="${ORIGIN}${path}"`), path);
+  const image = insight.social
+    ? ORIGIN + '/content/insights/' + insight.slug + '/social.jpg'
+    : ASSETS_ORIGIN + '/' + insight.imagePath;
+  assert.ok(html.includes('property="og:image" content="' + image + '"'), path);
   assert.ok(
     html.includes(
-      `property="og:image" content="${ASSETS_ORIGIN}/${insight.imagePath}"`
+      'property="og:title" content="' + (insight.social?.title ?? title) + '"'
     ),
     path
   );
+  assert.ok(
+    html.includes(
+      'property="og:description" content="' +
+        (insight.social?.description ?? insight.description) +
+        '"'
+    ),
+    path
+  );
+  assert.ok(
+    html.includes(
+      'name="author" content="' + (insight.author ?? 'Leon Xia') + '"'
+    ),
+    path
+  );
+  assert.ok(html.includes('property="og:locale" content="en_GB"'), path);
   assert.ok(await Bun.file(join('public', insight.imagePath)).exists());
   const article: unknown = await Bun.file(
     join(DIST, 'content/insights', insight.slug, 'article.json')
@@ -230,6 +264,16 @@ for (const insight of cases) {
   assert.ok(isInsightFile(article, insight.slug), path);
   assert.equal(article.title, insight.title);
   assert.equal(article.imagePath, insight.imagePath);
+  const pdf = await Bun.file(
+    `.angular/insight-pdfs/${insight.slug}.pdf`
+  ).bytes();
+  assert.equal(Buffer.from(pdf.subarray(0, 5)).toString(), '%PDF-');
+  assert.equal(
+    createHash('sha256').update(pdf).digest('hex'),
+    article.pdfSha256
+  );
+  assert.ok(!('sections' in article));
+  assert.deepEqual(article.blocks, articles[i].article.blocks);
   const metadata = schemaBlocks(html)
     .map((text) => JSON.parse(text))
     .find((item) => item['@type'] === 'Article');
@@ -239,8 +283,15 @@ for (const insight of cases) {
   assert.ok(!html.includes('id="hero-lcp"'));
   assert.notEqual(metadata.isAccessibleForFree, false);
   assert.ok(article.blocks.some((block) => block.type === 'html'));
-  assert.doesNotMatch(JSON.stringify(article), /\.pdf\b/i);
-  assert.equal(metadata.author.url, ORIGIN + '/about');
+  // References may legitimately cite public PDF reports. No local or release
+  // attachment belongs in the article data.
+  assert.doesNotMatch(
+    JSON.stringify(article),
+    /\/solutions\/[^"]+\.pdf|data:application\/pdf|"pdf"\s*:/i
+  );
+  assert.deepEqual(metadata.author, list.itemListElement[i].item.creator);
+  assert.equal(metadata.inLanguage, 'en-GB');
+  assert.equal(metadata.image, image);
   assert.ok(
     html.includes(
       'property="article:modified_time" content="' + article.updated + '"'
@@ -257,7 +308,22 @@ for (const insight of cases) {
     )
   );
   for (const [index, block] of article.blocks.entries()) {
-    if (block.type === 'mermaid') {
+    if (block.type === 'exhibit') {
+      const base = join(
+        DIST,
+        'content/insights',
+        insight.slug,
+        'diagram-' + index
+      );
+      assert.equal(
+        await Bun.file(base + '.svg').text(),
+        articles[i].diagrams.get(index)
+      );
+      assert.equal(
+        await Bun.file(base + '-mobile.svg').text(),
+        articles[i].mobileDiagrams.get(index)
+      );
+    } else if (block.type === 'mermaid') {
       const file = join(
         DIST,
         'content/insights',
@@ -299,6 +365,15 @@ for (const project of projects) {
   assert.ok(Array.from(new Bun.Glob(variants).scanSync(DIST)).length > 0);
 }
 for (const draft of sources.filter((post) => post.draft)) {
+  assert.ok(
+    !(await Bun.file(`.angular/insight-pdfs/${draft.slug}.pdf`).exists())
+  );
+  assert.deepEqual(
+    Array.from(
+      new Bun.Glob('content/insights/' + draft.slug + '/**').scanSync(DIST)
+    ),
+    []
+  );
   assert.ok(!uploads.includes(draft.imagePath));
   assert.ok(
     !home.includes(draft.slug) &&
