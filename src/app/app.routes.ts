@@ -97,6 +97,11 @@ export const routes: Routes = [
     title: staticMeta('privacy').title,
   },
   {
+    path: STATIC_PAGES.bot.path.slice(1),
+    loadComponent: () => import('./features/bot/bot').then((m) => m.Bot),
+    title: staticMeta('bot').title,
+  },
+  {
     path: '**',
     loadComponent: () =>
       import('./features/not-found/not-found').then((m) => m.NotFound),

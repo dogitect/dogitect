@@ -44,7 +44,11 @@
     user-select: none;
     -webkit-user-select: none;
     padding: var(--space-sm) var(--space-xs);
-    background-color: rgb(0 0 0 / 82%);
+    background-color: color-mix(
+      in srgb,
+      var(--color-background) 82%,
+      transparent
+    );
     font-size: var(--font-size-sm);
     color: var(--color-on-surface-variant);
     letter-spacing: 0.05em;

@@ -48,6 +48,7 @@ async function checkPage(page: Page): Promise<void> {
     page.url()
   );
   assert.equal(await page.locator('a[href="/privacy"]').count(), 0);
+  assert.equal(await page.locator('a[href="/bot"]').count(), 0);
   await page.evaluate(axe.source);
   const violations = await page.evaluate(async () => {
     const results = await axe.run(document);
@@ -398,7 +399,7 @@ async function checkBlackBackground(page: Page): Promise<void> {
 
 async function checkReadingColumn(
   page: Page,
-  view: 'insight' | 'privacy' | 'blog'
+  view: 'insight' | 'privacy' | 'bot' | 'blog'
 ): Promise<void> {
   const title = await page.locator('article h1').boundingBox();
   const text = await page
@@ -867,6 +868,44 @@ async function checkProjects(page: Page): Promise<void> {
   await page.setViewportSize(MOBILE);
 }
 
+async function checkBot(page: Page): Promise<void> {
+  for (const mobile of [false, true]) {
+    await page.setViewportSize(
+      mobile ? { width: 320, height: 568 } : { width: 1366, height: 860 }
+    );
+    await page.emulateMedia({ colorScheme: mobile ? 'dark' : 'light' });
+    const response = mobile ? await page.reload() : await page.goto('/bot');
+    assert.equal(response?.status(), 200);
+    assert.equal(response?.request().redirectedFrom(), null);
+    await page
+      .getByRole('heading', { name: 'DOGITECTBot', level: 1 })
+      .waitFor();
+    assert.equal(await page.title(), 'DOGITECTBot | DOGITECT');
+    assert.equal(
+      await page.locator('link[rel="canonical"]').getAttribute('href'),
+      'https://dogitect.com/bot'
+    );
+    assert.equal(
+      await page
+        .locator('body')
+        .evaluate((body) => getComputedStyle(body).backgroundColor),
+      'rgb(255, 255, 255)'
+    );
+    assert.equal(
+      await page.locator('app-hero-background, article img').count(),
+      0
+    );
+    assert.deepEqual(await page.locator('article code').allTextContents(), [
+      'DOGITECTBot/1.0 (+https://dogitect.com/bot)',
+      'robots.txt',
+    ]);
+    const email = page.getByRole('link', { name: 'admin@dogitect.com' });
+    assert.equal(await email.getAttribute('href'), 'mailto:admin@dogitect.com');
+    await checkReadingColumn(page, 'bot');
+    await checkPage(page);
+  }
+}
+
 async function checkContact(page: Page): Promise<void> {
   await navigate(page, 'Contact');
   const submit = page.getByRole('button', { name: 'Send', exact: true });
@@ -1046,7 +1085,10 @@ async function verify(page: Page): Promise<void> {
   await checkBlackBackground(page);
   await checkReadingColumn(page, 'privacy');
   await checkPage(page);
+  await checkBot(page);
   await checkContact(page);
+  await checkBlackBackground(page);
+  await page.emulateMedia({ colorScheme: null });
   assert.equal(attempts, 2);
   for (const path of RETIRED_PATHS) {
     const response = await page.goto(path);

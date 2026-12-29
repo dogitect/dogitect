@@ -35,6 +35,7 @@ type StaticPageKey =
   | 'about'
   | 'contact'
   | 'privacy'
+  | 'bot'
   | 'contactThanks';
 
 /** Shared paths and document copy for routes without a content slug. */
@@ -89,6 +90,13 @@ export const STATIC_PAGES: Readonly<Record<StaticPageKey, StaticPage>> = {
     description:
       'How DOGITECT measures page visits, monitors site performance and handles contact messages.',
     keywords: ['DOGITECT', 'privacy', 'analytics'],
+  },
+  bot: {
+    path: '/bot',
+    title: 'DOGITECTBot',
+    description:
+      'How to identify user-initiated requests from DOGITECT products and who to contact about site access.',
+    keywords: ['DOGITECTBot', 'HTTP User-Agent'],
   },
   contactThanks: {
     path: CONTACT_THANKS_PATH,
@@ -162,7 +170,9 @@ export function staticMeta(
     description: page.description,
     canonicalPath: page.path,
     keywords: page.keywords,
-    ...((key === 'contactThanks' || key === 'privacy') && NO_INDEX),
+    ...((key === 'contactThanks' || key === 'privacy' || key === 'bot') &&
+      NO_INDEX),
+    ...(key === 'bot' && { locale: 'en_GB' as const }),
     ...(key === 'insights' &&
       published.length > 0 && { schema: articleListSchema(page, published) }),
     breadcrumbs: [
@@ -319,6 +329,7 @@ export function metaTags(
   meta: DocumentMeta,
   sizes: Readonly<Record<string, ImageSize>>
 ): readonly ['name' | 'property', string, string | undefined][] {
+  const light = meta.canonicalPath === STATIC_PAGES.bot.path;
   const image = meta.ogImage ?? ogImageUrl(SOCIAL_PREVIEW_PATH);
   const size = sizes[image];
   const alt =
@@ -327,6 +338,8 @@ export function metaTags(
       ? meta.title
       : 'A hiker with a backpack and wooden staff overlooks a mountain lake.');
   return [
+    ['name', 'color-scheme', light ? 'light' : 'dark'],
+    ['name', 'theme-color', light ? '#ffffff' : '#000000'],
     ['name', 'author', meta.author ?? CREATOR.name],
     ['name', 'description', meta.description],
     [

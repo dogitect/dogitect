@@ -64,9 +64,10 @@ keeps the [public domain outline](https://commons.wikimedia.org/wiki/File:Willia
 and animates only the mask. When adjusting timing, let the last stroke finish
 before the curtains part.
 
-Keep `/privacy` accessible by direct URL. Exclude it from navigation, links and
-the sitemap and serve it with `noindex`. Keep the notice in sync with analytics,
-request logging and contact form processing.
+Keep `/privacy` and `/bot` accessible by direct URL. Exclude both from navigation,
+links and the sitemap and serve them with `noindex`. Keep the privacy notice in
+sync with analytics, request logging and contact form processing. Only `/bot`
+uses a light colour scheme. Check that the dark scheme returns on navigation.
 
 The browser loads Inter from Google Fonts. Keep the stylesheet and font origins in
 `public/_headers` and the Worker policy in sync. Angular font inlining is disabled
