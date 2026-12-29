@@ -16,14 +16,6 @@ colors:
     text: '#f0f6fc'
     link: '#4493f8'
     muted: '#9198a1'
-  bot:
-    background: '#ffffff'
-    primary: '#1c1c1e'
-    surface: '#f5f5f7'
-    on-surface: '#323235'
-    muted: '#595960'
-    accent: '#1459a8'
-    accent-hover: '#0b4180'
 typography:
   hero:
     fontFamily: Inter
@@ -163,7 +155,7 @@ Give the work the foreground and leave the signature in the margin. The first im
 - **Interaction.** `accent` marks ordinary links, the global focus outline and selection. `accent-hover` is `--color-accent-variant`. The contact submit uses a white fill with black text. Use a brighter rule for field focus and a red rule for errors. Keep all rules 1px high and show field errors directly below the affected controls. Associate each error with its control for screen readers.
 - **Article body.** Rendered Markdown has a scoped palette for prose, underlined links, and notes. The `#3d444d` article rule marks quotes, footnotes, tables, and code blocks. Keep those roles inside `.article-prose`.
 
-The direct-access DOGITECTBot page uses the Privacy reading column with a fixed light palette, including its menu and footer. All other pages retain the dark palette.
+The direct-access DOGITECTBot page shares the Privacy reading column and the site’s dark palette.
 
 Shared colors live in `@src/styles/_theme.scss`. Article colors live in `@src/styles/_article.scss`.
 

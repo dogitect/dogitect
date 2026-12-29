@@ -66,8 +66,7 @@ before the curtains part.
 
 Keep `/privacy` and `/bot` accessible by direct URL. Exclude both from navigation,
 links and the sitemap and serve them with `noindex`. Keep the privacy notice in
-sync with analytics, request logging and contact form processing. Only `/bot`
-uses a light colour scheme. Check that the dark scheme returns on navigation.
+sync with analytics, request logging and contact form processing.
 
 The browser loads Inter from Google Fonts. Keep the stylesheet and font origins in
 `public/_headers` and the Worker policy in sync. Angular font inlining is disabled

@@ -5,7 +5,6 @@ import { Seo } from '../../core/seo';
 
 @Component({
   selector: 'app-bot',
-  styleUrl: './bot.scss',
   templateUrl: './bot.html',
 })
 export class Bot {

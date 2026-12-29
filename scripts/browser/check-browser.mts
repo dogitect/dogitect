@@ -885,12 +885,7 @@ async function checkBot(page: Page): Promise<void> {
       await page.locator('link[rel="canonical"]').getAttribute('href'),
       'https://dogitect.com/bot'
     );
-    assert.equal(
-      await page
-        .locator('body')
-        .evaluate((body) => getComputedStyle(body).backgroundColor),
-      'rgb(255, 255, 255)'
-    );
+    await checkBlackBackground(page);
     assert.equal(
       await page.locator('app-hero-background, article img').count(),
       0
