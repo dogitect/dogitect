@@ -129,6 +129,16 @@ assert.ok(privacy.includes('<title>Privacy | DOGITECT</title>'));
 assert.ok(privacy.includes('rel="canonical" href="' + ORIGIN + '/privacy"'));
 assert.match(privacy, /name="robots" content="noindex, nofollow"/);
 assert.ok(!sitemap.includes('/privacy'));
+assert.ok(!sitemap.includes('/bot'));
+for (const path of ['/bot', '/bot/']) {
+  const bot = await document(path, 200);
+  assert.ok(bot.includes('<title>DOGITECTBot | DOGITECT</title>'));
+  assert.ok(bot.includes(`rel="canonical" href="${ORIGIN}/bot"`));
+  assert.match(bot, /name="robots" content="noindex, nofollow"/);
+  assert.match(bot, /name="color-scheme" content="light"/);
+  assert.match(bot, /name="theme-color" content="#ffffff"/);
+  assert.doesNotMatch(bot, /id="hero-lcp"/);
+}
 for (const path of [
   '/solutions/attemor',
   '/solutions/hermit',
@@ -165,6 +175,7 @@ const navigation = schemas.find(
   (schema) => schema['@type'] === 'SiteNavigationElement'
 );
 assert.ok(!JSON.stringify(navigation).includes('/privacy'));
+assert.ok(!JSON.stringify(navigation).includes('/bot'));
 assert.equal(navigation.hasPart[1].name, 'Projects');
 assert.equal(navigation.hasPart[1].url, ORIGIN + '/projects');
 assert.equal(navigation.hasPart[2].name, 'Blog');

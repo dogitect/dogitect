@@ -61,3 +61,16 @@
   --color-glass-border: rgba(255, 255, 255, 0.2);
   --color-glass-border-hover: rgba(255, 255, 255, 0.3);
 }
+
+// The Worker and Angular set the same scheme before and after navigation.
+:root:has(meta[name="color-scheme"][content="light"]) {
+  color-scheme: only light;
+  --color-background: #ffffff;
+  --color-surface: #f5f5f7;
+  --color-on-background: #1c1c1e;
+  --color-on-surface: #323235;
+  --color-on-surface-variant: #595960;
+  --color-accent: #1459a8;
+  --color-accent-variant: #0b4180;
+  --color-overlay-heavy: #f5f5f7;
+}
