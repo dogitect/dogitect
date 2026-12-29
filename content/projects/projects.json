@@ -2,7 +2,7 @@
   {
     "title": "Arcus",
     "brandColor": "#4FBAC1",
-    "description": "Arcus gives solutions architects a visual workspace for designing AI and cloud systems. It helps them estimate running costs and prepare design reports for clients and engineering teams.",
+    "description": "Arcus helps architects turn a brief into an editable diagram of an AI or cloud system. They can review AI suggestions, trace how data moves between services and export the diagram as SVG or PNG.",
     "url": "https://arcus.dogitect.com",
     "mark": "/marks/arcus.svg",
     "artwork": "images/projects/arcus.avif",
@@ -11,7 +11,7 @@
   {
     "title": "Krios",
     "brandColor": "#97AEBB",
-    "description": "Krios aims to give site reliability engineers a single view of resources across cloud providers. AI-assisted change reviews, automated checks and CVE tracking would help teams prioritise fixes.",
+    "description": "Krios shows how a checkout service slows down and recovers across two clouds. The interactive demo uses simulated traffic to compare response times in London and Frankfurt.",
     "url": "https://krios.dogitect.com",
     "mark": "/marks/krios.svg",
     "artwork": "images/projects/krios.avif",
@@ -20,7 +20,7 @@
   {
     "title": "Serio",
     "brandColor": "#ABABAB",
-    "description": "Serio would build and publish technical documentation from MDX files in Git. It would track changes to code, APIs and configuration, then use AI to draft updates and release notes for engineers to review.",
+    "description": "Serio explores how AI could help teams keep documentation current. In the demo, a change to an API prompts a suggested edit that an engineer reviews before publication.",
     "url": "https://serio.dogitect.com",
     "mark": "/marks/serio.svg",
     "artwork": "images/projects/serio.avif",
@@ -29,7 +29,7 @@
   {
     "title": "Pinax",
     "brandColor": "#85B68F",
-    "description": "Pinax is a native macOS library for still images and graphics. Import and tag your artwork, browse a masonry grid and open a full preview. Keep colours and fonts organised alongside your images.",
+    "description": "Pinax is a private media library that runs in your browser. Organise images, video and audio in folders, then find a reference by colour or tag.",
     "url": "https://pinax.dogitect.com",
     "mark": "/marks/pinax.svg",
     "artwork": "images/projects/pinax.avif",
@@ -38,7 +38,7 @@
   {
     "title": "Rune",
     "brandColor": "#80AEE2",
-    "description": "Rune is a native macOS app for Markdown notes and presentations. Write and edit notes, arrange ideas on a canvas and turn them into slides without switching tools.",
+    "description": "Rune is a private workspace for writing and presenting in your browser. Draft notes in Markdown, connect ideas on a canvas and turn your notes into slides.",
     "url": "https://rune.dogitect.com",
     "mark": "/marks/rune.svg",
     "artwork": "images/projects/rune.avif",
