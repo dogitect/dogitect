@@ -13,10 +13,10 @@ describe('Projects', () => {
     const cards = host.querySelectorAll('article');
     const expected = [
       ['Arcus', 'Beta'],
-      ['Krios', 'Planned'],
-      ['Serio', 'Planned'],
-      ['Pinax', 'Alpha'],
-      ['Rune', 'Alpha'],
+      ['Krios', 'Alpha'],
+      ['Serio', 'Alpha'],
+      ['Pinax', 'Beta'],
+      ['Rune', 'Beta'],
     ];
     expect(cards).toHaveLength(expected.length);
     for (const [index, card] of cards.entries()) {
