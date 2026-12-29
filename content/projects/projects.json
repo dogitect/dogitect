@@ -15,7 +15,7 @@
     "url": "https://krios.dogitect.com",
     "mark": "/marks/krios.svg",
     "artwork": "images/projects/krios.avif",
-    "status": "Planned"
+    "status": "Alpha"
   },
   {
     "title": "Serio",
@@ -24,7 +24,7 @@
     "url": "https://serio.dogitect.com",
     "mark": "/marks/serio.svg",
     "artwork": "images/projects/serio.avif",
-    "status": "Planned"
+    "status": "Alpha"
   },
   {
     "title": "Pinax",
@@ -33,7 +33,7 @@
     "url": "https://pinax.dogitect.com",
     "mark": "/marks/pinax.svg",
     "artwork": "images/projects/pinax.avif",
-    "status": "Alpha"
+    "status": "Beta"
   },
   {
     "title": "Rune",
@@ -42,6 +42,6 @@
     "url": "https://rune.dogitect.com",
     "mark": "/marks/rune.svg",
     "artwork": "images/projects/rune.avif",
-    "status": "Alpha"
+    "status": "Beta"
   }
 ]
