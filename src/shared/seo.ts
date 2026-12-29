@@ -329,7 +329,6 @@ export function metaTags(
   meta: DocumentMeta,
   sizes: Readonly<Record<string, ImageSize>>
 ): readonly ['name' | 'property', string, string | undefined][] {
-  const light = meta.canonicalPath === STATIC_PAGES.bot.path;
   const image = meta.ogImage ?? ogImageUrl(SOCIAL_PREVIEW_PATH);
   const size = sizes[image];
   const alt =
@@ -338,8 +337,6 @@ export function metaTags(
       ? meta.title
       : 'A hiker with a backpack and wooden staff overlooks a mountain lake.');
   return [
-    ['name', 'color-scheme', light ? 'light' : 'dark'],
-    ['name', 'theme-color', light ? '#ffffff' : '#000000'],
     ['name', 'author', meta.author ?? CREATOR.name],
     ['name', 'description', meta.description],
     [

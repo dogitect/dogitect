@@ -135,8 +135,8 @@ for (const path of ['/bot', '/bot/']) {
   assert.ok(bot.includes('<title>DOGITECTBot | DOGITECT</title>'));
   assert.ok(bot.includes(`rel="canonical" href="${ORIGIN}/bot"`));
   assert.match(bot, /name="robots" content="noindex, nofollow"/);
-  assert.match(bot, /name="color-scheme" content="light"/);
-  assert.match(bot, /name="theme-color" content="#ffffff"/);
+  assert.match(bot, /name="color-scheme" content="dark"/);
+  assert.match(bot, /name="theme-color" content="#000000"/);
   assert.doesNotMatch(bot, /id="hero-lcp"/);
 }
 for (const path of [
