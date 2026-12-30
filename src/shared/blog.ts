@@ -8,9 +8,7 @@ import {
   type ContentSummary,
 } from './content';
 
-/** Saved links and original AVIF keys predate the separate Blog section. */
-export const LEGACY_POST_SLUG = 'hello-world';
-export const DEFAULT_BLOG_COVER = 'images/insights/default-cover.avif';
+export const DEFAULT_BLOG_COVER = 'images/blog/default-cover.avif';
 
 /** The index and article files share the same directory. */
 export function isBlogSlug(value: unknown): value is string {
@@ -19,7 +17,7 @@ export function isBlogSlug(value: unknown): value is string {
 
 /** An article can only refer to its own AVIFs, never another post's assets. */
 export function isBlogImage(slug: string, path: unknown): path is string {
-  const prefix = `images/insights/${slug}/`;
+  const prefix = `images/blog/${slug}/`;
   return (
     typeof path === 'string' &&
     path.startsWith(prefix) &&

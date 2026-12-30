@@ -34,11 +34,6 @@
   ! Cache-Control
   Cache-Control: public, max-age=300, must-revalidate
 
-# Revalidate article content and its matching PDF revision together.
-/content/insights/*
-  ! Cache-Control
-  Cache-Control: no-cache
-
 /images-responsive/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable

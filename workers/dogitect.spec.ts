@@ -156,7 +156,7 @@ describe('Worker document routing', () => {
       ASSETS: {
         fetch: async () =>
           new Response(
-            '<title>Home</title><link rel="canonical" href="https://dogitect.com/" /><app-root></app-root>',
+            '<title>Home</title><link rel="canonical" href="https://dogitect.com/" /><script type="application/json" id="site-data">{"images":{},"sizes":{}}</script><app-root></app-root>',
             {
               headers: { 'content-type': 'text/html' },
             }
@@ -200,7 +200,15 @@ describe('Worker document routing', () => {
     '/blog/index',
     '/blog/post.json',
     '/blog/post/more',
+    '/insights',
+    '/insights/',
+    '/insights/ai-work-agent',
+    '/insights/ai-customer-service/',
+    '/insights/google-cloud-compute-platform?ref=nav',
+    '/insights/hello-world',
     '/insights/unknown.json',
+    '/content/insights/index.json',
+    '/content/insights/ai-work-agent/article.json',
     '/solutions/unknown.html',
     '/solutions',
     '/solutions/',
@@ -210,22 +218,23 @@ describe('Worker document routing', () => {
     '/api/reader/start?article=ai-work-agent',
     '/api/insights/ai-work-agent',
   ])('returns a 404 for the SPA document at %s', async (path) => {
-    const env = {
-      ASSETS: {
-        fetch: async () =>
-          new Response('<title>Home</title><app-root></app-root>', {
-            headers: { 'content-type': 'text/html' },
-          }),
-      },
-    };
+    const fetch = vi.fn(
+      async () =>
+        new Response('<head><title>Home</title></head><app-root></app-root>', {
+          headers: { 'content-type': 'text/html' },
+        })
+    );
     const response = await worker.fetch(
       new Request(`https://dogitect.com${path}`),
-      env
+      { ASSETS: { fetch } }
     );
 
     expect(response.status).toBe(404);
     expect(response.headers.has('Location')).toBe(false);
-    expect(await response.text()).toContain('<title>404 | DOGITECT</title>');
+    expect(fetch).toHaveBeenCalledTimes(1);
+    const html = await response.text();
+    expect(html).toContain('<title>404 | DOGITECT</title>');
+    expect(html).toContain('name="robots" content="noindex, nofollow"');
   });
 
   it('keeps a draft out of the Blog list and returns a noindex 404 for its URL', async () => {
@@ -236,7 +245,7 @@ describe('Worker document routing', () => {
       date: '2026-12-01',
       categories: ['Notes'],
       draft: true,
-      cover: 'images/insights/default-cover.avif',
+      cover: 'images/blog/default-cover.avif',
     };
     const env = {
       ASSETS: {
@@ -267,65 +276,66 @@ describe('Worker document routing', () => {
     expect(html).not.toContain(draft.description);
   });
 
-  it.each([
-    ['/insights/example', '/content/insights/index.json'],
-    ['/blog/example', '/content/blog/index.json'],
-  ])(
-    'returns a retryable 503 for index failures and a 404 only after loading the index for %s',
-    async (path, index) => {
-      const entries = [
-        {
-          slug: 'example',
-          title: 'Example',
-          description: 'Example page',
-          updated: '2026-01-01',
-          ...(path === '/blog/example' && {
-            date: '2026-01-01',
-            cover: 'images/insights/default-cover.avif',
-            categories: ['Notes'],
-            draft: false,
-          }),
-        },
-      ];
-      const fetchIndex = vi
-        .fn<() => Promise<Response>>()
-        .mockRejectedValueOnce(new Error('Asset unavailable'))
-        .mockResolvedValueOnce(new Response(null, { status: 503 }))
-        .mockResolvedValueOnce(new Response('invalid JSON'))
-        .mockResolvedValueOnce(Response.json([null]))
-        .mockImplementation(async () => Response.json(entries));
-      const env = {
-        ASSETS: {
-          fetch: (request: Request | URL) =>
-            (request instanceof URL ? request : new URL(request.url))
-              .pathname === index
-              ? fetchIndex()
-              : Promise.resolve(
-                  new Response('<app-root></app-root>', {
+  it('returns a retryable 503 on Blog index failure and checks the index before issuing a 404', async () => {
+    const entries = [
+      {
+        slug: 'hello-world',
+        title: 'Example',
+        description: 'Example page',
+        updated: '2026-01-01',
+        date: '2026-01-01',
+        cover: 'images/blog/default-cover.avif',
+        categories: ['Notes'],
+        draft: false,
+      },
+    ];
+    const fetchIndex = vi
+      .fn<() => Promise<Response>>()
+      .mockRejectedValueOnce(new Error('Asset unavailable'))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(new Response('invalid JSON'))
+      .mockResolvedValueOnce(Response.json([null]))
+      .mockImplementation(async () => Response.json(entries));
+    const env = {
+      ASSETS: {
+        fetch: (request: Request | URL) =>
+          (request instanceof URL ? request : new URL(request.url)).pathname ===
+          '/content/blog/index.json'
+            ? fetchIndex()
+            : Promise.resolve(
+                new Response(
+                  '<head><title>Home</title></head><app-root></app-root>',
+                  {
                     headers: { 'content-type': 'text/html' },
-                  })
-                ),
-        },
-      };
-      const request = new Request(`https://dogitect.com${path}`);
+                  }
+                )
+              ),
+      },
+    };
+    const request = new Request('https://dogitect.com/blog/hello-world');
 
-      const log = vi.spyOn(console, 'error').mockReturnValue(undefined);
-      try {
-        for (let attempt = 0; attempt < 4; attempt++) {
-          const failed = await worker.fetch(request, env);
-          expect(failed.status).toBe(503);
-          expect(failed.headers.get('retry-after')).toBeTruthy();
-          expect(await failed.text()).not.toContain('noindex');
-        }
-        expect((await worker.fetch(request, env)).status).toBe(200);
-        const missing = new Request(request.url.replace(/example$/, 'other'));
-        expect((await worker.fetch(missing, env)).status).toBe(404);
-        expect(fetchIndex).toHaveBeenCalledTimes(
-          path === '/blog/example' ? 6 : 5
-        );
-      } finally {
-        log.mockRestore();
+    const log = vi.spyOn(console, 'error').mockReturnValue(undefined);
+    try {
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const failed = await worker.fetch(request, env);
+        expect(failed.status).toBe(503);
+        expect(failed.headers.get('retry-after')).toBeTruthy();
+        expect(await failed.text()).not.toContain('noindex');
       }
+      const post = await worker.fetch(request, env);
+      expect(post.status).toBe(200);
+      expect(post.headers.has('Location')).toBe(false);
+      const html = await post.text();
+      expect(html).toContain('"@type": "BlogPosting"');
+      expect(html).toContain('https://dogitect.com/blog/hello-world');
+      expect(html).toContain(
+        'https://assets.dogitect.com/images/blog/default-cover.avif'
+      );
+      const missing = new Request('https://dogitect.com/blog/other');
+      expect((await worker.fetch(missing, env)).status).toBe(404);
+      expect(fetchIndex).toHaveBeenCalledTimes(6);
+    } finally {
+      log.mockRestore();
     }
-  );
+  });
 });

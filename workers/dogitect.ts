@@ -5,7 +5,7 @@
  * route-specific metadata, an HTTP status and a per-request style nonce.
  */
 
-import { isBlogCard, isBlogSlug, LEGACY_POST_SLUG } from '../src/shared/blog';
+import { isBlogCard, isBlogSlug, type BlogCard } from '../src/shared/blog';
 import { CONTACT_PATH } from '../src/shared/contact';
 import { applyDocumentMeta, stripHomeHero } from '../src/shared/document-meta';
 import {
@@ -13,14 +13,8 @@ import {
   blogIndexMeta,
   blogPostMeta,
   staticMeta,
-  detailMeta,
   type DocumentMeta,
 } from '../src/shared/seo';
-import {
-  isContentSlug,
-  isContentSummary,
-  type ContentSummary,
-} from '../src/shared/content';
 import { readSiteData } from '../src/shared/site-data';
 import { handleContact, type ContactBindings } from './contact';
 import { applyStyleNonce } from './document-html';
@@ -134,7 +128,7 @@ async function withDocumentSecurityHeaders(
             /<script type="application\/json" id="site-data">([^<]+)<\/script>/
           )?.[1];
     const data = rawData ? readSiteData(rawData) : undefined;
-    const route = await resolveDocument(env, requestUrl, data?.insights ?? []);
+    const route = await resolveDocument(env, requestUrl);
     if (route.meta) {
       html = applyDocumentMeta(html, route.meta, data?.sizes);
     }
@@ -158,12 +152,9 @@ async function withDocumentSecurityHeaders(
   }
 }
 
-let insightCache: readonly ContentSummary[] | null = null;
-
 async function resolveDocument(
   env: Env,
-  requestUrl: URL,
-  insights: readonly ContentSummary[]
+  requestUrl: URL
 ): Promise<{ status: number; meta: DocumentMeta | null }> {
   // Match the same pages as Angular while keeping the requested URL intact.
   const path = requestUrl.pathname.replace(/\/$/, '') || '/';
@@ -171,19 +162,11 @@ async function resolveDocument(
     return { status: 200, meta: null };
   }
   const [, section, slug] = /^(\/[^/]+)\/([^/]+)$/.exec(path) ?? [];
-  const legacyPost =
-    section === STATIC_PAGES.insights.path && slug === LEGACY_POST_SLUG;
   if (
     path === STATIC_PAGES.blog.path ||
-    (section === STATIC_PAGES.blog.path && isBlogSlug(slug)) ||
-    legacyPost
+    (section === STATIC_PAGES.blog.path && isBlogSlug(slug))
   ) {
-    const posts = await readIndex(
-      env,
-      requestUrl.origin,
-      '/content/blog/index.json',
-      isBlogCard
-    );
+    const posts = await readBlogIndex(env, requestUrl.origin);
     if (path === STATIC_PAGES.blog.path) {
       return { status: 200, meta: blogIndexMeta(posts) };
     }
@@ -196,38 +179,23 @@ async function resolveDocument(
     STATIC_PAGES
   ) as (keyof typeof STATIC_PAGES)[]) {
     if (STATIC_PAGES[key].path === path) {
-      return { status: 200, meta: staticMeta(key, path, insights) };
-    }
-  }
-  if (isContentSlug(slug)) {
-    if (section === STATIC_PAGES.insights.path) {
-      const cases = (insightCache ??= await readIndex(
-        env,
-        requestUrl.origin,
-        '/content/insights/index.json',
-        isContentSummary
-      ));
-      const item = cases.find((entry) => entry.slug === slug && !entry.draft);
-      if (item) {
-        return { status: 200, meta: detailMeta(item) };
-      }
+      return { status: 200, meta: staticMeta(key, path) };
     }
   }
   return { status: 404, meta: staticMeta('notFound', path) };
 }
 
-async function readIndex<T>(
+async function readBlogIndex(
   env: Env,
-  origin: string,
-  path: string,
-  isEntry: (value: unknown) => value is T
-): Promise<readonly T[]> {
+  origin: string
+): Promise<readonly BlogCard[]> {
+  const path = '/content/blog/index.json';
   const response = await env.ASSETS.fetch(new URL(path, origin));
   if (!response.ok) {
     throw new Error(`Content index ${path} returned HTTP ${response.status}`);
   }
   const value: unknown = await response.json();
-  if (!Array.isArray(value) || !value.every(isEntry)) {
+  if (!Array.isArray(value) || !value.every(isBlogCard)) {
     throw new Error(`Invalid content index ${path}`);
   }
   return value;

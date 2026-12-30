@@ -7,7 +7,6 @@ import {
   blogIndexMeta,
   blogPostMeta,
   breadcrumbSchema,
-  detailMeta,
   metaTags,
   SITE_ORIGIN,
   staticMeta,
@@ -15,7 +14,6 @@ import {
   type PageKey,
 } from '../../shared/seo';
 import type { BlogCard } from '../../shared/blog';
-import type { ContentSummary } from '../../shared/content';
 import { PageViews } from './page-view';
 import { SITE_DATA } from './site-data';
 
@@ -30,13 +28,9 @@ export class Seo {
 
   setPageSeo(key: PageKey): void {
     this.apply(
-      staticMeta(key, this.document.location.pathname, this.data.insights),
+      staticMeta(key, this.document.location.pathname),
       key !== 'notFound'
     );
-  }
-
-  setInsightArticleSeo(entry: ContentSummary): void {
-    this.apply(detailMeta(entry), !entry.draft);
   }
 
   setBlogSeo(posts: readonly BlogCard[]): void {

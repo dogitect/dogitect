@@ -1,22 +1,8 @@
 // Copyright 2026 Leon Xia. MIT License.
 
-/** @fileoverview Calendar dates for Insights and Blog. */
+/** @fileoverview Calendar dates for the Blog. */
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-
-/** Formats a validated `YYYY-MM-DD` date for an article. */
-export function formatArticleDate(iso: string): string {
-  const date = parseDate(iso);
-  if (!date) {
-    return iso;
-  }
-  return date.toLocaleDateString('en-GB', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
-}
 
 /** Blog cards show a short month. The reader also shows the day. */
 export function formatBlogDate(

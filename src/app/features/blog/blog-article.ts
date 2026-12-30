@@ -49,7 +49,7 @@ export class BlogArticle {
       if (!isBlogSlug(slug)) {
         return undefined;
       }
-      return `content/blog/${slug}.json`;
+      return { url: `content/blog/${slug}.json`, cache: 'no-cache' };
     },
     {
       parse: (value: unknown): BlogFile => {

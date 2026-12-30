@@ -1,6 +1,6 @@
 // Copyright 2026 Leon Xia. MIT License.
 
-/** @fileoverview Markdown parsing and HTML sanitization for Insights and Blog. */
+/** @fileoverview Markdown parsing and HTML sanitisation for blog posts. */
 
 import type { Code, Root } from 'mdast';
 import mermaid from 'mermaid';
@@ -79,15 +79,6 @@ export function parseMarkdown(
   return { data, tree };
 }
 
-/** Supplementary methods use the same Markdown and sanitisation as the article. */
-export async function renderMethods(source: string): Promise<string> {
-  const [html] = await renderProse(markdown.parse(source), new Set());
-  if (!html) {
-    throw new Error('Missing exhibit methods');
-  }
-  return html;
-}
-
 function parseFrontmatter(
   filename: string,
   block: string,
@@ -150,7 +141,7 @@ function unquote(value: string): string {
   return trimmed;
 }
 
-/** Keep publication and update dates independent of build time and timezone. */
+/** Keep publication dates independent of build time and timezone. */
 export function requireDate(
   filename: string,
   data: Record<string, unknown>,

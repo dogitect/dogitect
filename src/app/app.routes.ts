@@ -2,18 +2,8 @@
 
 /** @fileoverview Lazy route definitions. */
 
-import { inject } from '@angular/core';
-import { Router, type Routes, type ResolveFn } from '@angular/router';
-import { LEGACY_POST_SLUG } from '../shared/blog';
-import { staticMeta, pageTitle, detailMeta, STATIC_PAGES } from '../shared/seo';
-import { SITE_DATA } from './core/site-data';
-
-// Fragment navigation reuses the article but reapplies the router title.
-const insightTitle: ResolveFn<string> = (route) => {
-  const slug = route.paramMap.get('slug');
-  const article = inject(SITE_DATA).insights.find((item) => item.slug === slug);
-  return article ? detailMeta(article).title : staticMeta('notFound').title;
-};
+import type { Routes, ResolveFn } from '@angular/router';
+import { staticMeta, pageTitle, STATIC_PAGES } from '../shared/seo';
 
 // Use a readable title while the selected article loads.
 const blogTitle: ResolveFn<string> = (route) => {
@@ -32,29 +22,6 @@ export const routes: Routes = [
     // Empty `children` makes `/` a valid match without a routed component.
     // The home page is rendered by the shell (hero background) in `app.html`.
     children: [],
-  },
-  {
-    path: STATIC_PAGES.insights.path.slice(1),
-    loadComponent: () =>
-      import('./features/insights/insights').then((m) => m.Insights),
-    title: staticMeta('insights').title,
-  },
-  {
-    path: STATIC_PAGES.insights.path.slice(1) + '/' + LEGACY_POST_SLUG,
-    pathMatch: 'full',
-    redirectTo: ({ queryParams, fragment }) =>
-      inject(Router).createUrlTree([STATIC_PAGES.blog.path, LEGACY_POST_SLUG], {
-        queryParams,
-        fragment: fragment ?? undefined,
-      }),
-  },
-  {
-    path: STATIC_PAGES.insights.path.slice(1) + '/:slug',
-    loadComponent: () =>
-      import('./features/insights/insight-article').then(
-        (m) => m.InsightArticle
-      ),
-    title: insightTitle,
   },
   {
     path: STATIC_PAGES.projects.path.slice(1),

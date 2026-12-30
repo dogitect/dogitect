@@ -20,12 +20,6 @@ export interface ContentSummary {
   readonly social?: { readonly title: string; readonly description: string };
 }
 
-/** A case in presentation order. */
-export interface InsightCase extends ContentSummary {
-  readonly subtitle: string;
-  readonly imagePath: string;
-}
-
 /** Validates the common fields used in structured data and links. */
 export function isContentSummary(value: unknown): value is ContentSummary {
   return (
@@ -51,16 +45,5 @@ export function isContentSummary(value: unknown): value is ContentSummary {
         typeof value.social.title === 'string' &&
         'description' in value.social &&
         typeof value.social.description === 'string'))
-  );
-}
-
-/** Checks the case fields consumed by the stacked and reading layouts. */
-export function isInsightCase(value: unknown): value is InsightCase {
-  return (
-    isContentSummary(value) &&
-    'subtitle' in value &&
-    typeof value.subtitle === 'string' &&
-    'imagePath' in value &&
-    typeof value.imagePath === 'string'
   );
 }

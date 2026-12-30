@@ -51,7 +51,7 @@ describe('formatImages', () => {
   });
 
   it('keeps nested paths and never upscales a small cover', async () => {
-    const dir = join('insights', 'hello-world');
+    const dir = join('blog', 'hello-world');
     await mkdir(join(source, dir), { recursive: true });
     await sharp({
       create: { width: 90, height: 60, channels: 3, background: 'blue' },

@@ -65,22 +65,22 @@ const HTML = `<!doctype html>
 describe('applyDocumentMeta', () => {
   it('replaces the homepage tags with the route', () => {
     const html = applyDocumentMeta(HTML, {
-      title: 'Insights | DOGITECT',
+      title: 'Blog | DOGITECT',
       description: 'Selected architecture',
-      canonicalPath: '/insights',
+      canonicalPath: '/blog',
       breadcrumbs: [
         { name: 'Home', path: '/' },
-        { name: 'Insights', path: '/insights' },
+        { name: 'Blog', path: '/blog' },
       ],
     });
 
-    expect(html).toContain('<title>Insights | DOGITECT</title>');
+    expect(html).toContain('<title>Blog | DOGITECT</title>');
     expect(html).toContain('content="Selected architecture"');
-    expect(html).toContain('href="https://dogitect.com/insights"');
+    expect(html).toContain('href="https://dogitect.com/blog"');
     expect(html).toContain(
-      'property="og:url" content="https://dogitect.com/insights"'
+      'property="og:url" content="https://dogitect.com/blog"'
     );
-    expect(html).toContain('"name": "Insights"');
+    expect(html).toContain('"name": "Blog"');
     expect(html).toContain('"@type": "Person"');
     expect(html).toContain('images/social-preview.avif');
     expect(html).not.toContain('content="Home description"');
@@ -90,7 +90,7 @@ describe('applyDocumentMeta', () => {
     const html = applyDocumentMeta(HTML, {
       title: 'A & B <case> | DOGITECT',
       description: 'Missing',
-      canonicalPath: '/insights/missing',
+      canonicalPath: '/blog/missing',
       robots: 'noindex, nofollow',
       googlebot: 'noindex, nofollow',
       ogType: 'article',
@@ -110,7 +110,7 @@ describe('applyDocumentMeta', () => {
 });
 
 describe('route-specific structured data', () => {
-  it('removes the homepage FAQ and insight list and keeps the person', () => {
+  it('removes the homepage FAQ and article list and keeps the person', () => {
     const html = `${HTML}
     <script type="application/ld+json">
       { "@type": "FAQPage" }

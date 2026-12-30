@@ -35,7 +35,8 @@ export class Blog {
   protected readonly page: typeof STATIC_PAGES.blog = STATIC_PAGES.blog;
 
   private readonly index = httpResource<readonly BlogCard[]>(
-    () => 'content/blog/index.json',
+    // Revalidate cached cards when a deployment changes the image paths.
+    () => ({ url: 'content/blog/index.json', cache: 'no-cache' }),
     {
       defaultValue: [],
       parse: (value: unknown): readonly BlogCard[] => {

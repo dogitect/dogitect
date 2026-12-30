@@ -119,7 +119,7 @@ export function blogImagePath(slug: string, raw: string): string {
 
   if (!isBlogImage(slug, path)) {
     throw new Error(
-      `Image must be images/insights/${slug}/<name>.avif, received "${raw.trim()}"`
+      `Image must be images/blog/${slug}/<name>.avif, received "${raw.trim()}"`
     );
   }
   return path;

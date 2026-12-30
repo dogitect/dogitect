@@ -19,9 +19,6 @@
 /public/images-responsive/
 /.angular/index.html
 /.angular/site/
-/.angular/insight-pdfs/
-/public/content/insights/
-/public/content/solutions/
 
 # Test and development artifacts
 /coverage

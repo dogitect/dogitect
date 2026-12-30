@@ -23,7 +23,7 @@ describe('BlogArticle', () => {
       description: 'A note.',
       date: '2026-01-01',
       categories: ['Hello'],
-      cover: 'images/insights/default-cover.avif',
+      cover: 'images/blog/default-cover.avif',
       draft: false,
       blocks: [{ type: 'html', html: `<p>${body}</p>` }],
     };
@@ -39,9 +39,8 @@ describe('BlogArticle', () => {
           provide: SITE_DATA,
           useValue: {
             images: {},
-            insights: [],
             sizes: {
-              'https://assets.dogitect.com/images/insights/hello-world/diagram.avif':
+              'https://assets.dogitect.com/images/blog/hello-world/diagram.avif':
                 {
                   width: 800,
                   height: 600,
@@ -73,9 +72,9 @@ describe('BlogArticle', () => {
     TestBed.tick();
 
     expect(fixture.nativeElement.textContent).toContain('Loading article.');
-    http
-      .expectOne('content/blog/hello-world.json')
-      .flush(postFile('hello-world', 'Hello body'));
+    const article = http.expectOne('content/blog/hello-world.json');
+    expect(article.request.cache).toBe('no-cache');
+    article.flush(postFile('hello-world', 'Hello body'));
     await fixture.whenStable();
 
     expect(fixture.nativeElement.textContent).toContain('Hello body');
@@ -140,7 +139,7 @@ describe('BlogArticle', () => {
         },
         {
           type: 'image',
-          path: 'images/insights/hello-world/diagram.avif',
+          path: 'images/blog/hello-world/diagram.avif',
           alt: 'Sketch',
         },
         { type: 'mermaid', width: 400, height: 300, alt: 'Result' },
@@ -151,7 +150,7 @@ describe('BlogArticle', () => {
     expect(host.querySelector('iframe')).toBeNull();
     expect(
       host.querySelector('img[alt="Sketch"]')?.getAttribute('src')
-    ).toContain('/images/insights/hello-world/diagram.avif');
+    ).toContain('/images/blog/hello-world/diagram.avif');
     const frame =
       host.querySelector<HTMLImageElement>('img[alt="Sketch"]')?.parentElement;
     expect(frame?.style.aspectRatio).toBe('800 / 600');
@@ -182,7 +181,7 @@ describe('BlogArticle', () => {
       blocks: [
         {
           type: 'image',
-          path: 'images/insights/other/private.avif',
+          path: 'images/blog/other/private.avif',
           alt: 'Wrong',
         },
       ],

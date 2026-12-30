@@ -74,7 +74,7 @@ describe('postsForBuild', () => {
       description: 'Earlier',
       date: '2026-01-01',
       categories: ['Notes'],
-      cover: 'images/insights/default-cover.avif',
+      cover: 'images/blog/default-cover.avif',
       draft: false,
     },
     {
@@ -83,7 +83,7 @@ describe('postsForBuild', () => {
       description: 'Hidden',
       date: '2026-03-01',
       categories: ['Notes'],
-      cover: 'images/insights/default-cover.avif',
+      cover: 'images/blog/default-cover.avif',
       draft: true,
     },
     {
@@ -92,7 +92,7 @@ describe('postsForBuild', () => {
       description: 'Later',
       date: '2026-02-01',
       categories: ['Notes'],
-      cover: 'images/insights/default-cover.avif',
+      cover: 'images/blog/default-cover.avif',
       draft: false,
     },
   ];
@@ -129,7 +129,7 @@ describe('parseBlogMarkdown', () => {
     const html = post.blocks[0]?.type === 'html' ? post.blocks[0].html : '';
     expect(html).toContain('<h1>Hello world!</h1>');
     expect(html).not.toContain('script');
-    expect(post.cover).toBe('images/insights/default-cover.avif');
+    expect(post.cover).toBe('images/blog/default-cover.avif');
   });
 
   it.each([
@@ -147,10 +147,19 @@ describe('parseBlogMarkdown', () => {
     }
   );
 
+  it('rejects invalid Mermaid source during the build', async () => {
+    const source = [SAMPLE, '```mermaid', 'unrecognized-diagram', '```'].join(
+      '\n'
+    );
+    await expect(parseBlogMarkdown('hello-world.md', source)).rejects.toThrow(
+      /diagram/i
+    );
+  });
+
   it('keeps AVIFs and static diagrams separate from sanitised prose', async () => {
     const source = [
       SAMPLE,
-      '![A sketch](/images/insights/hello-world/sketch.avif)',
+      '![A sketch](/images/blog/hello-world/sketch.avif)',
       '',
       '```mermaid System overview',
       'flowchart TD',
@@ -163,12 +172,12 @@ describe('parseBlogMarkdown', () => {
     ].join('\n');
     const post = await parseBlogMarkdown('hello-world.md', source);
     expect(post.imagePaths).toEqual([
-      'images/insights/default-cover.avif',
-      'images/insights/hello-world/sketch.avif',
+      'images/blog/default-cover.avif',
+      'images/blog/hello-world/sketch.avif',
     ]);
     expect(post.blocks[1]).toEqual({
       type: 'image',
-      path: 'images/insights/hello-world/sketch.avif',
+      path: 'images/blog/hello-world/sketch.avif',
       alt: 'A sketch',
     });
     expect(post.blocks[2]).toMatchObject({
@@ -189,7 +198,7 @@ describe('markdown compatibility', () => {
       SAMPLE,
       '[Contact][contact] for details.[^note]',
       '',
-      '![A sketch](images/insights/hello-world/sketch.avif)',
+      '![A sketch](images/blog/hello-world/sketch.avif)',
       '',
       '[contact]: /contact',
       '[^note]: More information.',
@@ -264,15 +273,15 @@ const value = 1;
 describe('blogImagePath', () => {
   it('accepts an avif beside the post', () => {
     expect(
-      blogImagePath('hello-world', 'images/insights/hello-world/cover.avif')
-    ).toBe('images/insights/hello-world/cover.avif');
+      blogImagePath('hello-world', 'images/blog/hello-world/cover.avif')
+    ).toBe('images/blog/hello-world/cover.avif');
   });
 
   it.each([
-    'images/insights/another-post/cover.avif',
-    'images/insights/hello-world/../secret.avif',
-    'images/insights/hello-world/%2e%2e%2fsecret.avif',
-    'images/insights/hello-world/cover.svg',
+    'images/blog/another-post/cover.avif',
+    'images/blog/hello-world/../secret.avif',
+    'images/blog/hello-world/%2e%2e%2fsecret.avif',
+    'images/blog/hello-world/cover.svg',
     'https://example.org/picture.avif',
   ])('rejects an invalid or cross-post path %s', (path) => {
     expect(() => blogImagePath('hello-world', path)).toThrow(/Image must be/);
@@ -280,7 +289,7 @@ describe('blogImagePath', () => {
 
   it('rejects a path outside the post directory', () => {
     expect(() =>
-      blogImagePath('hello-world', 'images/solutions/inference-platform.avif')
+      blogImagePath('hello-world', 'images/projects/other.avif')
     ).toThrow(/Image must be/);
   });
 });

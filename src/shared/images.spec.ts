@@ -6,25 +6,18 @@ import {
   buildImageUrl,
   buildSrcset,
   HERO_IMAGE_PATH,
-  insightStillPath,
   stampIndexHtml,
 } from './images';
 
 describe('buildImageUrl', () => {
   it('serves images from the site root', () => {
-    expect(buildImageUrl('images/solutions/ai-customer-service.avif')).toBe(
-      '/images/solutions/ai-customer-service.avif'
-    );
-    expect(buildImageUrl('/images/solutions/ai-customer-service.avif')).toBe(
-      '/images/solutions/ai-customer-service.avif'
-    );
+    expect(buildImageUrl('images/about.avif')).toBe('/images/about.avif');
+    expect(buildImageUrl('/images/about.avif')).toBe('/images/about.avif');
   });
 
   it('serves production originals from R2 at their public paths', () => {
-    expect(
-      buildImageUrl('images/solutions/ai-customer-service.avif', ASSETS_ORIGIN)
-    ).toBe(
-      'https://assets.dogitect.com/images/solutions/ai-customer-service.avif'
+    expect(buildImageUrl('images/about.avif', ASSETS_ORIGIN)).toBe(
+      'https://assets.dogitect.com/images/about.avif'
     );
   });
 
@@ -49,14 +42,6 @@ describe('buildSrcset', () => {
       )
     ).toBe(
       '/images-responsive/bg/640-test.avif 640w, https://assets.dogitect.com/images/bg.avif 2560w'
-    );
-  });
-});
-
-describe('insightStillPath', () => {
-  it('addresses the case still under images', () => {
-    expect(insightStillPath('inference-platform')).toBe(
-      'images/solutions/inference-platform.avif'
     );
   });
 });

@@ -24,17 +24,12 @@
         app-privacy,
         app-bot,
         app-projects,
-        app-insight-article,
         app-blog,
         app-blog-article
       )
     )
     + app-footer {
     --footer-phone-position: absolute;
-  }
-
-  .main-content:has(> app-insights) + app-footer {
-    --footer-phone-position: static;
   }
 }
 

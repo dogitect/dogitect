@@ -45,20 +45,6 @@ export function normalizeImagePath(path: string): string {
   return path.replace(/^\/+/, '');
 }
 
-const ASSET_SLUG = /^[a-zA-Z0-9_-]+$/;
-
-function assertAssetSlug(slug: string): void {
-  if (!ASSET_SLUG.test(slug)) {
-    throw new Error(`Refusing asset slug: ${slug}`);
-  }
-}
-
-/** One still for a case. */
-export function insightStillPath(caseSlug: string): string {
-  assertAssetSlug(caseSlug);
-  return `images/solutions/${caseSlug}.avif`;
-}
-
 /** Generated responsive variants ship with the Worker. */
 export function buildImageUrl(path: string, origin = ''): string {
   const normalized = normalizeImagePath(path);

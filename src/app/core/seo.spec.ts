@@ -4,10 +4,20 @@ import { TestBed } from '@angular/core/testing';
 import { Meta, Title } from '@angular/platform-browser';
 import { PLATFORM_ID } from '@angular/core';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { SITE_DATA } from './site-data';
+import { DEFAULT_BLOG_COVER, type BlogCard } from '../../shared/blog';
 import { Seo } from './seo';
 import { ogImageUrl } from '../../shared/seo';
 import { applyDocumentMeta } from '../../shared/document-meta';
+
+const post: BlogCard = {
+  slug: 'first-note',
+  title: 'First note',
+  description: 'Custom description',
+  date: '2026-12-01',
+  categories: ['Personal'],
+  cover: DEFAULT_BLOG_COVER,
+  draft: false,
+};
 
 describe('Seo', () => {
   let service: Seo;
@@ -16,24 +26,7 @@ describe('Seo', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        Seo,
-        { provide: PLATFORM_ID, useValue: 'browser' },
-        {
-          provide: SITE_DATA,
-          useValue: {
-            images: {},
-            sizes: {},
-            insights: [
-              {
-                slug: 'example',
-                title: 'Example',
-                description: 'Example case',
-              },
-            ],
-          },
-        },
-      ],
+      providers: [Seo, { provide: PLATFORM_ID, useValue: 'browser' }],
     });
 
     service = TestBed.inject(Seo);
@@ -49,9 +42,9 @@ describe('Seo', () => {
     it('should update title for non-homepage', () => {
       const spy = vi.spyOn(title, 'setTitle');
 
-      service.setPageSeo('insights');
+      service.setPageSeo('projects');
 
-      expect(spy).toHaveBeenCalledWith('Insights | DOGITECT');
+      expect(spy).toHaveBeenCalledWith('Projects | DOGITECT');
     });
 
     it('should not append suffix for homepage', () => {
@@ -67,11 +60,7 @@ describe('Seo', () => {
     it('should update meta description', () => {
       const spy = vi.spyOn(meta, 'updateTag');
 
-      service.setInsightArticleSeo({
-        slug: 'example',
-        title: 'Example',
-        description: 'Custom description',
-      });
+      service.setBlogPostSeo(post);
 
       expect(spy).toHaveBeenCalledWith({
         name: 'description',
@@ -82,7 +71,7 @@ describe('Seo', () => {
     it('should update Open Graph tags', () => {
       const spy = vi.spyOn(meta, 'updateTag');
 
-      service.setPageSeo('insights');
+      service.setPageSeo('projects');
 
       expect(spy).toHaveBeenCalledWith(
         expect.objectContaining({ property: 'og:title' })
@@ -97,15 +86,14 @@ describe('Seo', () => {
   });
 
   describe('ogImageUrl', () => {
-    it('should build an absolute URL for the case image', () => {
-      const path = 'images/solutions/inference-platform.avif';
-      const result = ogImageUrl(path);
+    it('should build an absolute URL for the post cover', () => {
+      const result = ogImageUrl(post.cover);
 
-      expect(result).toBe(`https://assets.dogitect.com/${path}`);
+      expect(result).toBe(`https://assets.dogitect.com/${post.cover}`);
     });
   });
 
-  it('replaces Worker breadcrumbs and shows the case list only on Insights', () => {
+  it('replaces Worker breadcrumbs and shows the post list only on the Blog index', () => {
     const original = document.head.innerHTML;
     try {
       const html = applyDocumentMeta(
@@ -131,7 +119,7 @@ describe('Seo', () => {
         );
       service.setPageSeo('home');
       expect(types()).toEqual([]);
-      service.setPageSeo('insights');
+      service.setBlogSeo([post]);
       expect(types().sort()).toEqual(['BreadcrumbList', 'ItemList']);
       service.setPageSeo('about');
       expect(types()).toEqual(['BreadcrumbList']);
@@ -146,12 +134,12 @@ describe('Seo', () => {
   });
 
   describe('setPageSeo', () => {
-    it('should set Insights SEO correctly', () => {
+    it('should set Blog SEO correctly', () => {
       const titleSpy = vi.spyOn(title, 'setTitle');
 
-      service.setPageSeo('insights');
+      service.setBlogSeo([post]);
 
-      expect(titleSpy).toHaveBeenCalledWith('Insights | DOGITECT');
+      expect(titleSpy).toHaveBeenCalledWith('Blog | DOGITECT');
     });
 
     it('should set Contact SEO correctly', () => {
@@ -162,12 +150,8 @@ describe('Seo', () => {
       expect(titleSpy).toHaveBeenCalledWith('Contact | DOGITECT');
     });
 
-    it('drops case schema when a static page replaces it', () => {
-      service.setInsightArticleSeo({
-        slug: 'ai-work-agent',
-        title: 'Agentic Workflow Automation',
-        description: 'An AI assistant.',
-      });
+    it('drops post schema when a static page replaces it', () => {
+      service.setBlogPostSeo(post);
       expect(document.getElementById('page-specific-jsonld')).not.toBeNull();
 
       service.setPageSeo('about');
@@ -185,18 +169,12 @@ describe('Seo', () => {
       );
     });
 
-    it('should set case SEO from the case itself', () => {
+    it('should set post SEO from the post title', () => {
       const titleSpy = vi.spyOn(title, 'setTitle');
 
-      service.setInsightArticleSeo({
-        slug: 'ai-work-agent',
-        title: 'Agentic Workflow Automation',
-        description: 'Coordinate tasks across business tools.',
-      });
+      service.setBlogPostSeo(post);
 
-      expect(titleSpy).toHaveBeenCalledWith(
-        'Agentic Workflow Automation | DOGITECT'
-      );
+      expect(titleSpy).toHaveBeenCalledWith('First note | DOGITECT');
     });
   });
 });

@@ -5,19 +5,11 @@ import type {
   ImageSize,
   ResponsiveImageManifest,
 } from './images';
-import {
-  isContentSlug,
-  isContentSummary,
-  type ContentSummary,
-} from './content';
 
-/** Build-time image and insight data embedded in the document shell. */
+/** Build-time image data embedded in the document shell. */
 export interface SiteData {
   readonly images: ResponsiveImageManifest;
   readonly sizes: Readonly<Record<string, ImageSize>>;
-  readonly insights: readonly ContentSummary[];
-  /** Locally generated downloads must never fall back to a public edition. */
-  readonly localPdfs?: readonly string[];
 }
 
 function isImageSize(value: unknown): value is ImageSize {
@@ -54,12 +46,7 @@ function isSiteData(value: unknown): value is SiteData {
       (items) => Array.isArray(items) && items.every(isCandidate)
     ) &&
     isRecord(value['sizes']) &&
-    Object.values(value['sizes']).every(isImageSize) &&
-    (value['localPdfs'] === undefined ||
-      (Array.isArray(value['localPdfs']) &&
-        value['localPdfs'].every(isContentSlug))) &&
-    Array.isArray(value['insights']) &&
-    value['insights'].every(isContentSummary)
+    Object.values(value['sizes']).every(isImageSize)
   );
 }
 

@@ -8,7 +8,7 @@ Maintain the public portfolio, articles and project catalogue. Follow the approv
 
 - [Angular routes](src/app/app.routes.ts) lazy-load feature views. Keep the shell in `src/app/`, feature views under `features/` and shared UI under `shared/`.
 - Keep `src/shared/` free of Angular and runtime dependencies. The app, build scripts and [Worker](workers/dogitect.ts) share content formats, image URLs, contact fields and page metadata. For route or SEO changes check both the first HTTP response and subsequent Angular navigation.
-- Edit complete Insights articles in `content/insights/<slug>/article.md` and the catalogue in [projects.json](content/projects/projects.json). Keep PDFs on the existing public asset host. Regenerate site data from source. Never hand-edit `.angular/site/content/` or image manifests.
+- Edit Blog posts in `content/blog/<slug>.md` and the catalogue in [projects.json](content/projects/projects.json). Keep each post's images in `public/images/blog/<slug>/`. Regenerate site data from source. Never hand-edit `.angular/site/content/` or image manifests.
 
 ## Development & Verification
 
@@ -16,7 +16,7 @@ Use Bun and Node as specified in the [engineering guide](docs/engineering.md). I
 
 - `bun run start` prepares draft content and opens a browser. Reserve it for interactive development. For an agent preview run `bun run prestart`, then `bun run ng serve --open=false --port "$PORT"` with a verified free local port. Restart with fresh content after source changes. Do not change the developer's default script.
 - Follow the complete [CI sequence](.github/workflows/quality-check.yml). Run `bun run build` for a fresh production build without drafts. Check the result with `bun run scripts/smoke-production.ts` and `bun run test:browser`. Verify performance budgets, affected routes, keyboard use, motion preferences, narrow screens and axe results. Inspect image crops and contrast directly.
-- Local browser checks simulate selected requests. Distinguish them from live delivery. The `deploy` script also synchronises images and PDFs before deploying the Worker. It is never a local verification command.
+- Local browser checks simulate selected requests. Distinguish them from live delivery. The `deploy` script also synchronises images before deploying the Worker. It is never a local verification command.
 
 ## Project-specific Constraints
 

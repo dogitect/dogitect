@@ -28,7 +28,7 @@ describe('Navigation', () => {
   it('should render navigation links on desktop', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const navLinks = compiled.querySelectorAll('.navigation__link');
-    expect(navLinks.length).toBe(6);
+    expect(navLinks.length).toBe(5);
   });
 
   it('should have correct navigation items', () => {
@@ -41,7 +41,6 @@ describe('Navigation', () => {
 
     expect(items).toEqual([
       ['Overview', '/'],
-      ['Insights', '/insights'],
       ['Projects', '/projects'],
       ['Blog', '/blog'],
       ['About', '/about'],

@@ -54,7 +54,7 @@ interface ImageOptions {
 export class OptimizedImage {
   private readonly images = inject(ImageUrls);
 
-  /** Logical path, e.g. "images/solutions/inference-platform.avif". */
+  /** Logical path, e.g. "images/blog/default-cover.avif". */
   readonly src: InputSignal<string> = input.required<string>();
 
   readonly alt: InputSignal<string> = input<string>('');
@@ -73,7 +73,7 @@ export class OptimizedImage {
   readonly fadeIn: InputSignal<boolean> = input(true);
 
   // NgOptimizedImage locks its loading options after initialization. Recreate
-  // the image when a case's priority or loading mode changes.
+  // the image when its priority or loading mode changes.
   protected readonly image: Signal<ImageOptions> = computed(() => {
     const src = this.src();
     const priority = this.priority();

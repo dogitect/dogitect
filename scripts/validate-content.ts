@@ -3,10 +3,9 @@
 // Checks authored content and the images it references.
 // Usage: bun run validate-content
 
-import { readdir, stat } from 'node:fs/promises';
+import { stat } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import {
-  insightStillPath,
   HERO_IMAGE_PATH,
   SOCIAL_PREVIEW_PATH,
   ABOUT_IMAGE_PATH,
@@ -15,7 +14,6 @@ import projects from '../content/projects/projects.json';
 import { MAX_IMAGE_BYTES, SOURCE_EXTENSIONS, walkFiles } from './image-library';
 import { DEFAULT_BLOG_COVER } from '../src/shared/blog';
 import { readBlogSource } from './blog-source';
-import { readInsightSource } from './insights-source';
 
 const PUBLIC_DIR = 'public';
 const IMAGES_DIR = join(PUBLIC_DIR, 'images');
@@ -87,42 +85,6 @@ async function validateReferencedImage(
   }
 }
 
-async function validateInsights(): Promise<readonly string[] | null> {
-  console.log('\nValidating insights.json...');
-  const source = await readInsightSource();
-  for (const message of source.errors) {
-    error(message);
-  }
-  if (!source.insights) {
-    return null;
-  }
-  ok(`insights.json has ${source.insights.length} cases`);
-
-  console.log('\nValidating insight articles...');
-  for (const insight of source.insights) {
-    const before = errors.length;
-    const metadataFailed = source.errors.some(
-      (message) =>
-        message.startsWith(`${insight}:`) || message.startsWith(`${insight}/`)
-    );
-    await validateReferencedImage(insightStillPath(insight), insight);
-    if (!metadataFailed && errors.length === before) {
-      ok(`${insight}/article.md`);
-    }
-  }
-
-  const directoryFailed = source.errors.some(
-    (message) =>
-      message === 'insights content directory not found' ||
-      message.endsWith('not listed in insights.json') ||
-      message.endsWith('no directory found')
-  );
-  if (!directoryFailed) {
-    ok('Directory cross-check complete');
-  }
-  return source.insights;
-}
-
 async function validateProjects(): Promise<void> {
   if (projects.length !== 5) {
     error('projects.json must list five projects');
@@ -155,60 +117,6 @@ async function validateProjects(): Promise<void> {
   }
 }
 
-async function validateCaseLibraries(
-  insights: readonly string[]
-): Promise<void> {
-  console.log('\nValidating case stills...');
-  const before = errors.length;
-
-  await expectExactFiles(
-    join(IMAGES_DIR, 'solutions'),
-    new Set(insights.map((insight) => `${insight}.avif`)),
-    'case stills'
-  );
-
-  if (errors.length === before) {
-    ok('Case stills match insights.json');
-  }
-}
-
-async function expectExactFiles(
-  dir: string,
-  expected: Set<string>,
-  label: string
-): Promise<void> {
-  if (!(await dirExists(dir))) {
-    error(`${label}: directory not found: ${dir}`);
-    return;
-  }
-
-  const entries = await readdir(dir, { withFileTypes: true });
-  const actual = new Set<string>();
-  for (const entry of entries) {
-    if (entry.name.startsWith('.')) {
-      continue;
-    }
-    if (entry.isDirectory()) {
-      error(`${label}: unexpected directory ${entry.name}`);
-      continue;
-    }
-    if (entry.isFile()) {
-      actual.add(entry.name);
-    }
-  }
-
-  for (const name of expected) {
-    if (!actual.has(name)) {
-      error(`${label}: missing ${name}`);
-    }
-  }
-  for (const name of actual) {
-    if (!expected.has(name)) {
-      error(`${label}: unexpected file ${name}`);
-    }
-  }
-}
-
 async function validateImageLibrary(): Promise<void> {
   console.log('\nValidating image library...');
   const files = (await dirExists(IMAGES_DIR))
@@ -235,13 +143,6 @@ async function main(): Promise<void> {
   await validateRequiredImages();
   await validateImageLibrary();
 
-  const insights = await validateInsights();
-  if (!insights) {
-    console.error(`\n✗ ${errors.length} validation error(s) found.\n`);
-    process.exit(1);
-  }
-
-  await validateCaseLibraries(insights);
   console.log('\nValidating blog posts...');
   try {
     const posts = await readBlogSource(true);

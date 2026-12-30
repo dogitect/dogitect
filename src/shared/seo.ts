@@ -5,7 +5,6 @@ import { CONTACT_THANKS_PATH } from './contact';
 import {
   ASSETS_ORIGIN,
   buildImageUrl,
-  insightStillPath,
   SOCIAL_PREVIEW_PATH,
   type ImageSize,
 } from './images';
@@ -29,7 +28,6 @@ interface StaticPage {
 
 type StaticPageKey =
   | 'home'
-  | 'insights'
   | 'blog'
   | 'projects'
   | 'about'
@@ -44,15 +42,8 @@ export const STATIC_PAGES: Readonly<Record<StaticPageKey, StaticPage>> = {
     path: '/',
     title: `DOGITECT — ${CREATOR.jobTitle}`,
     description:
-      'Explore AI and cloud architecture by Leon Xia, from agent workflows and customer support to AI-native cloud infrastructure.',
+      'Explore AI and cloud architecture projects and read the blog by Leon Xia.',
     keywords: ['Leon Xia', 'DOGITECT', CREATOR.jobTitle, 'cloud architecture'],
-  },
-  insights: {
-    path: '/insights',
-    title: 'Insights',
-    description:
-      'Research on AI employees, customer service and the cost of taking AI-native cloud applications from prototype to production.',
-    keywords: ['insights', 'Leon Xia', CREATOR.jobTitle],
   },
   projects: {
     path: '/projects',
@@ -108,7 +99,6 @@ export const STATIC_PAGES: Readonly<Record<StaticPageKey, StaticPage>> = {
 
 /** Menu order shared by Angular and the navigation schema. */
 export const NAVIGATION_PAGES: readonly StaticPage[] = [
-  STATIC_PAGES.insights,
   STATIC_PAGES.projects,
   STATIC_PAGES.blog,
   STATIC_PAGES.about,
@@ -149,11 +139,7 @@ const NO_INDEX = {
 };
 
 /** Builds static route metadata and sets indexing rules for utility pages. */
-export function staticMeta(
-  key: PageKey,
-  missingPath = '/',
-  insights: readonly ContentSummary[] = []
-): DocumentMeta {
+export function staticMeta(key: PageKey, missingPath = '/'): DocumentMeta {
   if (key === 'notFound') {
     return {
       title: pageTitle('404'),
@@ -164,7 +150,6 @@ export function staticMeta(
     };
   }
   const page = STATIC_PAGES[key];
-  const published = insights.filter((entry) => !entry.draft);
   return {
     title: key === 'home' ? page.title : pageTitle(page.title),
     description: page.description,
@@ -173,8 +158,6 @@ export function staticMeta(
     ...((key === 'contactThanks' || key === 'privacy' || key === 'bot') &&
       NO_INDEX),
     ...(key === 'bot' && { locale: 'en_GB' as const }),
-    ...(key === 'insights' &&
-      published.length > 0 && { schema: articleListSchema(page, published) }),
     breadcrumbs: [
       HOME,
       ...(key === 'contactThanks'
@@ -190,7 +173,7 @@ export function blogIndexMeta(posts: readonly BlogCard[]): DocumentMeta {
   return {
     ...staticMeta('blog'),
     ...(published.length > 0 && {
-      schema: articleListSchema(STATIC_PAGES.blog, published),
+      schema: blogListSchema(published),
     }),
   };
 }
@@ -200,47 +183,16 @@ export function ogImageUrl(path: string): string {
   return buildImageUrl(path, ASSETS_ORIGIN);
 }
 
-/** Social crops ship with their article, including in local builds. */
-export function insightSocialUrl(slug: string): string {
-  return `${SITE_ORIGIN}/content/insights/${slug}/social.jpg`;
-}
-
-function articleAuthor(entry: ContentSummary): object {
-  if (entry.author === 'DOGITECT Insights') {
-    return { '@type': 'Organization', name: entry.author, url: SITE_ORIGIN };
-  }
+function articleAuthor(entry: BlogCard): object {
   if (entry.author && entry.author !== CREATOR.name) {
     return { '@type': 'Person', name: entry.author };
   }
   return { ...CREATOR, url: SITE_ORIGIN + STATIC_PAGES.about.path };
 }
 
-/** Share article metadata between the Worker and client-side navigation. */
-export function detailMeta(entry: ContentSummary): DocumentMeta {
-  return articleMeta(
-    STATIC_PAGES.insights,
-    entry,
-    entry.social
-      ? insightSocialUrl(entry.slug)
-      : ogImageUrl(insightStillPath(entry.slug))
-  );
-}
-
-export function blogPostMeta(post: BlogCard): DocumentMeta {
-  return articleMeta(
-    STATIC_PAGES.blog,
-    post,
-    ogImageUrl(post.cover),
-    post.date
-  );
-}
-
-function articleMeta(
-  parent: StaticPage,
-  entry: ContentSummary,
-  image: string,
-  published?: string
-): DocumentMeta {
+export function blogPostMeta(entry: BlogCard): DocumentMeta {
+  const parent = STATIC_PAGES.blog;
+  const image = ogImageUrl(entry.cover);
   const path = `${parent.path}/${entry.slug}`;
   const url = SITE_ORIGIN + path;
   const author = entry.author ?? CREATOR.name;
@@ -253,9 +205,9 @@ function articleMeta(
     keywords: [parent.title, entry.title, author],
     ogType: 'article',
     ogImage: image,
-    locale: parent === STATIC_PAGES.insights ? 'en_GB' : 'en_US',
+    locale: 'en_US',
     imageAlt: entry.imageAlt,
-    published,
+    published: entry.date,
     modified: entry.updated,
     ...(entry.draft && NO_INDEX),
     breadcrumbs: [
@@ -268,12 +220,11 @@ function articleMeta(
       description: entry.description,
       url,
       image,
-      '@type': published ? 'BlogPosting' : 'Article',
-      ...(published && { datePublished: published }),
+      '@type': 'BlogPosting',
+      datePublished: entry.date,
       headline: entry.title,
       mainEntityOfPage: url,
       ...(entry.updated && { dateModified: entry.updated }),
-      ...(parent === STATIC_PAGES.insights && { inLanguage: 'en-GB' }),
       author: articleAuthor(entry),
     },
   };
@@ -298,11 +249,8 @@ export function breadcrumbSchema(
   };
 }
 
-/** Each list describes only the published articles in its own section. */
-function articleListSchema(
-  page: StaticPage,
-  articles: readonly ContentSummary[]
-): object {
+function blogListSchema(articles: readonly BlogCard[]): object {
+  const page = STATIC_PAGES.blog;
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -313,12 +261,12 @@ function articleListSchema(
       '@type': 'ListItem',
       position: index + 1,
       item: {
-        '@type': page === STATIC_PAGES.blog ? 'BlogPosting' : 'Article',
+        '@type': 'BlogPosting',
         name: entry.title,
         description: entry.description,
         url: `${SITE_ORIGIN}${page.path}/${entry.slug}`,
         dateModified: entry.updated,
-        creator: page === STATIC_PAGES.blog ? CREATOR : articleAuthor(entry),
+        creator: CREATOR,
       },
     })),
   };

@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { App } from './app';
+import { routes } from './app.routes';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -20,6 +21,26 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('app-navigation')).toBeTruthy();
+  });
+
+  it.each([
+    '/insights',
+    '/insights/ai-work-agent',
+    '/insights/hello-world?from=overview#introduction',
+  ])('shows a noindex 404 for %s without redirecting', async (url) => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    router.resetConfig(routes);
+    await fixture.whenStable();
+    await router.navigateByUrl(url);
+    await fixture.whenStable();
+
+    const host: HTMLElement = fixture.nativeElement;
+    expect(router.url).toBe(url);
+    expect(host.querySelector('.not-found__code')?.textContent).toBe('404');
+    expect(
+      document.querySelector('meta[name="robots"]')?.getAttribute('content')
+    ).toBe('noindex, nofollow');
   });
 
   it('replaces the home hero with the footer on inner pages', async () => {

@@ -37,14 +37,16 @@ describe('Blog', () => {
   it('shows a Draft mark when the index includes a draft', async () => {
     expect(fixture.nativeElement.textContent).toContain('Loading posts.');
 
-    http.expectOne('content/blog/index.json').flush([
+    const index = http.expectOne('content/blog/index.json');
+    expect(index.request.cache).toBe('no-cache');
+    index.flush([
       {
         slug: 'hello-world',
         title: 'Hello world',
         description: 'A draft note kept off the published site.',
         date: '2026-01-01',
         categories: ['Hello'],
-        cover: 'images/insights/default-cover.avif',
+        cover: 'images/blog/default-cover.avif',
         draft: true,
       },
     ]);

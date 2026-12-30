@@ -14,7 +14,7 @@ const RESPONSIVE_IMAGES = {
     { width: 2560, path: HERO_IMAGE_PATH },
   ],
 };
-const COVER = 'images/solutions/covers/boardroom.avif';
+const COVER = 'images/blog/first-note/boardroom.avif';
 
 describe('OptimizedImage', () => {
   let component: OptimizedImage;
@@ -26,7 +26,7 @@ describe('OptimizedImage', () => {
       providers: [
         {
           provide: SITE_DATA,
-          useValue: { images: RESPONSIVE_IMAGES, sizes: {}, solutions: [] },
+          useValue: { images: RESPONSIVE_IMAGES, sizes: {} },
         },
       ],
     }).compileComponents();

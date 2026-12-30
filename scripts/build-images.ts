@@ -6,7 +6,6 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import sharp, { type Sharp } from 'sharp';
 import type { BlogDocument } from './blog-document';
-import type { InsightCase } from '../src/shared/content';
 import projects from '../content/projects/projects.json';
 import {
   ABOUT_IMAGE_PATH,
@@ -57,17 +56,13 @@ async function generateCandidates(
 }
 
 /** Use the same published originals for the responsive build and R2 upload. */
-export function imagePaths(
-  cases: readonly InsightCase[],
-  posts: readonly BlogDocument[]
-): string[] {
+export function imagePaths(posts: readonly BlogDocument[]): string[] {
   return Array.from(
     new Set([
       HERO_IMAGE_PATH,
       ABOUT_IMAGE_PATH,
       SOCIAL_PREVIEW_PATH,
       'images/logo.avif',
-      ...cases.map((item) => item.imagePath),
       ...PROJECT_ARTWORK,
       ...posts.flatMap((post) => post.imagePaths),
     ])
@@ -75,10 +70,7 @@ export function imagePaths(
 }
 
 /** Generates hashed AVIF variants and records original image dimensions. */
-export async function buildImages(
-  cases: readonly InsightCase[],
-  posts: readonly BlogDocument[]
-): Promise<{
+export async function buildImages(posts: readonly BlogDocument[]): Promise<{
   images: Record<string, readonly ImageCandidate[]>;
   sizes: Record<string, ImageSize>;
 }> {
@@ -88,13 +80,12 @@ export async function buildImages(
     ...PROJECT_ARTWORK,
     ...posts.map((post) => post.cover),
   ]);
-  for (const path of imagePaths(cases, posts)) {
+  for (const path of imagePaths(posts)) {
     const widths = covers.has(path)
       ? COVER_WIDTHS
       : path === HERO_IMAGE_PATH ||
           path === ABOUT_IMAGE_PATH ||
-          path.startsWith('images/solutions/') ||
-          path.startsWith('images/insights/')
+          path.startsWith('images/blog/')
         ? PHOTO_WIDTHS
         : [];
     if (!widths.length && path !== SOCIAL_PREVIEW_PATH) {

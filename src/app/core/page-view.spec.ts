@@ -2,7 +2,18 @@
 
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DEFAULT_BLOG_COVER, type BlogCard } from '../../shared/blog';
 import { Seo } from './seo';
+
+const post: BlogCard = {
+  slug: 'first-note',
+  title: 'First note',
+  description: 'A short note.',
+  date: '2026-12-01',
+  categories: ['Personal'],
+  cover: DEFAULT_BLOG_COVER,
+  draft: false,
+};
 
 describe('GA4 page views', () => {
   afterEach(() => {
@@ -17,32 +28,27 @@ describe('GA4 page views', () => {
       'https://referrer.example/private?search=confidential#test'
     );
     const seo = TestBed.inject(Seo);
-    seo.setPageSeo('insights');
-    seo.setPageSeo('insights');
-    seo.setInsightArticleSeo({
-      slug: 'first-note',
-      title: 'Cloud architecture',
-      description: 'First note',
-      updated: '2026-11-01',
-    });
-    seo.setPageSeo('insights');
+    seo.setBlogSeo([post]);
+    seo.setBlogSeo([post]);
+    seo.setBlogPostSeo(post);
+    seo.setBlogSeo([post]);
     expect(gtag).toHaveBeenCalledTimes(3);
     expect(gtag).toHaveBeenNthCalledWith(1, 'event', 'page_view', {
-      page_title: 'Insights | DOGITECT',
-      page_location: 'https://dogitect.com/insights',
+      page_title: 'Blog | DOGITECT',
+      page_location: 'https://dogitect.com/blog',
       page_referrer: 'https://referrer.example',
     });
     expect(gtag).toHaveBeenNthCalledWith(2, 'event', 'page_view', {
-      page_title: 'Cloud architecture | DOGITECT',
-      page_location: 'https://dogitect.com/insights/first-note',
-      page_referrer: 'https://dogitect.com/insights',
+      page_title: 'First note | DOGITECT',
+      page_location: 'https://dogitect.com/blog/first-note',
+      page_referrer: 'https://dogitect.com/blog',
     });
     expect(gtag).toHaveBeenNthCalledWith(
       3,
       'event',
       'page_view',
       expect.objectContaining({
-        page_referrer: 'https://dogitect.com/insights/first-note',
+        page_referrer: 'https://dogitect.com/blog/first-note',
       })
     );
   });
@@ -51,15 +57,6 @@ describe('GA4 page views', () => {
     const gtag = vi.fn();
     vi.stubGlobal('gtag', gtag);
     const seo = TestBed.inject(Seo);
-    const post = {
-      slug: 'first-note',
-      title: 'First note',
-      description: 'A short note.',
-      date: '2026-12-01',
-      categories: ['Personal'],
-      cover: 'images/insights/default-cover.avif',
-      draft: false,
-    };
     seo.setBlogSeo([]);
     seo.setBlogSeo([post]);
     seo.setBlogPostSeo(post);
@@ -80,13 +77,7 @@ describe('GA4 page views', () => {
     const seo = TestBed.inject(Seo);
     seo.setPageSeo('projects');
     seo.setPageSeo('notFound');
-    seo.setInsightArticleSeo({
-      slug: 'internal',
-      title: 'Draft',
-      updated: '2026-11-01',
-      description: 'Unpublished',
-      draft: true,
-    });
+    seo.setBlogPostSeo({ ...post, draft: true });
     seo.setPageSeo('projects');
     expect(gtag).toHaveBeenCalledTimes(2);
     expect(gtag).toHaveBeenLastCalledWith('event', 'page_view', {

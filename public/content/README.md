@@ -7,12 +7,6 @@ Authored content lives outside `public/`. Run `bun run content:build` to regener
 Write short notes in `content/blog/<slug>.md`. The build emits cards in
 `/content/blog/index.json`, each post in `/content/blog/<slug>.json` and
 static diagrams in `/content/blog/<slug>/`. The public build omits drafts.
+Keep each post's AVIFs in `public/images/blog/<slug>/`.
 See the [publishing guide](../../docs/engineering.md#blog) for required fields
-and the original AVIF paths.
-
-## Insights
-
-The catalog at `content/insights/insights.json` lists articles in display order.
-Each `content/insights/<slug>/article.md` produces a summary in
-`/content/insights/index.json` and the full article in
-`/content/insights/<slug>/article.json`. Mermaid diagrams are adjacent SVGs.
+and image paths.
