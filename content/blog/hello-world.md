@@ -11,8 +11,4 @@ cover: images/blog/hello-world/cover.avif
 
 # Hello world!
 
-Welcome to the Blog.
-
-I am currently in the process of rebuilding my personal website and expect to have all the content finalized within the next 1–2 weeks.
-
-Thanks again for your interest; if you need to get in touch, please feel free to reach out via [Contact](/contact).
+I'd like to leave a few words here, as a quiet reminder that I once passed this way.
