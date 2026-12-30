@@ -69,7 +69,7 @@ export function parseMarkdown(
   source: string,
   keys: ReadonlySet<string>
 ): { data: Record<string, unknown>; tree: Root } {
-  const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+  const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
   if (!match?.[1]) {
     throw new Error(`${filename}: missing frontmatter`);
   }

@@ -114,6 +114,38 @@ describe('postsForBuild', () => {
 });
 
 describe('parseBlogMarkdown', () => {
+  it.each(['---oops', '----', '--- trailing'])(
+    'rejects %s before a draft flag',
+    async (marker) => {
+      const source = SAMPLE.replace('draft: true\n', '').replace(
+        '\n---\n\n#',
+        '\n' + marker + '\ndraft: true\n---\n\n#'
+      );
+      await expect(parseBlogMarkdown('hello-world.md', source)).rejects.toThrow(
+        /frontmatter/
+      );
+    }
+  );
+
+  it('reads CRLF headers and rejects a missing closing delimiter', async () => {
+    const post = await parseBlogMarkdown(
+      'hello-world.md',
+      SAMPLE.replaceAll('\n', '\r\n')
+    );
+    expect(post.draft).toBe(true);
+    await expect(
+      parseBlogMarkdown('hello-world.md', SAMPLE.replace('\n---\n', '\n'))
+    ).rejects.toThrow(/frontmatter/);
+  });
+
+  it('rejects duplicate draft flags', async () => {
+    await expect(
+      parseBlogMarkdown(
+        'hello-world.md',
+        SAMPLE.replace('draft: true', 'draft: true\ndraft: false')
+      )
+    ).rejects.toThrow(/duplicate/);
+  });
   it('rejects the slug reserved for the generated Blog index', async () => {
     const source = SAMPLE.replace('slug: hello-world', 'slug: index');
     await expect(parseBlogMarkdown('index.md', source)).rejects.toThrow(
