@@ -1,28 +1,27 @@
-# dogitect
+# DOGITECT website
 
-## Project layout
+## Project Overview
 
-- `src/app/`: Angular 22 SPA, with lazy routes in `app.routes.ts`, feature views in `features/`, and shared UI in `shared/`.
-- `src/shared/`: Framework-independent content, image, contact and page metadata shared by the app, build scripts and Worker.
-- `workers/`: Cloudflare Worker for static assets, HTTP status, and server-side document metadata. When changing routes or SEO, check both the Angular router and Worker; reuse the shared metadata helpers.
-- `content/insights/` and `content/projects/`: public content. Write complete articles in `content/insights/<slug>/article.md`. Keep PDFs on the existing public asset host. The Projects route imports its catalog directly from `content/projects/projects.json`. Edit these sources rather than the generated JSON in `.angular/site/content/`. Do not hand-edit the generated image manifests.
+Maintain the public portfolio, articles and project catalogue. Follow the approved [site design](DESIGN.md). Preserve the distinction between draft previews and public content. A site edit grants no authority to change a featured product, its deployment or access.
 
-## Web design
+## Architecture
 
-- Follow the project owner's web design requirements and the site's established design in `DESIGN.md`.
+- [Angular routes](src/app/app.routes.ts) lazy-load feature views. Keep the shell in `src/app/`, feature views under `features/` and shared UI under `shared/`.
+- Keep `src/shared/` free of Angular and runtime dependencies. The app, build scripts and [Worker](workers/dogitect.ts) share content formats, image URLs, contact fields and page metadata. For route or SEO changes check both the first HTTP response and subsequent Angular navigation.
+- Edit complete Insights articles in `content/insights/<slug>/article.md` and the catalogue in [projects.json](content/projects/projects.json). Keep PDFs on the existing public asset host. Regenerate site data from source. Never hand-edit `.angular/site/content/` or image manifests.
 
-## Angular and TypeScript
+## Development & Verification
 
-- Use strict typing, prefer inference where clear, and narrow `unknown` instead of using `any`.
-- Use standalone components, directives, and pipes. Omit redundant `standalone: true` and explicit `OnPush` (the Angular 22 default). Lazy-load feature routes and keep imports limited to the directives and pipes actually used rather than importing `CommonModule`.
-- Prefer signals for local state, `computed()` for pure derived state, and `linkedSignal()` for writable state that follows another signal. Update state with `set()` or `update()`.
-- Prefer `input()`, `output()`, and `model()` for component APIs; declare host bindings and listeners in decorator `host` metadata. Prefer `inject()` and use `@Service()` for new root singletons.
-- Keep components focused and templates simple. Use `@if`, `@for` with stable tracking, and `@switch`, native class/style bindings, and `AsyncPipe` for template observables. Keep substantial templates and styles in component-relative files.
-- Prefer Signal Forms for new forms; use Reactive Forms over template-driven forms when Signal Forms are unsuitable for complex validation or dynamic controls.
-- Use the existing optimized-image component for content images and `NgOptimizedImage` for eligible static images. Preserve keyboard access, focus management, accessible names, and WCAG AA contrast; check changed UI with axe when available.
+Use Bun and Node as specified in the [engineering guide](docs/engineering.md). Install with `bun install --frozen-lockfile`.
 
-## Local verification
+- `bun run start` prepares draft content and opens a browser. Reserve it for interactive development. For an agent preview run `bun run prestart`, then `bun run ng serve --open=false --port "$PORT"` with a verified free local port. Restart with fresh content after source changes. Do not change the developer's default script.
+- Follow the complete [CI sequence](.github/workflows/quality-check.yml). Run `bun run build` for a fresh production build without drafts. Check the result with `bun run scripts/smoke-production.ts` and `bun run test:browser`. Verify performance budgets, affected routes, keyboard use, motion preferences, narrow screens and axe results. Inspect image crops and contrast directly.
+- Local browser checks simulate selected requests. Distinguish them from live delivery. The `deploy` script also synchronises images and PDFs before deploying the Worker. It is never a local verification command.
 
-- Install with `bun install --frozen-lockfile`. Use `bun run start` for development and `bun run build` for the production build. These entry points generate content and image manifests from the checked-in sources. Draft articles are included by the local start script, not the normal production build.
-- Follow the [engineering guide](docs/engineering.md) for the complete CI sequence. Run `bun run scripts/smoke-production.ts` and `bun run test:browser` against a fresh production build. The browser check uses locally installed Chrome.
-- Use the repository's `angular-developer` skill for Angular guidance. The `angular-new-app` skill is for scaffolding new apps, not modifying this one.
+## Project-specific Constraints
+
+- Use strict TypeScript, narrow `unknown` and keep standalone Angular 22 components, directives and pipes. Omit redundant `standalone: true` and `OnPush` declarations. Import only the dependencies used by the template. Use `@if`, `@for` with stable tracking, `@switch`, native class and style bindings and `AsyncPipe`. Keep substantial templates and styles in component-relative files.
+- Prefer signals, `computed()` and `linkedSignal()`. Update with `set()` or `update()`. Prefer `input()`, `output()`, `model()`, decorator `host` bindings and `inject()`. Use `@Service()` for new root singletons. Prefer Signal Forms, then Reactive Forms for unsuitable cases.
+- Use the existing optimised-image component for content and `NgOptimizedImage` for eligible static images. Preserve accessible names, focus management and WCAG AA contrast.
+- Use the installed `angular-developer` skill for Angular work. Report a missing required skill and pause its dependent work. The repository does not bundle it. Keep `angular-new-app` for scaffolding elsewhere.
+- Keep article typography in the reading column and shared tokens in the existing theme. Do not expose draft content, overwrite published assets or contact live services during local checks.
