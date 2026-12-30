@@ -2,6 +2,7 @@
 
 /** @fileoverview Checks Worker document routing against the production build. */
 
+import { checkDrafts } from './check-drafts';
 import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
 import sharp from 'sharp';
@@ -405,4 +406,5 @@ for (const project of projects) {
     .replace('.avif', '/*.avif');
   assert.ok(Array.from(new Bun.Glob(variants).scanSync(DIST)).length > 0);
 }
+await checkDrafts();
 console.log('Production Worker smoke checks passed.');
