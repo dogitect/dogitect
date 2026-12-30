@@ -20,6 +20,7 @@ Use Bun and Node as specified in the [engineering guide](docs/engineering.md). I
 
 ## Project-specific Constraints
 
+- Never create a Git worktree. Edit and commit only on `main` in the existing primary checkout. When authorised, push only local `main` to remote `main`. If `main` is unavailable or concurrent changes conflict, pause the affected work and report the blocker.
 - Use strict TypeScript, narrow `unknown` and keep standalone Angular 22 components, directives and pipes. Omit redundant `standalone: true` and `OnPush` declarations. Import only the dependencies used by the template. Use `@if`, `@for` with stable tracking, `@switch`, native class and style bindings and `AsyncPipe`. Keep substantial templates and styles in component-relative files.
 - Prefer signals, `computed()` and `linkedSignal()`. Update with `set()` or `update()`. Prefer `input()`, `output()`, `model()`, decorator `host` bindings and `inject()`. Use `@Service()` for new root singletons. Prefer Signal Forms, then Reactive Forms for unsuitable cases.
 - Use the existing optimised-image component for content and `NgOptimizedImage` for eligible static images. Preserve keyboard behaviour, accessible names and WCAG AA text contrast. Omit visual focus indicators.
