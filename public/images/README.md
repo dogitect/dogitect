@@ -50,21 +50,17 @@ public/images/
 
 ## Delivery
 
-Local development serves originals at `/images/...`. Production serves
-them from the `assets` R2 bucket at `https://assets.dogitect.com/images/...`.
-R2 keys mirror the paths under `public/`, for example
-`images/blog/hello-world/cover.avif`. Responsive variants build into
-`.angular/site/images-responsive/` and ship with the Worker. The generated
-HTML contains the image candidates and measured social image sizes.
+Development uses local AVIFs. Production serves masters from the `assets`
+R2 bucket at `https://assets.dogitect.com/images/<sha256>/<relative-path>`.
+Responsive variants ship with the Worker. The production build records each
+published original's size, digest and immutable key in
+`.angular/generated/production/masters.json`, outside the public output.
 
-The production build and R2 upload include the site images, project artwork
-and images referenced by published Blog posts. Draft-only assets and
-unreferenced files are excluded. This does not remove previously uploaded objects.
-
-Use `bun run deploy` as the release command, including in Cloudflare Workers
-Builds. It builds the site, uploads the AVIFs to R2, checks their public URLs,
-and deploys the Worker. Wrangler's release credentials need **Workers R2
-Storage Write** for the image upload in addition to access to deploy the Worker.
+The Cloudflare build checks the frozen files before uploading. Matching objects
+are reused. Unexpected bytes or a failed request stop publication. The Worker
+switches only after all uploads pass read-back verification. Keep previous
+objects for rollback. Draft-only and unused images are excluded.
+See [production delivery](../../docs/engineering.md#production-delivery).
 
 Use the separate `documents/` prefix for future public PDF downloads, such as
 `https://assets.dogitect.com/documents/<filename>.pdf`. Set the content type to

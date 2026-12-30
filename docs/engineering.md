@@ -18,8 +18,9 @@ photographs. Restart after editing content to regenerate the site data.
   The Worker serves valid paths directly on both configured hosts, including
   a trailing slash. Canonical metadata uses the apex domain and slashless page
   paths. Retired Solutions and project detail URLs return 404 directly.
-- The contact form posts JSON to `/api/contact`. Only a 204 response leads to
-  `/contact/thank-you`. The Worker enforces validation and rate limits.
+- The contact form posts JSON to `/api/contact`. A 204 confirms acceptance. If the confirmation page cannot open, retry navigation only.
+  A lost response leaves delivery uncertain. Retain the draft and warn against duplicate sends.
+  The Worker enforces validation and rate limits.
 
 Follow the [Angular style guide](https://angular.dev/style-guide) and
 [Google TypeScript style guide](https://google.github.io/styleguide/tsguide.html).
@@ -54,7 +55,7 @@ On `/projects`, type `Shakespeare` outside an editor to check the silent
 tribute. The dialog closes after 15 seconds or on Escape. Enter and Space
 leave the performance running. With reduced motion the quotation and
 five acts appear together for the same duration. Keep the highlighted initials
-in [stage.html](../src/app/features/projects/stage.html) in catalogue order.
+in [stage.html](../src/app/features/projects/stage/stage.html) in catalogue order.
 The curtain texture uses the five marks as a woven pattern. The signature
 keeps the [public domain outline](https://commons.wikimedia.org/wiki/File:William_Shakespeare_Signature.svg)
 and animates only the mask. When adjusting timing, let the last stroke finish
@@ -101,10 +102,18 @@ Keep source photographs outside the repository. Run
 `public/images/`, preserving the relative directory structure. Review existing
 filenames first because the formatter writes to the same destination on reruns.
 
-The build regenerates `.angular/index.html` and `.angular/site/`. These contain
-the document shell, the sitemap, responsive variants and the JSON consumed by
-the site. Edit the authored sources. A production build writes to
-`dist/dogitect/browser/`.
+Each mode generates its own shell, site assets and master snapshot under
+`.angular/generated/<mode>/`. Edit only the authored sources.
+
+| Command                                      | Mode        | Output                      | Drafts   |
+| -------------------------------------------- | ----------- | --------------------------- | -------- |
+| `bun run start`                              | preview     | Local development server    | Included |
+| `bun run build:dev` or `bun run build:watch` | development | `dist/development/browser/` | Excluded |
+| `bun run build`                              | production  | `dist/dogitect/browser/`    | Excluded |
+
+A per-mode lock prevents overlapping writers. After an interrupted build,
+confirm no process is using that mode before removing its empty lock directory.
+A malformed front matter delimiter fails validation. Keep each `---` on its own line.
 
 ## Search and analytics
 
@@ -135,7 +144,7 @@ bun run validate-content
 bun run build
 bun run type-check
 bun run test -- --watch=false
-bun run scripts/smoke-production.ts
+bun run scripts/verification/smoke-production.ts
 bun run test:browser
 ```
 
@@ -147,12 +156,25 @@ from the home document at 115 kB. These are repository budgets.
 The browser check starts a local Worker and runs headless Chrome with a
 temporary profile. It tests navigation, keyboard access, motion preferences,
 narrow screens, article links, contact retries, error pages and axe rules.
-It serves original images from local files, checks Blog posts and intercepts
+It uses system fonts and local originals, checks Blog posts and intercepts
 the contact API and navigation to project subdomains.
 On Linux without a display, run `xvfb-run -a bun run test:browser`. Review photographic contrast
 and cropping visually against [the design guide](../DESIGN.md).
 
-Production serves masters from the asset origin and responsive variants from the
-Worker. For an authorised release, `bun run deploy` builds the site,
-synchronises published masters to R2 and verifies their URLs before deploying.
-Both `bun run images:sync` and deployment write to remote infrastructure.
+## Production delivery
+
+Cloudflare Workers Builds runs `bun run deploy` on `main`. GitHub Actions
+runs independent quality checks. It has no publishing role or deployment credentials.
+The [Workers Builds environment](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
+identifies the source branch and commit. Both deployment and image synchronisation\nrequire a Cloudflare build for `main`. When Git metadata is present, the checked-out\ncommit must match the build revision.
+
+Cloudflare validates content and builds once. The production smoke tests check the
+exact output, including a separate draft fixture. Wrangler checks the Worker bundle
+with a dry run. Only then does the build publish [immutable masters](../public/images/README.md#delivery),
+verify their bytes and deploy the Worker with the same static assets.
+Never run `images:sync` or `deploy` as local tests.
+
+If an upload or deployment fails, leave prior objects in place. Confirm the
+active Worker version before retrying. A rollback to the preceding Worker
+uses its original image references. After an authorised deployment compare
+the build commit, Worker deployment and served asset URLs, then check affected routes.
