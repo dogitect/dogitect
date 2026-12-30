@@ -19,7 +19,8 @@ function isImageSize(value: unknown): value is ImageSize {
     'width' in value &&
     typeof value.width === 'number' &&
     'height' in value &&
-    typeof value.height === 'number'
+    typeof value.height === 'number' &&
+    (!('path' in value) || typeof value.path === 'string')
   );
 }
 

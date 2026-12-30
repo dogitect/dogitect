@@ -12,7 +12,7 @@ import {
   isDevMode,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { formatBlogDate } from '../../../shared/article-date';
+import { formatBlogDate } from '../../../shared/blog/article-date';
 import { isBlogCard, type BlogCard } from '../../../shared/blog';
 import { STATIC_PAGES } from '../../../shared/seo';
 import { Seo } from '../../core/seo';
@@ -75,7 +75,13 @@ export class Blog {
   );
 
   constructor() {
-    effect(() => this.seo.setBlogSeo(this.posts()));
+    effect(() => {
+      if (this.waiting() || this.failed()) {
+        this.seo.setPendingBlogSeo();
+      } else {
+        this.seo.setBlogSeo(this.posts());
+      }
+    });
   }
 
   protected retry(): void {

@@ -5,8 +5,8 @@ import {
   metaTags,
   SITE_ORIGIN,
   type DocumentMeta,
-} from './seo';
-import type { ImageSize } from './images';
+} from '../seo';
+import type { ImageSize } from '../images';
 
 /** Keep a literal less-than sign out of the script's raw text. */
 export function jsonScript(

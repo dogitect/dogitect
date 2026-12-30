@@ -3,15 +3,11 @@
 /** @fileoverview Lazy route definitions. */
 
 import type { Routes, ResolveFn } from '@angular/router';
-import { staticMeta, pageTitle, STATIC_PAGES } from '../shared/seo';
+import { staticMeta, blogLoadingTitle, STATIC_PAGES } from '../shared/seo';
 
 // Use a readable title while the selected article loads.
-const blogTitle: ResolveFn<string> = (route) => {
-  const slug = route.paramMap.get('slug') ?? '';
-  return pageTitle(
-    slug.charAt(0).toUpperCase() + slug.slice(1).replace(/-/g, ' ')
-  );
-};
+const blogTitle: ResolveFn<string> = (route) =>
+  blogLoadingTitle(route.paramMap.get('slug') ?? '');
 
 /** Lazy page routes with the home layout owned by the application shell. */
 export const routes: Routes = [

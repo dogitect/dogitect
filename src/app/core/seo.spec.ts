@@ -6,8 +6,9 @@ import { PLATFORM_ID } from '@angular/core';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { DEFAULT_BLOG_COVER, type BlogCard } from '../../shared/blog';
 import { Seo } from './seo';
+import { SITE_DATA } from './site-data';
 import { ogImageUrl } from '../../shared/seo';
-import { applyDocumentMeta } from '../../shared/document-meta';
+import { applyDocumentMeta } from '../../shared/seo/document-meta';
 
 const post: BlogCard = {
   slug: 'first-note',
@@ -26,7 +27,23 @@ describe('Seo', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [Seo, { provide: PLATFORM_ID, useValue: 'browser' }],
+      providers: [
+        Seo,
+        { provide: PLATFORM_ID, useValue: 'browser' },
+        {
+          provide: SITE_DATA,
+          useValue: {
+            images: {},
+            sizes: {
+              [ogImageUrl(post.cover)]: {
+                width: 640,
+                height: 480,
+                path: 'images/blog/default-cover-123.avif',
+              },
+            },
+          },
+        },
+      ],
     });
 
     service = TestBed.inject(Seo);
@@ -66,6 +83,49 @@ describe('Seo', () => {
         name: 'description',
         content: 'Custom description',
       });
+    });
+
+    it('publishes one cover URL and clears legacy article overrides', () => {
+      const original = document.head.innerHTML;
+      try {
+        meta.addTag({
+          property: 'article:modified_time',
+          content: '2026-12-02',
+        });
+        const legacy = {
+          ...post,
+          author: 'Previous author',
+          seoTitle: 'Previous title',
+          imageAlt: 'Previous alt',
+          social: { title: 'Previous preview', description: 'Previous text' },
+          updated: '2026-12-02',
+        };
+        service.setBlogPostSeo(legacy);
+        const image =
+          'https://assets.dogitect.com/images/blog/default-cover-123.avif';
+        expect(title.getTitle()).toBe('First note | DOGITECT');
+        expect(meta.getTag('name="author"')?.content).toBe('Leon Xia');
+        expect(meta.getTag('property="og:title"')?.content).toBe(
+          title.getTitle()
+        );
+        expect(meta.getTag('name="twitter:description"')?.content).toBe(
+          post.description
+        );
+        expect(meta.getTag('property="og:image"')?.content).toBe(image);
+        expect(meta.getTag('name="twitter:image"')?.content).toBe(image);
+        expect(meta.getTag('property="og:image:alt"')?.content).toBe(
+          title.getTitle()
+        );
+        expect(meta.getTag('property="og:image:width"')?.content).toBe('640');
+        expect(meta.getTag('property="article:modified_time"')).toBeNull();
+        const schema: unknown = JSON.parse(
+          document.getElementById('page-specific-jsonld')?.textContent ?? 'null'
+        );
+        expect(schema).toMatchObject({ image, author: { name: 'Leon Xia' } });
+        expect(schema).not.toHaveProperty('dateModified');
+      } finally {
+        document.head.innerHTML = original;
+      }
     });
 
     it('should update Open Graph tags', () => {

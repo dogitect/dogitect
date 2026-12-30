@@ -13,7 +13,10 @@ import {
   NAVIGATION_PAGES,
   staticMeta,
 } from '../../src/shared/seo';
-import { jsonScript, applyDocumentMeta } from '../../src/shared/document-meta';
+import {
+  jsonScript,
+  applyDocumentMeta,
+} from '../../src/shared/seo/document-meta';
 import { stampIndexHtml } from '../../src/shared/images';
 import type { SiteData } from '../../src/shared/site-data';
 

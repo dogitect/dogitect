@@ -170,16 +170,51 @@ describe('Worker document routing', () => {
     );
   });
 
-  it('returns a retryable response if the embedded site data is invalid', async () => {
-    const log = vi.spyOn(console, 'error').mockReturnValue(undefined);
-    try {
+  it.each(['/', '/about', '/blog', '/blog/hello-world', '/missing'])(
+    'rejects malformed or empty site data before serving %s',
+    async (path) => {
+      const log = vi.spyOn(console, 'error').mockReturnValue(undefined);
+      try {
+        for (const raw of [
+          '',
+          '{}',
+          '{',
+          '{"images":{},"sizes":{"cover":{"width":10,"height":5,"path":42}}}',
+        ]) {
+          const fetch = vi.fn(
+            async () =>
+              new Response(
+                '<script type="application/json" id="site-data">' +
+                  raw +
+                  '</script>',
+                { headers: { 'content-type': 'text/html' } }
+              )
+          );
+          const response = await worker.fetch(
+            new Request('https://dogitect.com' + path),
+            { ASSETS: { fetch } }
+          );
+          expect(fetch).toHaveBeenCalledTimes(1);
+          expect(response.status).toBe(503);
+          expect(response.headers.get('retry-after')).toBe('60');
+          expect(await response.text()).not.toContain('site-data');
+        }
+      } finally {
+        log.mockRestore();
+      }
+    }
+  );
+
+  it.each(['/', '/about'])(
+    'allows a shell without embedded data on %s',
+    async (path) => {
       const response = await worker.fetch(
-        new Request('https://dogitect.com/about'),
+        new Request('https://dogitect.com' + path),
         {
           ASSETS: {
             fetch: async () =>
               new Response(
-                '<script type="application/json" id="site-data">{}</script>',
+                '<head><title>Home</title></head><app-root></app-root>',
                 {
                   headers: { 'content-type': 'text/html' },
                 }
@@ -187,13 +222,10 @@ describe('Worker document routing', () => {
           },
         }
       );
-      expect(response.status).toBe(503);
-      expect(response.headers.get('retry-after')).toBe('60');
-      expect(await response.text()).not.toContain('site-data');
-    } finally {
-      log.mockRestore();
+      expect(response.status).toBe(200);
+      expect(await response.text()).toContain('<app-root');
     }
-  });
+  );
 
   it.each([
     '/missing.html',
@@ -276,13 +308,57 @@ describe('Worker document routing', () => {
     expect(html).not.toContain(draft.description);
   });
 
+  it('uses the published cover in social tags and article schema with logical dimensions', async () => {
+    const post = {
+      slug: 'hello-world',
+      title: 'Hello world',
+      description: 'A note.',
+      date: '2026-12-01',
+      categories: ['Notes'],
+      cover: 'images/blog/hello-world/cover.avif',
+      draft: false,
+    };
+    const path = 'images/blog/hello-world/cover-123.avif';
+    const origin = 'https://assets.dogitect.com/';
+    const data = {
+      images: {},
+      sizes: { [origin + post.cover]: { width: 800, height: 600, path } },
+    };
+    const response = await worker.fetch(
+      new Request('https://dogitect.com/blog/hello-world'),
+      {
+        ASSETS: {
+          fetch: async (request: Request | URL) =>
+            request instanceof URL
+              ? Response.json([post])
+              : new Response(
+                  '<head><title>Home</title><script type="application/json" id="site-data">' +
+                    JSON.stringify(data) +
+                    '</script></head>',
+                  { headers: { 'content-type': 'text/html' } }
+                ),
+        },
+      }
+    );
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).toContain(
+      'property="og:image" content="' + origin + path + '"'
+    );
+    expect(html).toContain(
+      'name="twitter:image" content="' + origin + path + '"'
+    );
+    expect(html).toContain('property="og:image:width" content="800"');
+    expect(html).toContain('property="og:image:height" content="600"');
+    expect(html).toContain('"image": "' + origin + path + '"');
+  });
+
   it('returns a retryable 503 on Blog index failure and checks the index before issuing a 404', async () => {
     const entries = [
       {
         slug: 'hello-world',
         title: 'Example',
         description: 'Example page',
-        updated: '2026-01-01',
         date: '2026-01-01',
         cover: 'images/blog/default-cover.avif',
         categories: ['Notes'],

@@ -5,6 +5,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { DOCUMENT } from '@angular/common';
 import {
   blogIndexMeta,
+  blogLoadingTitle,
   blogPostMeta,
   breadcrumbSchema,
   metaTags,
@@ -33,15 +34,41 @@ export class Seo {
     );
   }
 
+  /** Keep a matching Worker response, but never carry over a different page. */
+  setPendingBlogSeo(slug?: string): void {
+    const blog = staticMeta('blog');
+    const path = slug ? blog.canonicalPath + '/' + slug : blog.canonicalPath;
+    const current = this.document.querySelector('link[rel="canonical"]');
+    if (current?.getAttribute('href') === SITE_ORIGIN + path) {
+      return;
+    }
+    // Pending and retryable states must not count as a resolved page view.
+    this.updateHead(
+      slug
+        ? {
+            ...blog,
+            title: blogLoadingTitle(slug),
+            canonicalPath: path,
+            breadcrumbs: undefined,
+          }
+        : blog
+    );
+  }
+
   setBlogSeo(posts: readonly BlogCard[]): void {
     this.apply(blogIndexMeta(posts));
   }
 
   setBlogPostSeo(post: BlogCard): void {
-    this.apply(blogPostMeta(post), !post.draft);
+    this.apply(blogPostMeta(post, this.data.sizes), !post.draft);
   }
 
   private apply(page: DocumentMeta, track = true): void {
+    this.updateHead(page);
+    this.views.record(track ? page : null);
+  }
+
+  private updateHead(page: DocumentMeta): void {
     this.title.setTitle(page.title);
     for (const [attr, key, content] of metaTags(page, this.data.sizes)) {
       if (content) {
@@ -58,7 +85,6 @@ export class Seo {
 
     this.setSchema('breadcrumb-jsonld', breadcrumbSchema(page.breadcrumbs));
     this.setSchema('page-specific-jsonld', page.schema);
-    this.views.record(track ? page : null);
   }
 
   private setSchema(id: string, schema: object | undefined): void {

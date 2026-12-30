@@ -7,7 +7,10 @@
 
 import { isBlogCard, isBlogSlug, type BlogCard } from '../src/shared/blog';
 import { CONTACT_PATH } from '../src/shared/contact';
-import { applyDocumentMeta, stripHomeHero } from '../src/shared/document-meta';
+import {
+  applyDocumentMeta,
+  stripHomeHero,
+} from '../src/shared/seo/document-meta';
 import {
   STATIC_PAGES,
   blogIndexMeta,
@@ -15,7 +18,7 @@ import {
   staticMeta,
   type DocumentMeta,
 } from '../src/shared/seo';
-import { readSiteData } from '../src/shared/site-data';
+import { readSiteData, type SiteData } from '../src/shared/site-data';
 import { handleContact, type ContactBindings } from './contact';
 import { applyStyleNonce } from './document-html';
 
@@ -121,14 +124,12 @@ async function withDocumentSecurityHeaders(
     html = stripHomeHero(html);
   }
   try {
-    const rawData =
-      requestUrl.pathname === '/'
-        ? undefined
-        : html.match(
-            /<script type="application\/json" id="site-data">([^<]+)<\/script>/
-          )?.[1];
-    const data = rawData ? readSiteData(rawData) : undefined;
-    const route = await resolveDocument(env, requestUrl);
+    // A missing shell script has an Angular fallback. An empty script is invalid.
+    const rawData = html.match(
+      /<script\b[^>]*\sid="site-data"[^>]*>([\s\S]*?)<\/script>/i
+    )?.[1];
+    const data = rawData === undefined ? undefined : readSiteData(rawData);
+    const route = await resolveDocument(env, requestUrl, data?.sizes);
     if (route.meta) {
       html = applyDocumentMeta(html, route.meta, data?.sizes);
     }
@@ -154,7 +155,8 @@ async function withDocumentSecurityHeaders(
 
 async function resolveDocument(
   env: Env,
-  requestUrl: URL
+  requestUrl: URL,
+  sizes?: SiteData['sizes']
 ): Promise<{ status: number; meta: DocumentMeta | null }> {
   // Match the same pages as Angular while keeping the requested URL intact.
   const path = requestUrl.pathname.replace(/\/$/, '') || '/';
@@ -172,7 +174,7 @@ async function resolveDocument(
     }
     const post = posts.find((entry) => entry.slug === slug && !entry.draft);
     return post
-      ? { status: 200, meta: blogPostMeta(post) }
+      ? { status: 200, meta: blogPostMeta(post, sizes) }
       : { status: 404, meta: staticMeta('notFound', path) };
   }
   for (const key of Object.keys(

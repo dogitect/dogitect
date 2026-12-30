@@ -7,7 +7,16 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
-import { assert, describe, it, expect, beforeEach, afterEach } from 'vitest';
+import {
+  assert,
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+  vi,
+} from 'vitest';
+import { Seo } from '../../core/seo';
 import type { BlogFile } from '../../../shared/blog';
 import { SITE_DATA } from '../../core/site-data';
 import { BlogArticle } from './blog-article';
@@ -15,6 +24,7 @@ import { BlogArticle } from './blog-article';
 describe('BlogArticle', () => {
   let fixture: ComponentFixture<BlogArticle>;
   let http: HttpTestingController;
+  let originalHead: string;
 
   function postFile(slug: string, body: string): BlogFile {
     return {
@@ -51,10 +61,13 @@ describe('BlogArticle', () => {
       ],
     }).compileComponents();
 
+    originalHead = document.head.innerHTML;
     http = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => {
+    document.head.innerHTML = originalHead;
+    vi.unstubAllGlobals();
     http.verify();
   });
 
@@ -235,27 +248,103 @@ describe('BlogArticle', () => {
       fixture.nativeElement.querySelector('app-not-found-view')
     ).toBeTruthy();
     expect(fixture.nativeElement.textContent).not.toContain('Loading article.');
+    expect(
+      document.querySelector('meta[name="robots"]')?.getAttribute('content')
+    ).toContain('noindex');
+    expect(document.title).toBe('404 | DOGITECT');
   });
 
-  it('lets the reader retry a temporary failure', async () => {
+  it('keeps metadata for a direct article when reloading its body fails', async () => {
+    const post = postFile('first-note', 'Some text');
+    TestBed.inject(Seo).setBlogPostSeo(post);
+    const schema = document.getElementById('page-specific-jsonld');
+    expect(schema?.textContent).toContain('BlogPosting');
     fixture = TestBed.createComponent(BlogArticle);
-    fixture.componentRef.setInput('slug', 'retry-note');
+    fixture.componentRef.setInput('slug', post.slug);
     TestBed.tick();
-
-    const url = 'content/blog/retry-note.json';
-    http
-      .expectOne(url)
-      .flush('unavailable', { status: 503, statusText: 'Service Unavailable' });
+    http.expectOne('content/blog/first-note.json').flush(null, {
+      status: 503,
+      statusText: 'Service Unavailable',
+    });
     await fixture.whenStable();
-    const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('app-not-found-view')).toBeNull();
-    expect(element.querySelector('[role="alert"]')?.textContent).toContain(
-      'Could not load'
-    );
-    element.querySelector('button')?.click();
-    TestBed.tick();
-    http.expectOne(url).flush(postFile('retry-note', 'Recovered body'));
-    await fixture.whenStable();
-    expect(element.textContent).toContain('Recovered body');
+    expect(document.getElementById('page-specific-jsonld')).toBe(schema);
+    expect(document.title).toBe('first-note | DOGITECT');
   });
+
+  it.each(['index', 'article'])(
+    'drops the previous %s metadata when an article fails and tracks only its successful retry',
+    async (source) => {
+      const seo = TestBed.inject(Seo);
+      const previous = postFile('previous', 'Old');
+      const gtag = vi.fn();
+      vi.stubGlobal('gtag', gtag);
+      if (source === 'index') {
+        seo.setBlogSeo([previous]);
+      } else {
+        seo.setBlogPostSeo(previous);
+      }
+      expect(
+        document.getElementById('page-specific-jsonld')?.textContent
+      ).toContain('previous');
+      gtag.mockClear();
+      fixture = TestBed.createComponent(BlogArticle);
+      fixture.componentRef.setInput('slug', 'retry-note');
+      TestBed.tick();
+
+      const url = 'content/blog/retry-note.json';
+      http.expectOne(url).flush('unavailable', {
+        status: 503,
+        statusText: 'Service Unavailable',
+      });
+      await fixture.whenStable();
+      const element = fixture.nativeElement as HTMLElement;
+      expect(element.querySelector('app-not-found-view')).toBeNull();
+      expect(element.querySelector('[role="alert"]')?.textContent).toContain(
+        'Could not load'
+      );
+      const canonical = 'https://dogitect.com/blog/retry-note';
+      expect(
+        document.querySelector('link[rel="canonical"]')?.getAttribute('href')
+      ).toBe(canonical);
+      expect(
+        document
+          .querySelector('meta[property="og:url"]')
+          ?.getAttribute('content')
+      ).toBe(canonical);
+      expect(
+        document
+          .querySelector('meta[property="og:type"]')
+          ?.getAttribute('content')
+      ).toBe('website');
+      expect(
+        document.querySelector('meta[name="robots"]')?.getAttribute('content')
+      ).not.toContain('noindex');
+      expect(
+        document.querySelector('meta[property="article:published_time"]')
+      ).toBeNull();
+      expect(document.getElementById('page-specific-jsonld')).toBeNull();
+      expect(document.getElementById('breadcrumb-jsonld')).toBeNull();
+      expect(gtag).not.toHaveBeenCalled();
+      element.querySelector('button')?.click();
+      TestBed.tick();
+      http.expectOne(url).flush(postFile('retry-note', 'Recovered body'));
+      await fixture.whenStable();
+      expect(element.textContent).toContain('Recovered body');
+      expect(
+        document.getElementById('page-specific-jsonld')?.textContent
+      ).toContain('BlogPosting');
+      expect(gtag).toHaveBeenCalledExactlyOnceWith(
+        'event',
+        'page_view',
+        expect.objectContaining({
+          page_location: canonical,
+          page_title: 'retry-note | DOGITECT',
+          page_referrer:
+            source === 'index'
+              ? 'https://dogitect.com/blog'
+              : 'https://dogitect.com/blog/previous',
+        })
+      );
+    }
+  );
 });

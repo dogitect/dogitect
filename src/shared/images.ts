@@ -36,8 +36,19 @@ export type ResponsiveImageManifest = Readonly<
 
 /** Intrinsic pixel dimensions after accounting for image orientation. */
 export interface ImageSize {
+  /** Immutable object key, omitted for locally served masters. */
+  readonly path?: string;
   readonly width: number;
   readonly height: number;
+}
+
+/** Map a logical master URL to the immutable object selected at build time. */
+export function publishedImageUrl(
+  url: string,
+  sizes?: Readonly<Record<string, ImageSize>>
+): string {
+  const path = sizes?.[url]?.path;
+  return path ? buildImageUrl(path, ASSETS_ORIGIN) : url;
 }
 
 /** Strips a leading slash so logical paths stay `images/...`. */
@@ -81,9 +92,13 @@ function heroLcpTag(src: string, srcset: string): string {
 /** Inserts the hero preload and pre-bootstrap image. */
 export function stampIndexHtml(
   html: string,
-  responsive: ResponsiveImageManifest = {}
+  responsive: ResponsiveImageManifest = {},
+  sizes?: Readonly<Record<string, ImageSize>>
 ): string {
-  const src = buildImageUrl(HERO_IMAGE_PATH, ASSETS_ORIGIN);
+  const src = publishedImageUrl(
+    buildImageUrl(HERO_IMAGE_PATH, ASSETS_ORIGIN),
+    sizes
+  );
   const srcset = buildSrcset(responsive[HERO_IMAGE_PATH], ASSETS_ORIGIN);
   return stampHero(html, heroPreloadTag(src, srcset), heroLcpTag(src, srcset));
 }

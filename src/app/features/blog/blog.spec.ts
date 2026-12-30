@@ -8,12 +8,15 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { applyDocumentMeta } from '../../../shared/seo/document-meta';
+import { blogIndexMeta } from '../../../shared/seo';
 import { Blog } from './blog';
 
 describe('Blog', () => {
   let fixture: ComponentFixture<Blog>;
   let http: HttpTestingController;
+  let originalHead: string;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -25,16 +28,23 @@ describe('Blog', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(Blog);
+    originalHead = document.head.innerHTML;
     http = TestBed.inject(HttpTestingController);
-    TestBed.tick();
   });
 
+  function render(): void {
+    fixture = TestBed.createComponent(Blog);
+    TestBed.tick();
+  }
+
   afterEach(() => {
+    document.head.innerHTML = originalHead;
+    vi.unstubAllGlobals();
     http.verify();
   });
 
   it('shows a Draft mark when the index includes a draft', async () => {
+    render();
     expect(fixture.nativeElement.textContent).toContain('Loading posts.');
 
     const index = http.expectOne('content/blog/index.json');
@@ -64,7 +74,52 @@ describe('Blog', () => {
     expect(text).not.toContain('Loading posts.');
   });
 
+  it('keeps the Worker list until a successful retry confirms an empty index', async () => {
+    const post = {
+      slug: 'first-note',
+      title: 'First note',
+      description: 'A note.',
+      date: '2026-12-01',
+      categories: ['Notes'],
+      cover: 'images/blog/default-cover.avif',
+      draft: false,
+    };
+    const html = applyDocumentMeta(
+      '<head><title>Home</title><link rel="canonical" href="" /></head>',
+      blogIndexMeta([post])
+    );
+    document.head.innerHTML = new DOMParser().parseFromString(
+      html,
+      'text/html'
+    ).head.innerHTML;
+    const list = document.getElementById('page-specific-jsonld');
+    expect(list?.textContent).toContain('First note');
+    const gtag = vi.fn();
+    vi.stubGlobal('gtag', gtag);
+    render();
+    expect(document.getElementById('page-specific-jsonld')).toBe(list);
+    http.expectOne('content/blog/index.json').flush(null, {
+      status: 503,
+      statusText: 'Service Unavailable',
+    });
+    await fixture.whenStable();
+    expect(document.getElementById('page-specific-jsonld')).toBe(list);
+    expect(gtag).not.toHaveBeenCalled();
+    fixture.nativeElement.querySelector('button')?.click();
+    TestBed.tick();
+    expect(document.getElementById('page-specific-jsonld')).toBe(list);
+    http.expectOne('content/blog/index.json').flush([]);
+    await fixture.whenStable();
+    expect(document.getElementById('page-specific-jsonld')).toBeNull();
+    expect(gtag).toHaveBeenCalledExactlyOnceWith(
+      'event',
+      'page_view',
+      expect.objectContaining({ page_location: 'https://dogitect.com/blog' })
+    );
+  });
+
   it('shows an error when the index fails', async () => {
+    render();
     http
       .expectOne('content/blog/index.json')
       .flush('nope', { status: 500, statusText: 'Server Error' });

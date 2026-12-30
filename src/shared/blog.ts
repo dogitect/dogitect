@@ -1,18 +1,17 @@
 // Copyright 2026 Leon Xia. MIT License.
 
-import { isArticleBlock, type ArticleBlock } from './article-block';
-import { isArticleDate } from './article-date';
-import {
-  isContentSlug,
-  isContentSummary,
-  type ContentSummary,
-} from './content';
+import { isArticleBlock, type ArticleBlock } from './blog/article-block';
+import { isArticleDate } from './blog/article-date';
 
 export const DEFAULT_BLOG_COVER = 'images/blog/default-cover.avif';
 
 /** The index and article files share the same directory. */
 export function isBlogSlug(value: unknown): value is string {
-  return isContentSlug(value) && value !== 'index';
+  return (
+    typeof value === 'string' &&
+    value !== 'index' &&
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)
+  );
 }
 
 /** An article can only refer to its own AVIFs, never another post's assets. */
@@ -26,7 +25,10 @@ export function isBlogImage(slug: string, path: unknown): path is string {
 }
 
 /** One index entry, without article text or diagram source. */
-export interface BlogCard extends ContentSummary {
+export interface BlogCard {
+  readonly slug: string;
+  readonly title: string;
+  readonly description: string;
   readonly date: string;
   readonly categories: readonly string[];
   readonly draft: boolean;
@@ -43,10 +45,19 @@ export interface BlogFile extends BlogCard {
 
 export function isBlogCard(value: unknown): value is BlogCard {
   return (
-    isContentSummary(value) &&
+    !!value &&
+    typeof value === 'object' &&
+    'slug' in value &&
     isBlogSlug(value.slug) &&
+    'title' in value &&
+    typeof value.title === 'string' &&
+    value.title.length > 0 &&
+    'description' in value &&
+    typeof value.description === 'string' &&
+    value.description.length > 0 &&
     'date' in value &&
     isArticleDate(value.date) &&
+    'draft' in value &&
     typeof value.draft === 'boolean' &&
     'cover' in value &&
     (value.cover === DEFAULT_BLOG_COVER ||

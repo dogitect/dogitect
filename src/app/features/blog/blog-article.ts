@@ -14,14 +14,14 @@ import {
   input,
   isDevMode,
 } from '@angular/core';
-import { formatBlogDate } from '../../../shared/article-date';
+import { formatBlogDate } from '../../../shared/blog/article-date';
 import { isBlogSlug, isBlogFile, type BlogFile } from '../../../shared/blog';
 import { ogImageUrl, STATIC_PAGES } from '../../../shared/seo';
 import { Seo } from '../../core/seo';
 import { SITE_DATA } from '../../core/site-data';
 import { NotFoundView } from '../../shared/not-found-view/not-found-view';
 import { OptimizedImage } from '../../shared/optimized-image/optimized-image';
-import { ArticleProse } from '../../shared/article-prose/article-prose';
+import { ArticleProse } from './article-prose/article-prose';
 
 type ArticlePhase = 'waiting' | 'missing' | 'failed' | 'ready';
 
@@ -103,11 +103,14 @@ export class BlogArticle {
 
   constructor() {
     effect(() => {
+      const slug = this.slug();
       const post = this.post();
       if (post) {
         this.seo.setBlogPostSeo(post);
       } else if (this.phase() === 'missing') {
         this.seo.setPageSeo('notFound');
+      } else if (isBlogSlug(slug)) {
+        this.seo.setPendingBlogSeo(slug);
       }
     });
   }
