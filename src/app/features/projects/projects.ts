@@ -1,14 +1,23 @@
 // Copyright 2026 Leon Xia. MIT License.
 
-import { Component, inject, signal, type WritableSignal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  signal,
+  viewChild,
+  type WritableSignal,
+} from '@angular/core';
 import projects from '../../../../content/projects/projects.json';
 import { STATIC_PAGES } from '../../../shared/seo';
 import { ImageUrls } from '../../core/image-urls';
 import { Seo } from '../../core/seo';
 import { OptimizedImage } from '../../shared/optimized-image/optimized-image';
-import { Stage } from './stage';
+import { Stage } from './stage/stage';
 
 const TRIGGER = 'shakespeare';
+
+type StagePhase = 'idle' | 'loading' | 'playing' | 'failed';
 
 interface Project {
   readonly title: string;
@@ -30,7 +39,7 @@ interface Project {
     '(document:keydown)': 'onKey($event)',
     '(document:focusin)': 'matched = 0',
     '(window:blur)': 'matched = 0',
-    '(window:pagehide)': 'performing.set(false)',
+    '(window:pagehide)': 'stageRequested.set(false)',
   },
 })
 export class Projects {
@@ -42,8 +51,21 @@ export class Projects {
     closeUp: this.images.src(project.artwork, 480),
   }));
   protected readonly activeIndex: WritableSignal<number> = signal(0);
-  protected readonly performing: WritableSignal<boolean> = signal(false);
+  protected readonly stageRequested: WritableSignal<boolean> = signal(false);
   protected matched = 0;
+
+  // Query template references so the Stage class stays in the deferred bundle.
+  private readonly stage = viewChild('stage');
+  private readonly stageFailed = viewChild('stageFailed');
+  private readonly stagePhase = computed((): StagePhase => {
+    if (this.stageFailed()) {
+      return 'failed';
+    }
+    if (!this.stageRequested()) {
+      return 'idle';
+    }
+    return this.stage() ? 'playing' : 'loading';
+  });
 
   constructor() {
     inject(Seo).setPageSeo('projects');
@@ -51,11 +73,16 @@ export class Projects {
 
   // Remember only how far through the word we are. Leave typing untouched.
   protected onKey(event: KeyboardEvent): void {
-    if (this.performing()) {
-      // A key can arrive before the deferred dialog makes the page inert.
+    const phase = this.stagePhase();
+    if (phase === 'failed') {
+      return;
+    }
+    if (phase !== 'idle') {
+      // Only guard the gap before the modal makes the page inert.
       if (event.key === 'Escape') {
-        this.performing.set(false);
+        this.stageRequested.set(false);
       } else if (
+        phase === 'loading' &&
         (event.key === 'Enter' || event.key === ' ') &&
         !event.metaKey &&
         !event.ctrlKey &&
@@ -99,7 +126,7 @@ export class Projects {
     }
     if (this.matched === TRIGGER.length) {
       this.matched = 0;
-      this.performing.set(true);
+      this.stageRequested.set(true);
     }
   }
 

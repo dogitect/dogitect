@@ -1,10 +1,61 @@
 // Copyright 2026 Leon Xia. MIT License.
 
-import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import {
+  DeferBlockBehavior,
+  DeferBlockState,
+  TestBed,
+} from '@angular/core/testing';
+import { assert, describe, expect, it } from 'vitest';
 import { Projects } from './projects';
 
 describe('Projects', () => {
+  it.each(['error', 'escape', 'pagehide'])(
+    'restores keyboard activation after a pending performance ends with %s',
+    async (reason) => {
+      TestBed.configureTestingModule({
+        deferBlockBehavior: DeferBlockBehavior.Manual,
+      });
+      const fixture = TestBed.createComponent(Projects);
+      await fixture.whenStable();
+      const host: HTMLElement = fixture.nativeElement;
+      const card = host.querySelector<HTMLButtonElement>(
+        'button[aria-expanded="false"]'
+      );
+      const link = host.querySelector<HTMLAnchorElement>('a');
+      assert.isNotNull(card);
+      assert.isNotNull(link);
+      card.focus();
+      const press = (target: HTMLElement, key: string): boolean =>
+        target.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key,
+            bubbles: true,
+            cancelable: true,
+          })
+        );
+      for (const key of 'Shakespeare') {
+        press(card, key);
+      }
+      expect(press(card, 'Enter')).toBe(false);
+      expect(press(card, ' ')).toBe(false);
+      const [stage] = await fixture.getDeferBlocks();
+      if (reason === 'error') {
+        await stage.render(DeferBlockState.Error);
+      } else if (reason === 'escape') {
+        press(card, 'Escape');
+      } else {
+        window.dispatchEvent(new Event('pagehide'));
+      }
+      await fixture.whenStable();
+
+      expect(host.querySelector('app-stage')).toBeNull();
+      expect(press(card, 'Enter')).toBe(true);
+      expect(press(card, ' ')).toBe(true);
+      expect(press(link, 'Enter')).toBe(true);
+      expect(document.activeElement).toBe(card);
+    }
+  );
+
   it('shows the first of five projects and exposes only its visit link', async () => {
     const fixture = TestBed.createComponent(Projects);
     await fixture.whenStable();

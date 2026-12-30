@@ -11,7 +11,7 @@ import {
   type OutputEmitterRef,
   viewChild,
 } from '@angular/core';
-import projects from '../../../../content/projects/projects.json';
+import projects from '../../../../../content/projects/projects.json';
 import { Signature } from './signature';
 
 @Component({

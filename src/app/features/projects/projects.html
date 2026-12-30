@@ -67,8 +67,11 @@
     </article>
   }
 </section>
-@defer (when performing()) {
-  @if (performing()) {
-    <app-stage (dismissed)="performing.set(false)" />
+@defer (when stageRequested()) {
+  @if (stageRequested()) {
+    <app-stage #stage (dismissed)="stageRequested.set(false)" />
   }
+} @error {
+  <!-- The optional performance must not interrupt the catalogue. -->
+  <ng-template #stageFailed></ng-template>
 }
