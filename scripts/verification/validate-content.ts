@@ -9,11 +9,15 @@ import {
   HERO_IMAGE_PATH,
   SOCIAL_PREVIEW_PATH,
   ABOUT_IMAGE_PATH,
-} from '../src/shared/images';
-import projects from '../content/projects/projects.json';
-import { MAX_IMAGE_BYTES, SOURCE_EXTENSIONS, walkFiles } from './image-library';
-import { DEFAULT_BLOG_COVER } from '../src/shared/blog';
-import { readBlogSource } from './blog-source';
+} from '../../src/shared/images';
+import projects from '../../content/projects/projects.json';
+import {
+  MAX_IMAGE_BYTES,
+  SOURCE_EXTENSIONS,
+  walkFiles,
+} from '../images/image-library';
+import { DEFAULT_BLOG_COVER } from '../../src/shared/blog';
+import { readBlogSource } from '../content/blog-source';
 
 const PUBLIC_DIR = 'public';
 const IMAGES_DIR = join(PUBLIC_DIR, 'images');

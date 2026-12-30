@@ -5,8 +5,8 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import sharp, { type Sharp } from 'sharp';
-import type { BlogDocument } from './blog-document';
-import projects from '../content/projects/projects.json';
+import type { BlogDocument } from '../content/blog-document';
+import projects from '../../content/projects/projects.json';
 import {
   ABOUT_IMAGE_PATH,
   HERO_IMAGE_PATH,
@@ -16,7 +16,7 @@ import {
   type ImageCandidate,
   SOCIAL_PREVIEW_PATH,
   type ImageSize,
-} from '../src/shared/images';
+} from '../../src/shared/images';
 
 const PROJECT_ARTWORK = projects.map((project) => project.artwork);
 const PHOTO_WIDTHS = [640, 960, 1600];

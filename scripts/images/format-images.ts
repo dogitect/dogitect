@@ -5,7 +5,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { basename, dirname, extname, join, relative } from 'node:path';
 import sharp from 'sharp';
-import { SOCIAL_PREVIEW_PATH } from '../src/shared/images';
+import { SOCIAL_PREVIEW_PATH } from '../../src/shared/images';
 import { MAX_IMAGE_BYTES, SOURCE_EXTENSIONS, walkFiles } from './image-library';
 
 async function encodeMaster(input: string, longEdge: number): Promise<Buffer> {

@@ -5,17 +5,17 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { readBlogSource } from './blog-source';
 import type { BlogDocument } from './blog-document';
-import type { BlogCard } from '../src/shared/blog';
-import { buildImages } from './build-images';
+import type { BlogCard } from '../../src/shared/blog';
+import { buildImages } from '../images/build-images';
 import {
   SITE_ORIGIN,
   STATIC_PAGES,
   NAVIGATION_PAGES,
   staticMeta,
-} from '../src/shared/seo';
-import { jsonScript, applyDocumentMeta } from '../src/shared/document-meta';
-import { stampIndexHtml } from '../src/shared/images';
-import type { SiteData } from '../src/shared/site-data';
+} from '../../src/shared/seo';
+import { jsonScript, applyDocumentMeta } from '../../src/shared/document-meta';
+import { stampIndexHtml } from '../../src/shared/images';
+import type { SiteData } from '../../src/shared/site-data';
 
 const OUTPUT = '.angular/site';
 

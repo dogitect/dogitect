@@ -6,7 +6,7 @@ import {
   parseBlogMarkdown,
   postsForBuild,
 } from './blog-document';
-import type { BlogCard } from '../src/shared/blog';
+import type { BlogCard } from '../../src/shared/blog';
 
 const SAMPLE = `---
 draft: true

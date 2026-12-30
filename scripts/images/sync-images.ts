@@ -2,9 +2,9 @@
 
 /** @fileoverview Uploads AVIF originals for the public site. */
 
-import { ASSETS_ORIGIN, buildImageUrl } from '../src/shared/images';
+import { ASSETS_ORIGIN, buildImageUrl } from '../../src/shared/images';
 
-import { readBlogSource } from './blog-source';
+import { readBlogSource } from '../content/blog-source';
 import { imagePaths } from './build-images';
 
 const BUCKET = 'assets';

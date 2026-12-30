@@ -10,8 +10,8 @@ import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
-import type { ArticleBlock } from '../src/shared/article-block';
-import { isArticleDate } from '../src/shared/article-date';
+import type { ArticleBlock } from '../../src/shared/article-block';
+import { isArticleDate } from '../../src/shared/article-date';
 
 mermaid.initialize({
   startOnLoad: false,

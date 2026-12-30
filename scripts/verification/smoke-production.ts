@@ -5,13 +5,13 @@
 import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
 import sharp from 'sharp';
-import projects from '../content/projects/projects.json';
-import { imagePaths } from './build-images';
+import projects from '../../content/projects/projects.json';
+import { imagePaths } from '../images/build-images';
 import { join } from 'node:path';
-import worker from '../workers/dogitect';
-import { ASSETS_ORIGIN } from '../src/shared/images';
-import { isBlogCard, isBlogFile } from '../src/shared/blog';
-import { readBlogSource } from './blog-source';
+import worker from '../../workers/dogitect';
+import { ASSETS_ORIGIN } from '../../src/shared/images';
+import { isBlogCard, isBlogFile } from '../../src/shared/blog';
+import { readBlogSource } from '../content/blog-source';
 
 const DIST = 'dist/dogitect/browser';
 const ORIGIN = 'https://dogitect.com';

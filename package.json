@@ -6,10 +6,10 @@
   "license": "MIT",
   "scripts": {
     "ng": "ng",
-    "validate-content": "bun run scripts/validate-content.ts",
-    "content:build": "bun run scripts/build-content.ts",
-    "images:format": "bun run scripts/format-images.ts",
-    "images:sync": "bun run scripts/sync-images.ts",
+    "validate-content": "bun run scripts/verification/validate-content.ts",
+    "content:build": "bun run scripts/content/build-content.ts",
+    "images:format": "bun run scripts/images/format-images.ts",
+    "images:sync": "bun run scripts/images/sync-images.ts",
     "prestart": "bun run content:build --drafts",
     "prebuild": "bun run content:build",
     "prebuild:dev": "bun run content:build --local",
@@ -25,7 +25,7 @@
     "lint:fix": "eslint . --fix",
     "type-check": "tsc6 --noEmit --declaration --isolatedDeclarations -p tsconfig.app.json && tsc6 --noEmit --declaration --isolatedDeclarations -p tsconfig.spec.json && tsc6 -p scripts/tsconfig.json && tsc6 -p scripts/browser/tsconfig.json && tsc6 -p workers/tsconfig.json",
     "preanalyze": "bun run prebuild",
-    "analyze": "ng build --configuration production --stats-json --output-path .angular/analysis && bun run scripts/analyze-build.ts",
+    "analyze": "ng build --configuration production --stats-json --output-path .angular/analysis && bun run scripts/verification/analyze-build.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky"

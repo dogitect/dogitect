@@ -18,5 +18,5 @@
     "noUnusedParameters": true,
     "noImplicitReturns": true
   },
-  "include": ["*.ts"]
+  "include": ["**/*.ts"]
 }

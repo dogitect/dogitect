@@ -45,6 +45,7 @@ export default defineConfig([
       '.angular/**',
       '.wrangler/**',
       'coverage/**',
+      'tmp/**',
       'public/**/*',
       '!public/analytics.js',
       '**/*.tsbuildinfo',

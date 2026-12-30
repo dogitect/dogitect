@@ -51,7 +51,7 @@ jobs:
         run: bun run test -- --watch=false
 
       - name: Smoke test production routes
-        run: bun run scripts/smoke-production.ts
+        run: bun run scripts/verification/smoke-production.ts
 
       - name: Check interactions and accessibility in Chrome
         run: xvfb-run -a bun run test:browser

@@ -19,7 +19,7 @@ import {
   isBlogSlug,
   type BlogBlock,
   type BlogCard,
-} from '../src/shared/blog';
+} from '../../src/shared/blog';
 
 const FRONTMATTER_KEYS = new Set([
   'draft',
