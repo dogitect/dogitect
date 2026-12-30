@@ -22,24 +22,8 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
-            "index": {
-              "input": ".angular/index.html",
-              "output": "index.html"
-            },
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "public",
-                "ignore": ["images-responsive/**", "content/**", "sitemap.xml"]
-              },
-              {
-                "glob": "**/*",
-                "input": ".angular/site",
-                "output": "/"
-              }
-            ],
             "styles": ["src/styles.scss"]
           },
           "configurations": {
@@ -57,7 +41,7 @@
                 },
                 {
                   "glob": "**/*",
-                  "input": ".angular/site",
+                  "input": ".angular/generated/production/site",
                   "output": "/"
                 }
               ],
@@ -89,12 +73,76 @@
                 "fonts": {
                   "inline": false
                 }
+              },
+              "outputPath": "dist/dogitect",
+              "index": {
+                "input": ".angular/generated/production/index.html",
+                "output": "index.html"
               }
             },
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true
+              "sourceMap": true,
+              "outputPath": "dist/development",
+              "index": {
+                "input": ".angular/generated/development/index.html",
+                "output": "index.html"
+              },
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public",
+                  "ignore": [
+                    "images/**",
+                    "images-responsive/**",
+                    "content/**",
+                    "sitemap.xml"
+                  ]
+                },
+                {
+                  "glob": "**/*",
+                  "input": ".angular/generated/development/site",
+                  "output": "/"
+                },
+                {
+                  "glob": "**/*",
+                  "input": ".angular/generated/development/masters",
+                  "output": "/"
+                }
+              ]
+            },
+            "preview": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "outputPath": "dist/preview",
+              "index": {
+                "input": ".angular/generated/preview/index.html",
+                "output": "index.html"
+              },
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public",
+                  "ignore": [
+                    "images/**",
+                    "images-responsive/**",
+                    "content/**",
+                    "sitemap.xml"
+                  ]
+                },
+                {
+                  "glob": "**/*",
+                  "input": ".angular/generated/preview/site",
+                  "output": "/"
+                },
+                {
+                  "glob": "**/*",
+                  "input": ".angular/generated/preview/masters",
+                  "output": "/"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -107,9 +155,12 @@
             },
             "development": {
               "buildTarget": "dogitect:build:development"
+            },
+            "preview": {
+              "buildTarget": "dogitect:build:preview"
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "preview"
         },
         "test": {
           "builder": "@angular/build:unit-test",

@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
 import sharp from 'sharp';
 import projects from '../../content/projects/projects.json';
+import { productionMasters, masterEntry } from '../images/manifest';
+import { readSiteData } from '../../src/shared/site-data';
 import { imagePaths } from '../images/build-images';
 import { join } from 'node:path';
 import worker from '../../workers/dogitect';
@@ -17,6 +19,32 @@ const DIST = 'dist/dogitect/browser';
 const ORIGIN = 'https://dogitect.com';
 const shell = Bun.file(join(DIST, 'index.html'));
 assert.ok(await shell.exists(), 'Run bun run build before the smoke test');
+
+const masters = await productionMasters();
+const originals = new Map(
+  masters.map((entry) => ['/' + entry.key, entry.path])
+);
+const paths = new Map(
+  masters.map((entry) => [entry.path, ASSETS_ORIGIN + '/' + entry.key])
+);
+const siteData = readSiteData(
+  (await shell.text()).match(
+    /<script type="application\/json" id="site-data">([^<]*)<\/script>/
+  )?.[1] ?? ''
+);
+for (const entry of masters) {
+  assert.deepEqual(
+    masterEntry(entry.path, await Bun.file(join('public', entry.path)).bytes()),
+    entry
+  );
+  const logicalUrl = ASSETS_ORIGIN + '/' + entry.path;
+  assert.equal(siteData.sizes[logicalUrl]?.path, entry.key);
+}
+function masterPath(url: URL): string {
+  const path = originals.get(url.pathname);
+  assert.ok(path, 'Missing from immutable upload manifest: ' + url.pathname);
+  return join('public', path);
+}
 
 const assets = {
   async fetch(request: Request | URL): Promise<Response> {
@@ -60,7 +88,7 @@ async function document(path: string, status: number): Promise<string> {
   assert.ok([ORIGIN, ASSETS_ORIGIN].includes(url.origin), path);
   const { width, height } = (
     await sharp(
-      join(url.origin === ORIGIN ? DIST : 'public', url.pathname)
+      url.origin === ORIGIN ? join(DIST, url.pathname) : masterPath(url)
     ).metadata()
   ).autoOrient;
   assert.ok(
@@ -102,8 +130,28 @@ assert.ok(
   compressedBytes <= 115_000,
   'Initial JavaScript and CSS exceed 115 kB gzipped'
 );
-assert.doesNotMatch(home, /insights|localPdfs/i);
+assert.doesNotMatch(
+  home,
+  /(?:href|src)="(?:https:\/\/dogitect\.com)?\/insights(?:\/|[?#"])|localPdfs/i
+);
+assert.ok(home.includes('"' + paths.get('images/logo.avif') + '"'));
 const sitemap = await Bun.file(join(DIST, 'sitemap.xml')).text();
+const sitemapPaths = Array.from(
+  sitemap.matchAll(/<loc>([^<]+)<\/loc>/g),
+  (match) => new URL(match[1]).pathname
+);
+for (const root of ['/insights', '/privacy', '/bot', '/solutions']) {
+  assert.ok(
+    !sitemapPaths.some((path) => path === root || path.startsWith(root + '/')),
+    root
+  );
+}
+const blog = await readBlogSource();
+const publishedSlugs = new Set(blog.map((post) => post.slug));
+let absent = 'missing-post';
+for (let i = 1; publishedSlugs.has(absent); i++) {
+  absent = 'missing-post-' + i;
+}
 assert.doesNotMatch(sitemap, /<loc>https:\/\/dogitect\.com\/projects\//);
 for (const [path, name] of [
   ['/projects', 'Projects'],
@@ -120,8 +168,6 @@ const privacy = await document('/privacy', 200);
 assert.ok(privacy.includes('<title>Privacy | DOGITECT</title>'));
 assert.ok(privacy.includes('rel="canonical" href="' + ORIGIN + '/privacy"'));
 assert.match(privacy, /name="robots" content="noindex, nofollow"/);
-assert.ok(!sitemap.includes('/privacy'));
-assert.ok(!sitemap.includes('/bot'));
 for (const path of ['/bot', '/bot/']) {
   const bot = await document(path, 200);
   assert.ok(bot.includes('<title>DOGITECTBot | DOGITECT</title>'));
@@ -141,13 +187,12 @@ for (const path of [
   '/blog/index',
   '/blog/unknown.json',
   '/blog/hello-world/extra',
-  '/blog/ai-work-agent',
-  '/blog/not-a-real-post/',
+  '/blog/' + absent,
+  '/blog/' + absent + '/',
 ]) {
   const removed = await document(path, 404);
   assert.ok(removed.includes('content="noindex, nofollow"'), path);
 }
-assert.doesNotMatch(sitemap, /insights/i);
 function schemaBlocks(html: string): string[] {
   return Array.from(
     html.matchAll(
@@ -207,12 +252,11 @@ for (const candidate of responsiveHero.split(', ')) {
   } else {
     assert.equal(url.origin, ASSETS_ORIGIN);
     assert.ok(url.pathname.startsWith('/images/'), path);
-    assert.ok(await Bun.file(join('public', url.pathname)).exists(), path);
+    assert.ok(await Bun.file(masterPath(url)).exists(), path);
   }
 }
-assert.ok(responsiveHero.includes(`${ASSETS_ORIGIN}/images/bg.avif `));
+assert.ok(responsiveHero.includes(paths.get('images/bg.avif') + ' '));
 
-assert.ok(!sitemap.includes('/solutions'));
 assert.deepEqual(Array.from(new Bun.Glob('**/*.pdf').scanSync(DIST)), []);
 assert.deepEqual(
   Array.from(new Bun.Glob('content/solutions/**').scanSync(DIST)),
@@ -241,8 +285,11 @@ for (const pattern of [
 ]) {
   assert.deepEqual(Array.from(new Bun.Glob(pattern).scanSync(DIST)), []);
 }
-const blog = await readBlogSource();
 const uploads = imagePaths(blog);
+assert.deepEqual(
+  masters.map((entry) => entry.path),
+  uploads
+);
 const cards: unknown = await Bun.file(
   join(DIST, 'content/blog/index.json')
 ).json();
@@ -284,13 +331,11 @@ for (const post of blog) {
   assert.ok(html.includes('rel="canonical" href="' + ORIGIN + path + '"'));
   assert.ok(html.includes('property="og:url" content="' + ORIGIN + path + '"'));
   assert.ok(
-    html.includes(
-      'property="og:image" content="' + ASSETS_ORIGIN + '/' + post.cover + '"'
-    )
+    html.includes('property="og:image" content="' + paths.get(post.cover) + '"')
   );
   assert.ok(
     html.includes(
-      'name="twitter:image" content="' + ASSETS_ORIGIN + '/' + post.cover + '"'
+      'name="twitter:image" content="' + paths.get(post.cover) + '"'
     )
   );
   assert.ok(
@@ -303,6 +348,7 @@ for (const post of blog) {
     .map((text) => JSON.parse(text))
     .find((item) => item['@type'] === 'BlogPosting');
   assert.equal(metadata.headline, post.title);
+  assert.equal(metadata.image, paths.get(post.cover));
   assert.equal(metadata.datePublished, post.date);
   assert.equal(metadata.url, ORIGIN + path);
   assert.ok(
@@ -327,10 +373,12 @@ for (const post of blog) {
     assert.doesNotMatch(svg, /<(script|foreignObject)\b/i);
   }
 }
-const hello = await document('/blog/hello-world/', 200);
-assert.ok(
-  hello.includes('rel="canonical" href="' + ORIGIN + '/blog/hello-world"')
-);
+for (const { slug } of blog) {
+  const html = await document('/blog/' + slug + '/', 200);
+  assert.ok(
+    html.includes('rel="canonical" href="' + ORIGIN + '/blog/' + slug + '"')
+  );
+}
 for (const post of await readBlogSource(true)) {
   if (!post.draft) {
     continue;

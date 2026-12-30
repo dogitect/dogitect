@@ -1,5 +1,6 @@
 // Copyright 2026 Leon Xia. MIT License.
 
+import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Page } from 'playwright-core';
@@ -29,7 +30,8 @@ export async function localMaster(
   path: string
 ): Promise<{ url: string; bytes: Buffer }> {
   const bytes = await readFile(join('public/images', path));
-  return { url: ASSETS + '/images/' + path, bytes };
+  const hash = createHash('sha256').update(bytes).digest('hex');
+  return { url: ASSETS + '/images/' + hash + '/' + path, bytes };
 }
 
 export async function useLocalNetwork(
@@ -104,8 +106,10 @@ export async function useLocalNetwork(
       });
       return;
     }
-    // Resolve CDN requests against local originals.
-    const image = /^\/images\/([\w/-]+\.avif)$/.exec(url.pathname)?.[1];
+    // Resolve immutable CDN requests against local originals, checking the digest.
+    const image = /^\/images\/[a-f0-9]{64}\/([\w/-]+\.avif)$/.exec(
+      url.pathname
+    )?.[1];
     if (url.origin === ASSETS && image) {
       const master = await localMaster(image);
       if (url.href === master.url) {

@@ -4,22 +4,29 @@
 
 import { inject, Service } from '@angular/core';
 import { environment } from '../../environments/environment';
-import { buildImageUrl, normalizeImagePath } from '../../shared/images';
+import {
+  buildImageUrl,
+  normalizeImagePath,
+  publishedImageUrl,
+} from '../../shared/images';
 import { SITE_DATA } from './site-data';
 
 /** Angular access to image URLs and responsive candidates. */
 @Service()
 export class ImageUrls {
-  private readonly images = inject(SITE_DATA).images;
+  private readonly data = inject(SITE_DATA);
   src(path: string, width?: number): string {
-    const candidate = this.images[normalizeImagePath(path)]?.find(
+    const candidate = this.data.images[normalizeImagePath(path)]?.find(
       (image) => image.width === width
     );
-    return buildImageUrl(candidate?.path ?? path, environment.imageOrigin);
+    return publishedImageUrl(
+      buildImageUrl(candidate?.path ?? path, environment.imageOrigin),
+      this.data.sizes
+    );
   }
 
   widths(path: string): string | undefined {
-    return this.images[normalizeImagePath(path)]
+    return this.data.images[normalizeImagePath(path)]
       ?.map(({ width }) => `${width}w`)
       .join(', ');
   }

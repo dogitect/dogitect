@@ -1,11 +1,11 @@
 // Copyright 2026 Leon Xia. MIT License.
 // Generates responsive AVIFs and the manifest used by Angular and the HTML stamp.
 
-import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import sharp, { type Sharp } from 'sharp';
 import type { BlogDocument } from '../content/blog-document';
+import { digest, masterEntry, type Master } from './manifest';
 import projects from '../../content/projects/projects.json';
 import {
   ABOUT_IMAGE_PATH,
@@ -24,6 +24,8 @@ const COVER_WIDTHS = [480, 768, 1024];
 
 async function generateCandidates(
   path: string,
+  original: string,
+  output: string,
   source: Sharp,
   originalWidth: number,
   widths: readonly number[]
@@ -39,18 +41,15 @@ async function generateCandidates(
       .resize({ width })
       .avif({ quality: 52 })
       .toBuffer();
-    const hash = createHash('sha256')
-      .update(resized)
-      .digest('hex')
-      .slice(0, 16);
+    const hash = digest(resized).slice(0, 16);
     const variantPath = `${RESPONSIVE_IMAGE_PREFIX}${path.slice('images/'.length, -'.avif'.length)}/${width}-${hash}.avif`;
-    const target = join('.angular/site', variantPath);
+    const target = join(output, variantPath);
     await mkdir(dirname(target), { recursive: true });
     await writeFile(target, resized);
     candidates.push({ width, path: variantPath });
   }
   if (candidates.length > 0) {
-    candidates.push({ width: originalWidth, path });
+    candidates.push({ width: originalWidth, path: original });
   }
   return candidates;
 }
@@ -70,12 +69,19 @@ export function imagePaths(posts: readonly BlogDocument[]): string[] {
 }
 
 /** Generates hashed AVIF variants and records original image dimensions. */
-export async function buildImages(posts: readonly BlogDocument[]): Promise<{
+export async function buildImages(
+  posts: readonly BlogDocument[],
+  directory: string,
+  production: boolean,
+  publicDir = 'public'
+): Promise<{
+  masters: Master[];
   images: Record<string, readonly ImageCandidate[]>;
   sizes: Record<string, ImageSize>;
 }> {
   const images: Record<string, readonly ImageCandidate[]> = {};
   const sizes: Record<string, ImageSize> = {};
+  const masters: Master[] = [];
   const covers = new Set([
     ...PROJECT_ARTWORK,
     ...posts.map((post) => post.cover),
@@ -88,16 +94,31 @@ export async function buildImages(posts: readonly BlogDocument[]): Promise<{
           path.startsWith('images/blog/')
         ? PHOTO_WIDTHS
         : [];
-    if (!widths.length && path !== SOCIAL_PREVIEW_PATH) {
-      continue;
-    }
-    const source = sharp(await readFile(join('public', path)));
+    const bytes = await readFile(join(publicDir, path));
+    const entry = masterEntry(path, bytes);
+    masters.push(entry);
+    const original = production ? entry.key : path;
+    const snapshot = join(directory, 'masters', path);
+    await mkdir(dirname(snapshot), { recursive: true });
+    await writeFile(snapshot, bytes);
+    const source = sharp(bytes);
     const { width, height } = (await source.metadata()).autoOrient;
-    sizes[buildImageUrl(path, ASSETS_ORIGIN)] = { width, height };
-    const candidates = await generateCandidates(path, source, width, widths);
+    sizes[buildImageUrl(path, ASSETS_ORIGIN)] = {
+      width,
+      height,
+      ...(production && { path: original }),
+    };
+    const candidates = await generateCandidates(
+      path,
+      original,
+      join(directory, 'site'),
+      source,
+      width,
+      widths
+    );
     if (candidates.length) {
       images[path] = candidates;
     }
   }
-  return { images, sizes };
+  return { images, sizes, masters };
 }

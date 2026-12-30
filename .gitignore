@@ -19,6 +19,7 @@
 /public/images-responsive/
 /.angular/index.html
 /.angular/site/
+/.angular/generated/
 
 # Test and development artifacts
 /coverage
