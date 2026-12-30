@@ -76,30 +76,13 @@
     );
   border-radius: 0;
 
-  &:focus {
-    outline: none;
-    border-block-end-color: var(--color-on-background);
-  }
-
   &[aria-invalid="true"] {
     border-block-end-color: var(--color-error);
-
-    &:focus {
-      border-block-end-color: color-mix(
-        in srgb,
-        var(--color-error) 70%,
-        var(--color-on-background)
-      );
-    }
   }
 
   @media (forced-colors: active) {
     &[aria-invalid="true"] {
       border-block-end-style: dotted;
-    }
-
-    &:focus-visible {
-      border-block-end-style: dashed;
     }
   }
 }

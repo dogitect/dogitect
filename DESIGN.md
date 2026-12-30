@@ -43,7 +43,6 @@ typography:
     fontWeight: 500
 rounded:
   square: 0px
-  focus: 4px
   code: 6px
   full: 9999px
 spacing:
@@ -110,7 +109,7 @@ Give the work the foreground and leave the signature in the margin. The first im
 
 - **Canvas and type.** Pure black is the site background. Use `primary` for titles and strong actions, `on-surface` for body copy, and `muted` for secondary information such as dates. In Sass these text roles are `--color-on-background`, `--color-on-surface`, and `--color-on-surface-variant`.
 - **Surfaces.** `surface` backs media. Contact fields use a muted bottom rule.
-- **Interaction.** `accent` marks ordinary links, the global focus outline and selection. `accent-hover` is `--color-accent-variant`. The contact submit uses a white fill with black text. Use a brighter rule for field focus and a red rule for errors. Keep all rules 1px high and show field errors directly below the affected controls. Associate each error with its control for screen readers.
+- **Interaction.** `accent` marks ordinary links and selection. `accent-hover` is `--color-accent-variant`. The contact submit uses a white fill with black text. Use a red 1px rule for errors. Associate each error description with its control for screen readers.
 - **Article body.** Rendered Markdown has a scoped palette for prose, underlined links, and notes. The `#3d444d` article rule marks quotes, footnotes, tables, and code blocks. Keep those roles inside `.article-prose`.
 
 The direct-access DOGITECTBot page shares the Privacy reading column and the site’s dark palette.
@@ -153,7 +152,7 @@ Create depth through photographs and layering. The navigation menu and contact f
 
 ## Shapes
 
-Keep menus, cards, form fields, and photographs square-edged. Use the small `4px` radius for the default link focus outline, `6px` for article code and code blocks, and the full radius for scrollbar thumbs. Contact fields are transparent with a single bottom rule. The contact action is a solid rectangle.
+Keep menus, cards, form fields, and photographs square-edged. Use a `6px` radius for article code and code blocks and the full radius for scrollbar thumbs. Contact fields are transparent with a single bottom rule. The contact action is a solid rectangle.
 
 ## Motion & Micro-interaction
 
@@ -171,15 +170,16 @@ Edit authored content in `content/blog/` and `content/projects/`. Use the [curre
 
 ## Components
 
+- **Keyboard.** Preserve tab order, the skip link, keyboard activation, input carets and validation feedback. Keep controls visually unchanged on focus and omit focus outlines. Keyboard users will have no visible indication of the current control.
 - **Navigation and shell.** Keep the 44px menu toggle in the upper right. The open menu is a compact black list. Keep Privacy accessible by direct URL only, with no links in the site interface. Mark the current route and preserve keyboard traversal, Escape dismissal, and the shell’s skip link. See `@src/app/layout/navigation/navigation.html` and `@src/app/app.html`.
 - **Blog article.** Show the publication date above the Markdown. Keep the original aspect ratio of inline images and centre Mermaid diagrams in the reading column. See `@src/app/features/blog/blog-article.html`.
 - **Project card.** Start with the first panel open. Show each full project name in its brand colour without a separate mark. Keep all names visible and show the description and bottom Visit Project link only on the open panel. Use mouse movement or the panel button to switch projects. Animate the panel size and reveal the text after it has room. Keep the still life at its open size and clip it to the panel throughout the transition. Fade the close-up on collapsed rows without panning the image. Skip transitions for reduced motion. See `@src/app/features/projects/projects.html`.
-- **Contact form.** Keep accessible field labels, associate error descriptions with their fields, and announce delivery errors to assistive technology. Keep error descriptions visually hidden. Only the red rule appears below an invalid field or a failed submission. On the confirmation page, center the heading and reply-time message. Maintain a clear focus treatment and at least 44px of height for text inputs and the submit action. See `@src/app/features/contact/contact.html`.
+- **Contact form.** Keep accessible field labels, associate error descriptions with their fields, and announce delivery errors to assistive technology. Keep field and rejection messages visually hidden, with a red rule below the affected control. When delivery is uncertain, keep the draft and display a warning about duplicate messages. If an accepted message’s confirmation page fails to open, keep the fields read-only and offer “View confirmation” to retry navigation without sending another message. Center the heading and reply-time message on the confirmation page. Allow at least 44px of height for text inputs and the submit action. See `@src/app/features/contact/contact.html`.
 - **Optimized image.** Use the shared `NgOptimizedImage` wrapper for photographic content. Supply dimensions or an aspect ratio where needed to reserve space, match `sizes` to the rendered layout for responsive candidates, and set the crop by view. Prioritize the main above-the-fold image and lazy-load offscreen media. See `@src/app/shared/optimized-image/optimized-image.html`.
 - **Not found.** Reuse the centered white status code and heading for missing routes and content. See `@src/app/shared/not-found-view/not-found-view.html`.
 
 ## Do's and Don'ts
 
 - Give a full-bleed image enough space to carry the introduction. Keep extra labels, badges, and calls to action out of the Home and About compositions.
-- Preserve the subject and text contrast when selecting a photo or changing its crop. Check focus indicators against the surfaces and images they appear on, and verify WCAG AA contrast for essential text and controls.
+- Preserve the subject and text contrast when selecting a photo or changing its crop. Verify WCAG AA contrast for essential text and controls.
 - Keep article typography scoped to the reading column. Extend existing theme variables and component styles when applying a shared design decision.
