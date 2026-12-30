@@ -38,7 +38,38 @@ import {
 } from '../../../shared/contact';
 import { Seo } from '../../core/seo';
 
-const DELIVERY_MESSAGE = 'We could not send your message. Please try again.';
+interface DeliveryFeedback {
+  readonly kind: 'rejected' | 'unknown' | 'accepted';
+  readonly message: string;
+}
+
+const UNCONFIRMED: DeliveryFeedback = {
+  kind: 'unknown',
+  message: 'Delivery is unconfirmed. Sending again may duplicate your message.',
+};
+
+function deliveryFailure(status: number): DeliveryFeedback {
+  // A network or upstream failure can occur after the Worker sends the email.
+  if (status < 400 || status >= 500) {
+    return UNCONFIRMED;
+  }
+  if (status === 429) {
+    return {
+      kind: 'rejected',
+      message: 'Too many attempts. Please try again in a minute.',
+    };
+  }
+  if (status === 400) {
+    return {
+      kind: 'rejected',
+      message: 'Check your name, email address, and message, then try again.',
+    };
+  }
+  return {
+    kind: 'rejected',
+    message: 'We could not send your message. Please try again.',
+  };
+}
 
 const EMPTY_CONTACT: ContactSubmission = {
   fullName: '',
@@ -71,12 +102,18 @@ export class Contact {
   private readonly model = signal(EMPTY_CONTACT);
 
   protected readonly contactPath: string = CONTACT_PATH;
-  protected readonly deliveryError: WritableSignal<string> = signal('');
+  protected readonly feedback: WritableSignal<DeliveryFeedback | null> =
+    signal(null);
+  protected readonly accepted: Signal<boolean> = computed(
+    () => this.feedback()?.kind === 'accepted'
+  );
 
   protected readonly contactForm: FieldTree<ContactSubmission> = form(
     this.model,
     (path) => {
-      readonly(path, { when: ({ state }) => state.submitting() });
+      readonly(path, {
+        when: ({ state }) => state.submitting() || this.accepted(),
+      });
       required(path.fullName, { message: 'Enter your name.' });
       validate(path.fullName, ({ value }) =>
         value() && value().trim().length < MIN_NAME_LENGTH
@@ -107,7 +144,7 @@ export class Contact {
       submission: {
         action: () => this.sendMessage(),
         onInvalid: ({ fullName, email, projectInfo }) => {
-          this.deliveryError.set('');
+          this.feedback.set(null);
           const firstInvalid = [fullName(), email(), projectInfo()].find(
             (field) => field.invalid()
           );
@@ -139,8 +176,12 @@ export class Contact {
   }
 
   private async sendMessage(): Promise<TreeValidationResult> {
+    if (this.accepted()) {
+      await this.openConfirmation();
+      return;
+    }
     const draft = this.model();
-    this.deliveryError.set('');
+    this.feedback.set(null);
     try {
       const response = await firstValueFrom(
         this.http.post(CONTACT_PATH, draft, {
@@ -149,30 +190,39 @@ export class Contact {
         })
       );
       if (response.status !== 204) {
-        this.deliveryError.set(DELIVERY_MESSAGE);
+        this.feedback.set(UNCONFIRMED);
         return;
       }
     } catch (error: unknown) {
-      const status = error instanceof HttpErrorResponse ? error.status : 0;
-      if (status === 429) {
-        this.deliveryError.set(
-          'Too many attempts. Please try again in a minute.'
-        );
-      } else if (status === 400) {
-        this.deliveryError.set(
-          'Check your name, email address, and message, then try again.'
-        );
-      } else {
-        this.deliveryError.set(DELIVERY_MESSAGE);
-      }
+      this.feedback.set(
+        deliveryFailure(error instanceof HttpErrorResponse ? error.status : 0)
+      );
       return;
     }
 
     if (!this.destroyRef.destroyed && this.model() === draft) {
-      this.contactForm().reset(EMPTY_CONTACT);
-      await this.router.navigateByUrl(CONTACT_THANKS_PATH, {
-        replaceUrl: true,
-      });
+      await this.openConfirmation();
     }
+  }
+
+  private async openConfirmation(): Promise<void> {
+    this.feedback.set({ kind: 'accepted', message: 'Your message was sent.' });
+    const opened = await this.router
+      .navigateByUrl(CONTACT_THANKS_PATH, {
+        replaceUrl: true,
+      })
+      .catch(() => false);
+    if (this.destroyRef.destroyed) {
+      return;
+    }
+    if (opened) {
+      this.contactForm().reset(EMPTY_CONTACT);
+      return;
+    }
+    // A cancelled navigation or missing lazy bundle cannot undo the 204.
+    this.feedback.set({
+      kind: 'accepted',
+      message: 'Your message was sent. The confirmation page did not open.',
+    });
   }
 }

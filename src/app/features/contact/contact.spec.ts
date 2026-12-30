@@ -117,7 +117,12 @@ describe('Contact', () => {
     );
   });
 
-  it('keeps the draft when rate limited and navigates after a successful retry', async () => {
+  function fillContactForm(): {
+    form: HTMLFormElement;
+    name: HTMLInputElement;
+    email: HTMLInputElement;
+    message: HTMLTextAreaElement;
+  } {
     const host = fixture.nativeElement as HTMLElement;
     const form = host.querySelector('form');
     assert.isNotNull(form);
@@ -136,6 +141,95 @@ describe('Contact', () => {
       field.value = value;
       field.dispatchEvent(new Event('input'));
     }
+    return { form, name, email, message };
+  }
+
+  it.each([0, 200, 503])(
+    'keeps the draft when delivery cannot be confirmed (status %s)',
+    async (status) => {
+      const { form, message } = fillContactForm();
+      form.requestSubmit();
+      const request = http.expectOne('/api/contact');
+      expect(request.request.timeout).toBe(15_000);
+      if (status === 0) {
+        request.error(new ProgressEvent('error'));
+      } else {
+        request.flush(null, {
+          status,
+          statusText: status === 200 ? 'OK' : 'Unavailable',
+        });
+      }
+      await fixture.whenStable();
+
+      expect(message.value).toBe('Project details');
+      expect(message.readOnly).toBe(false);
+      expect(
+        form.querySelector('[role="alert"]:not(.visually-hidden)')?.textContent
+      ).toContain('Delivery is unconfirmed');
+      expect(form.querySelector('[role="alert"]')?.textContent).toContain(
+        'duplicate'
+      );
+      expect(TestBed.inject(Router).url).not.toBe('/contact/thank-you');
+      http.expectNone('/api/contact');
+    }
+  );
+
+  it('keeps a rejected draft editable without suggesting it was sent', async () => {
+    const { form, message } = fillContactForm();
+    form.requestSubmit();
+    http
+      .expectOne('/api/contact')
+      .flush(null, { status: 400, statusText: 'Bad Request' });
+    await fixture.whenStable();
+    expect(
+      form.querySelector('[role="alert"].visually-hidden')?.textContent
+    ).toContain('Check your name');
+    expect(message.value).toBe('Project details');
+    expect(message.readOnly).toBe(false);
+    http.expectNone('/api/contact');
+  });
+
+  it.each(['cancelled', 'failed'])(
+    'retries only the confirmation when navigation is %s after a 204',
+    async (reason) => {
+      const router = TestBed.inject(Router);
+      const path = 'contact/thank-you';
+      router.resetConfig([
+        {
+          path,
+          canActivate: [() => reason !== 'cancelled'],
+          loadComponent: () =>
+            Promise.reject(new Error('Confirmation unavailable')),
+        },
+      ]);
+      const { form, message } = fillContactForm();
+      form.requestSubmit();
+      http
+        .expectOne('/api/contact')
+        .flush(null, { status: 204, statusText: 'No Content' });
+      await fixture.whenStable();
+
+      const button = form.querySelector('button');
+      assert.isNotNull(button);
+      expect(button.textContent?.trim()).toBe('View confirmation');
+      expect(form.querySelector('[role="alert"]')?.textContent).toContain(
+        'Your message was sent.'
+      );
+      expect(message.readOnly).toBe(true);
+      expect(message.value).toBe('Project details');
+      expect(router.url).not.toBe('/contact/thank-you');
+      router.resetConfig([{ path, component: ContactThanks }]);
+      button.click();
+      await fixture.whenStable();
+
+      expect(router.url).toBe('/contact/thank-you');
+      http.expectNone('/api/contact');
+    }
+  );
+
+  it('keeps the draft when rate limited and navigates after a successful retry', async () => {
+    const host: HTMLElement = fixture.nativeElement;
+    const { form, name, email, message } = fillContactForm();
     form.requestSubmit();
     const firstRequest = http.expectOne({
       method: 'POST',

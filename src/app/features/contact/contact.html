@@ -61,16 +61,29 @@
         <button
           type="submit"
           class="contact__submit"
-          [class.contact__submit--error]="deliveryError()"
+          [class.contact__submit--error]="feedback() && !accepted()"
           [disabled]="contactForm().submitting()"
         >
-          @if (contactForm().submitting()) {
+          @if (accepted()) {
+            {{
+              contactForm().submitting()
+                ? 'Opening confirmation…'
+                : 'View confirmation'
+            }}
+          } @else if (contactForm().submitting()) {
             <span class="contact__submit-loading">Sending…</span>
           } @else {
             Send
           }
         </button>
-        <p class="visually-hidden" role="alert">{{ deliveryError() }}</p>
+        <p
+          [class.visually-hidden]="
+            !feedback() || feedback()?.kind === 'rejected'
+          "
+          role="alert"
+        >
+          {{ feedback()?.message }}
+        </p>
       </div>
     </form>
   </div>

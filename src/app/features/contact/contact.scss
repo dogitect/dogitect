@@ -114,6 +114,10 @@
   flex-direction: column;
   align-items: flex-start;
   margin-top: var(--space-md);
+
+  p:not(.visually-hidden) {
+    margin: var(--space-md) 0 0;
+  }
 }
 
 .contact__submit {
