@@ -29,7 +29,7 @@
   {
     "title": "Pinax",
     "brandColor": "#85B68F",
-    "description": "Pinax is a private media library that runs in your browser. Organise images, video and audio in folders, then find a reference by colour or tag.",
+    "description": "Pinax is a high-performance asset manager for film and television production teams. Organise stills, storyboards and concept art, then find images by colour or tag.",
     "url": "https://pinax.dogitect.com",
     "mark": "/marks/pinax.svg",
     "artwork": "images/projects/pinax.avif",
@@ -38,7 +38,7 @@
   {
     "title": "Rune",
     "brandColor": "#80AEE2",
-    "description": "Rune is a private workspace for writing and presenting in your browser. Draft notes in Markdown, connect ideas on a canvas and turn your notes into slides.",
+    "description": "Rune is a workspace for teams to write guides, record decisions and build a shared knowledge base. It’s designed for both self-hosted and managed deployments.",
     "url": "https://rune.dogitect.com",
     "mark": "/marks/rune.svg",
     "artwork": "images/projects/rune.avif",

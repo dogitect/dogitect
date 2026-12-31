@@ -41,7 +41,7 @@ export const STATIC_PAGES: Readonly<Record<StaticPageKey, StaticPage>> = {
     path: '/projects',
     title: 'Projects',
     description:
-      'Explore Arcus for AI and cloud design, Krios for cloud operations, Serio for technical documentation, Pinax for visual assets and Rune for notes and slides.',
+      'Explore Arcus for AI and cloud design, Krios for cloud operations, Serio for technical documentation, Pinax for film and TV assets, and Rune for team wikis.',
     keywords: ['projects', 'products', 'Leon Xia', 'DOGITECT'],
   },
   blog: {
