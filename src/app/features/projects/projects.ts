@@ -2,15 +2,17 @@
 
 import {
   Component,
+  DestroyRef,
   computed,
   inject,
   signal,
   viewChild,
+  viewChildren,
+  type ElementRef,
   type WritableSignal,
 } from '@angular/core';
 import projects from '../../../../content/projects/projects.json';
 import { STATIC_PAGES } from '../../../shared/seo';
-import { ImageUrls } from '../../core/image-urls';
 import { Seo } from '../../core/seo';
 import { OptimizedImage } from '../../shared/optimized-image/optimized-image';
 import { Stage } from './stage/stage';
@@ -26,10 +28,9 @@ interface Project {
   readonly url: string;
   readonly brandColor: string;
   readonly artwork: string;
-  readonly closeUp: string;
 }
 
-/** The project catalog loads with the route, keeping the opening page small. */
+/** The project catalogue loads with the route, keeping the opening page small. */
 @Component({
   selector: 'app-projects',
   imports: [OptimizedImage, Stage],
@@ -37,19 +38,21 @@ interface Project {
   styleUrl: './projects.scss',
   host: {
     '(document:keydown)': 'onKey($event)',
-    '(document:focusin)': 'matched = 0',
-    '(window:blur)': 'matched = 0',
+    '(document:focusin)': 'matched = 0; cancelHover()',
+    '(window:blur)': 'matched = 0; cancelHover()',
     '(window:pagehide)': 'stageRequested.set(false)',
   },
 })
 export class Projects {
-  private readonly images = inject(ImageUrls);
+  private readonly triggers =
+    viewChildren<ElementRef<HTMLButtonElement>>('trigger');
+  private hoverTimer = 0;
+  private pending = -1;
+  private last?: { x: number; y: number };
+  private touchLock = 0;
 
   protected readonly heading: string = STATIC_PAGES.projects.title;
-  protected readonly projects: readonly Project[] = projects.map((project) => ({
-    ...project,
-    closeUp: this.images.src(project.artwork, 480),
-  }));
+  protected readonly projects: readonly Project[] = projects;
   protected readonly activeIndex: WritableSignal<number> = signal(0);
   protected readonly stageRequested: WritableSignal<boolean> = signal(false);
   protected matched = 0;
@@ -69,6 +72,7 @@ export class Projects {
 
   constructor() {
     inject(Seo).setPageSeo('projects');
+    inject(DestroyRef).onDestroy(() => this.cancelHover());
   }
 
   // Remember only how far through the word we are. Leave typing untouched.
@@ -130,10 +134,78 @@ export class Projects {
     }
   }
 
-  // A stationary pointer after a route change should not override the first card.
-  protected onPointerMove(event: PointerEvent, index: number): void {
-    if (event.pointerType === 'mouse' && event.buttons === 0) {
-      this.activeIndex.set(index);
+  private select(index: number): void {
+    this.cancelHover();
+    this.activeIndex.set(index);
+  }
+
+  protected activate(event: MouseEvent, index: number): void {
+    this.last = { x: event.clientX, y: event.clientY };
+    this.select(index);
+  }
+
+  protected press(event: PointerEvent): void {
+    if (event.pointerType !== 'mouse') {
+      this.touchLock = performance.now() + 750;
     }
+    this.cancelHover();
+  }
+
+  protected cancelHover(): void {
+    window.clearTimeout(this.hoverTimer);
+    this.pending = -1;
+  }
+
+  protected resetPointer(): void {
+    this.cancelHover();
+    this.last = undefined;
+  }
+
+  // Open only after a brief intentional hover. Moving panels cannot select
+  // another project under a resting pointer. A fast trip to the link is safe.
+  protected onPointerMove(event: PointerEvent, index: number): void {
+    if (
+      event.pointerType !== 'mouse' ||
+      event.buttons ||
+      this.touchLock > performance.now()
+    ) {
+      return;
+    }
+    if (event.clientX === this.last?.x && event.clientY === this.last.y) {
+      return;
+    }
+    this.last = { x: event.clientX, y: event.clientY };
+    if (index === this.activeIndex()) {
+      this.cancelHover();
+      return;
+    }
+    if (this.pending === index) {
+      return;
+    }
+    this.cancelHover();
+    this.pending = index;
+    this.hoverTimer = window.setTimeout(() => this.select(index), 85);
+  }
+
+  protected step(event: KeyboardEvent, index: number): void {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) {
+      return;
+    }
+    const length = this.projects.length;
+    const choices: Record<string, number> = {
+      ArrowRight: (index + 1) % length,
+      ArrowLeft: (index + length - 1) % length,
+      ArrowDown: (index + 1) % length,
+      ArrowUp: (index + length - 1) % length,
+      Home: 0,
+      End: length - 1,
+    };
+    const next = choices[event.key];
+    if (typeof next !== 'number') {
+      return;
+    }
+    event.preventDefault();
+    this.select(next);
+    this.triggers()[next]?.nativeElement.focus();
   }
 }

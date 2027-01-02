@@ -1,0 +1,134 @@
+// Copyright 2027 Leon Xia. MIT License.
+article {
+  display: grid;
+  grid-template-columns: 46.4% 1fr;
+  gap: 7%;
+  padding: 42px var(--page-edge) 64px;
+  max-width: 1780px;
+  margin: auto;
+}
+a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: inherit;
+  gap: 0.6em;
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+.scene {
+  position: sticky;
+  top: calc(var(--header-height) + 18px);
+  display: grid;
+  align-items: center;
+  height: clamp(480px, calc(100svh - var(--header-height) - 106px), 900px);
+  --optimized-image-height: 100%;
+  --optimized-image-position: 50% 74%;
+  background: var(--color-surface);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(transparent 62%, #060b0eed);
+  }
+}
+.return {
+  position: absolute;
+  inset: auto 28px 16px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 15px;
+}
+.label {
+  font:
+    11px/1.55 "IBM Plex Mono",
+    monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-on-surface-variant);
+}
+.return .label {
+  color: #e2e8ed;
+}
+section {
+  padding: 30px 0;
+  max-width: 35.5rem;
+  min-width: 0;
+}
+h1 {
+  margin: 16px 0 26px;
+  font-size: clamp(48px, 4.17vw, 68px);
+  line-height: 1.1;
+  letter-spacing: -0.06em;
+}
+p {
+  margin: 0;
+  font:
+    400 17px/1.59 Inter,
+    sans-serif;
+  letter-spacing: -0.018em;
+}
+.intro {
+  font-size: 20px;
+  line-height: 1.55;
+  letter-spacing: -0.025em;
+  color: #e2e8e6;
+}
+h2 {
+  margin: 30px 0 10px;
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+}
+nav {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+.related {
+  color: var(--color-accent);
+  flex-basis: 100%;
+}
+.next {
+  margin-left: auto;
+  color: var(--color-on-surface);
+}
+@media (max-width: 760px) {
+  article {
+    display: block;
+    padding: 0;
+  }
+  .scene {
+    position: relative;
+    top: 0;
+    height: clamp(255px, 38svh, 400px);
+    --optimized-image-position: 50% 64%;
+  }
+  .return {
+    inset: auto 20px 16px;
+  }
+  section {
+    padding: 28px var(--page-edge) 42px;
+  }
+  h1 {
+    font-size: 44px;
+    margin: 10px 0 20px;
+  }
+  .intro {
+    font-size: 19px;
+  }
+  h2 {
+    font-size: 20px;
+  }
+}

@@ -1,0 +1,62 @@
+@if (project(); as item) {
+  <article>
+    <div class="scene">
+      <app-optimized-image
+        [src]="item.artwork"
+        alt=""
+        [priority]="true"
+        sizes="(max-width: 760px) 100vw, 46vw"
+      />
+      <div class="return">
+        <a routerLink="/projects">← &nbsp; Back to projects</a>
+        <span class="label"
+          >0{{ item.index + 1 }} &nbsp; / &nbsp; 0{{ total }}</span
+        >
+      </div>
+    </div>
+
+    <section>
+      <header>
+        <span class="label"
+          >{{ item.note.subject }}
+          @if (item.status) {
+            <span class="stage"> / {{ item.status }}</span>
+          }
+        </span>
+      </header>
+      <h1>{{ item.name }}</h1>
+      <p class="intro">{{ item.note.introduction }}</p>
+      @for (part of item.note.sections; track part.heading) {
+        <h2>{{ part.heading }}</h2>
+        <p>{{ part.text }}</p>
+      }
+      <nav aria-label="Project links">
+        @if (related(); as post) {
+          <a class="link related" [routerLink]="['/blog', post.slug]"
+            >Read the engineering note</a
+          >
+        }
+        @if (item.website) {
+          <a
+            class="link"
+            [href]="item.website"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Visit {{ item.name }} <span aria-hidden="true">↗</span
+            ><span class="visually-hidden"> (opens in a new tab)</span>
+          </a>
+        } @else if (item.slug === 'etra') {
+          <a class="link" routerLink="/contact"
+            >Contact Leon <span aria-hidden="true">→</span></a
+          >
+        }
+        <a class="next" [routerLink]="['/projects', item.next.slug]">
+          Next &nbsp; / &nbsp; {{ item.next.name }} &nbsp;→
+        </a>
+      </nav>
+    </section>
+  </article>
+} @else {
+  <app-not-found-view />
+}

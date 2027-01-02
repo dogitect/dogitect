@@ -2,7 +2,7 @@
   {
     "title": "Arcus",
     "brandColor": "#4FBAC1",
-    "description": "Arcus helps architects turn a brief into an editable diagram of an AI or cloud system. They can review AI suggestions, trace how data moves between services and export the diagram as SVG or PNG.",
+    "description": "Turn a brief into an editable AI or cloud architecture diagram. Trace data flows, refine connections and export the design as SVG or PNG.",
     "url": "https://arcus.dogitect.com",
     "mark": "/marks/arcus.svg",
     "artwork": "images/projects/arcus.avif",
@@ -11,7 +11,7 @@
   {
     "title": "Krios",
     "brandColor": "#97AEBB",
-    "description": "Krios shows how a checkout service slows down and recovers across two clouds. The interactive demo uses simulated traffic to compare response times in London and Frankfurt.",
+    "description": "Follow a service as it slows down and recovers across two clouds. Compare simulated checkout traffic in London and Frankfurt.",
     "url": "https://krios.dogitect.com",
     "mark": "/marks/krios.svg",
     "artwork": "images/projects/krios.avif",
@@ -20,7 +20,7 @@
   {
     "title": "Serio",
     "brandColor": "#ABABAB",
-    "description": "Serio explores how AI could help teams keep documentation current. In the demo, a change to an API prompts a suggested edit that an engineer reviews before publication.",
+    "description": "Keep technical documentation in sync with your product. Review the edits Serio suggests when an API changes.",
     "url": "https://serio.dogitect.com",
     "mark": "/marks/serio.svg",
     "artwork": "images/projects/serio.avif",
@@ -43,5 +43,32 @@
     "mark": "/marks/rune.svg",
     "artwork": "images/projects/rune.avif",
     "status": "Beta"
+  },
+  {
+    "title": "Etra",
+    "brandColor": "#e9d5b3",
+    "description": "A desktop-first Angular toolkit for building interfaces, interactive canvases and node-based editors.",
+    "url": "https://github.com/dogitect/etra",
+    "mark": "",
+    "artwork": "images/projects/etra.avif",
+    "status": ""
+  },
+  {
+    "title": "Astro Hermit",
+    "brandColor": "#e9d5b3",
+    "description": "A reading-first documentation theme for Astro. Publish Markdown with a navigation tree and a table of contents that follows the reader.",
+    "url": "https://github.com/dogitect/astro-hermit",
+    "mark": "",
+    "artwork": "images/projects/astro-hermit.avif",
+    "status": ""
+  },
+  {
+    "title": "Skills",
+    "brandColor": "#e9d5b3",
+    "description": "A collection of reusable instructions for coding agents, covering technical writing, issue triage, pull requests and releases.",
+    "url": "https://github.com/dogitect/skills",
+    "mark": "",
+    "artwork": "images/projects/skills.avif",
+    "status": ""
   }
 ]

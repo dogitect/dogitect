@@ -26,7 +26,7 @@ export class Stage {
   readonly dismissed: OutputEmitterRef<void> = output<void>();
   protected readonly acts: readonly string[] = ['I', 'II', 'III', 'IV', 'V'];
   protected readonly cast: readonly { title: string; mark: string }[] =
-    projects;
+    projects.filter((item) => item.mark);
 
   constructor() {
     const destroy = inject(DestroyRef);
