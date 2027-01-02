@@ -85,8 +85,8 @@ components:
 # DOGITECT — The cabin
 
 Leon Xia is an AI & Cloud Solutions Architect. The [home page](src/app/layout/hero-background/hero-background.html)
-opens directly on a cabin at Victoria Peak. Keep the wordmark, menu, weather
-symbol and **Hi** in the DOM so navigation works independently of WebGPU.
+opens directly on a cabin at Victoria Peak. Keep the wordmark, menu and **Hi**
+in the DOM so navigation works independently of WebGPU.
 
 ## Navigation
 
@@ -117,8 +117,8 @@ spinner or progress line. Only the live canvas fades in, over 380ms after
 its first frame finishes. Skip the fade for reduced motion. Match the
 static and live crops so the roof, firewood and doorway stay in place.
 
-Set **Hi** in white at the lower left. The weather symbol sits immediately
-left of the menu. Its accessible name includes Hong Kong.
+Set **Hi** in white at the lower left. Keep the live scene responsive to
+weather even when the weather controls are absent.
 
 - Follow Hong Kong time. Morning light comes from the right and evening light
   from the left. The Sun can be outside the frame or behind the ridge.
@@ -133,10 +133,12 @@ left of the menu. Its accessible name includes Hong Kong.
   Suppress continuous movement, lightning and meteor playback. If WebGPU
   is unavailable, show the seasonal still with the same framing and dates.
 
-The weather symbol opens the observations and their times. Separate preview
-values from live readings and indicate missing observations. Press **X** on
-the home page to open the [preview controls](src/app/layout/hero-background/scene-preview.html).
-Keep them hidden on arrival. Centre the time track on the viewport, with
+Only **X** on the home page reveals the [preview controls](src/app/layout/hero-background/scene-preview.html)
+and the weather symbol immediately left of the menu. Include Hong Kong in its
+accessible name. The symbol opens the live observations and their times.
+Separate preview values from live readings and indicate missing observations.
+Remove the symbol and its popover when the preview closes.
+Centre the time track on the viewport, with
 equal space for the time and **Live**. Keep the native range input 44px high
 and support dragging and arrow keys. Use a 3px track and a 14px thumb.
 Use one row above 1180px. From 761px through 1180px place the timeline above

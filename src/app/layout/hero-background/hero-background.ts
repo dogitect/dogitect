@@ -20,6 +20,7 @@ import {
   images,
   portraitImage,
   readReport,
+  refreshReport,
   seasonNow,
   toSky,
   type Sky,
@@ -48,6 +49,7 @@ export class HeroBackground {
     Date.now();
   protected readonly bearing: number = viewBearing;
   protected readonly now: WritableSignal<number> = signal(Date.now());
+  private previewOrigin: HTMLElement | null = null;
   protected readonly previewOpen: WritableSignal<boolean> = signal(false);
   protected readonly demo: WritableSignal<Demo | null> = signal(null);
   private readonly instant = computed(() => this.demo()?.instant ?? this.now());
@@ -153,13 +155,13 @@ export class HeroBackground {
           }
           const report: unknown = await response.json();
           if (!abort.aborted) {
-            this.report.set(readReport(report, Date.now()));
+            this.report.update((last) =>
+              refreshReport(last, report, Date.now())
+            );
           }
         } catch {
           if (!abort.aborted) {
-            this.report.update((report) =>
-              report ? readReport({ ...report, stale: true }, Date.now()) : null
-            );
+            this.report.update((last) => refreshReport(last, null, Date.now()));
           }
         } finally {
           inFlight = false;
@@ -253,6 +255,11 @@ export class HeroBackground {
       if (this.previewOpen()) {
         this.closePreview();
       } else {
+        const active = this.document.activeElement;
+        this.previewOrigin =
+          active instanceof HTMLElement && active !== this.document.body
+            ? active
+            : null;
         this.previewOpen.set(true);
       }
     }
@@ -261,6 +268,13 @@ export class HeroBackground {
   protected closePreview(): void {
     this.now.set(Date.now());
     this.demo.set(null);
+    if (this.document.activeElement?.closest('app-hero-background')) {
+      const origin = this.previewOrigin?.isConnected
+        ? this.previewOrigin
+        : this.document.getElementById('main-content');
+      origin?.focus({ preventScroll: true });
+    }
+    this.previewOrigin = null;
     this.previewOpen.set(false);
   }
 

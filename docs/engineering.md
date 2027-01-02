@@ -101,11 +101,15 @@ over the preceding hour. Cloud cover and branch movement are visual
 interpretations. Label the station and observation times separately from
 the cabin location.
 
-Bound each request to 4.5 seconds. Refresh successful readings after five
-minutes and retry failed feeds after one minute. Expire sky readings after
-95 minutes, rain after 60 and wind after 40, measured from observation time.
-Show gaps when readings expire. Keep preview controls local and use fixture
-responses for local verification.
+Bound each request to 4.5 seconds and bypass HTTP caches for the fixed
+feed URLs. Refresh complete samples after five minutes or on expiry,
+whichever comes first. Retry missing or incomplete feeds after one minute.
+The regional sky report expires 95 minutes after the bulletin's `updateTime`.
+Use `iconUpdateTime` only if the issue time is absent. An unchanged symbol
+can span several bulletins. Rain and wind expire 60 and 40 minutes after
+their own observation times. Keep wind and gust from the same sample.
+Retain newer, unexpired data across partial responses and flag limited data.
+Use fixture responses for local verification.
 
 ## Content and images
 
@@ -276,8 +280,9 @@ Check [the design](../DESIGN.md) independently of the automated suite.
    footnotes, dialog focus and resizing. Check that **Hello world!** has one
    heading and no outline. Verify each download against the original PDF,
    including status, MIME type, header, page count and bytes.
-3. On the home page verify **X**, Escape, typing in fields and restoration
-   of live values. Check midnight in Hong Kong, the year boundary, rapid
+3. Verify the home page has no weather controls until **X**. Check the
+   observations popover, Escape, typing in fields and restoration of live
+   values on exit. Check midnight in Hong Kong, the year boundary, rapid
    season changes and repeated entry to and exit from **Halloween**. Check
    the static view, device loss and resource disposal on route changes.
 4. With clear skies, compare winter post shadows at 07:54 and 16:50 HKT.

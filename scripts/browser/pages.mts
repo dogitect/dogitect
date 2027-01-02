@@ -135,14 +135,40 @@ export async function checkHome(
   await tabTo(page.getByRole('link', { name: 'Skip to content' }));
   await page.keyboard.press('Enter');
   await checkFocus(page.getByRole('main'));
+  const details = root.locator('#observations');
+  const checkHidden = async (): Promise<void> => {
+    assert.equal(
+      await root
+        .locator('.weather, app-weather-icon, #observations, app-scene-preview')
+        .count(),
+      0
+    );
+  };
+  await checkHidden();
+  await page.keyboard.press('x');
+  const closePreview = preview.getByRole('button', { name: 'Close preview' });
+  await closePreview.waitFor();
   await tabTo(weather);
   await weather.press('Enter');
-  const details = root.locator('#observations');
   await details.getByText(/King's Park/).waitFor();
   await details.getByText('0 mm').waitFor();
+  await details.getByText('3 km/h', { exact: true }).waitFor();
+  await details.getByText('8 km/h', { exact: true }).waitFor();
+  assert.doesNotMatch(
+    await details.innerText(),
+    /Limited data|Sky unavailable/
+  );
   await checkPage(page);
   await page.keyboard.press('Escape');
   await details.waitFor({ state: 'hidden' });
+  await checkFocus(weather);
+  assert.ok(await closePreview.isVisible());
+  await weather.press('Enter');
+  await details.waitFor();
+  await page.keyboard.press('x');
+  await details.waitFor({ state: 'detached' });
+  await checkHidden();
+  await checkFocus(page.getByRole('main'));
   await toggle.press('Enter');
   await menu.waitFor();
   await tabTo(menu.getByRole('link', { name: 'Overview' }));
@@ -159,8 +185,9 @@ export async function checkHome(
   await page.keyboard.press('Escape');
   await menu.waitFor({ state: 'hidden' });
   await checkFocus(toggle);
-
   await page.keyboard.press('x');
+  await weather.waitFor();
+  assert.ok(await details.isHidden());
   await preview.getByRole('button', { name: 'Halloween' }).waitFor();
   await preview.getByRole('button', { name: 'Weather', exact: true }).click();
   await preview.getByRole('button', { name: 'Thunderstorm' }).click();
@@ -224,6 +251,8 @@ export async function checkHome(
   await checkTimeline(page);
   await page.keyboard.press('x');
   await preview.waitFor({ state: 'detached' });
+  await checkHidden();
+  await checkFocus(toggle);
   assert.equal(await photo.getAttribute('src'), initial);
   await decodeImage(photo);
   await finishSceneRequests(page);
@@ -231,6 +260,18 @@ export async function checkHome(
   await root.locator('.plate.tall').waitFor();
   await finishSceneRequests(page);
   assert.match((await photo.getAttribute('src')) ?? '', /-portrait\.webp$/);
+  await page.keyboard.press('x');
+  await weather.tap();
+  await details.getByText('Live weather').waitFor();
+  const tools = await preview.locator('.tools').boundingBox();
+  const panel = await details.boundingBox();
+  assert.ok(tools && panel && tools.y + tools.height <= panel.y);
+  assert.ok(panel.y + panel.height <= 844);
+  await page.keyboard.press('Escape');
+  await details.waitFor({ state: 'hidden' });
+  await closePreview.tap();
+  await preview.waitFor({ state: 'detached' });
+  await checkHidden();
   await page.keyboard.press('x');
   await preview.getByRole('button', { name: 'Halloween' }).tap();
   await preview.getByText('19:30 HKT', { exact: true }).waitFor();
@@ -240,6 +281,7 @@ export async function checkHome(
   await checkPage(page);
   await page.keyboard.press('Escape');
   await preview.waitFor({ state: 'detached' });
+  await checkHidden();
   await decodeImage(photo);
   await finishSceneRequests(page);
   await page.setViewportSize({ width: 1366, height: 860 });

@@ -153,24 +153,37 @@ describe('HeroBackground', () => {
     expect(image).toBeTruthy();
   });
 
-  it('ignores previous simulation links and only exposes observations', () => {
+  it('keeps observations and the preview out of the page until X', async () => {
     const root: HTMLElement = fixture.nativeElement;
-    expect(
-      root.querySelector('input,.controls,.seasons,.clock,#presets,pre')
-    ).toBeNull();
-    expect(root.querySelectorAll('button')).toHaveLength(1);
-    const weather = root.querySelector('button');
-    assert.isNotNull(weather);
-    expect(weather.textContent?.trim()).toBe('');
-    expect(weather.getAttribute('aria-label')).toContain(
-      'Hong Kong weather details'
-    );
-    expect(weather.getAttribute('popovertarget')).toBe('observations');
-    expect(root.querySelector('#observations')).toBeTruthy();
-    expect(weather.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+    const hidden = (): void => {
+      expect(
+        root.querySelector(
+          'button, #observations, app-scene-preview, #presets, app-weather-icon, input, .controls, .seasons, .clock, pre'
+        )
+      ).toBeNull();
+    };
+    hidden();
     expect(root.querySelector('picture img')?.getAttribute('src')).toBe(
       openingFrame(component['now'](), false)
     );
+    for (const close of ['x', 'Escape']) {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'X' }));
+      await fixture.whenStable();
+      const weather = root.querySelector('button.weather');
+      assert.isNotNull(weather);
+      expect(weather.textContent?.trim()).toBe('');
+      expect(weather.getAttribute('aria-label')).toContain(
+        'Hong Kong weather details'
+      );
+      expect(weather.getAttribute('popovertarget')).toBe('observations');
+      expect(root.querySelector('#observations')?.textContent).toContain(
+        'Live weather'
+      );
+      expect(weather.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: close }));
+      await fixture.whenStable();
+      hidden();
+    }
   });
 
   it('toggles the demo with X only and resets when dismissed', () => {

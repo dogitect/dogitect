@@ -129,6 +129,14 @@ aside {
     --edge: 22px;
     --bottom: calc(18px + env(safe-area-inset-bottom));
   }
+  aside {
+    // Leave the second row of preview controls accessible on phones.
+    top: calc(105px + env(safe-area-inset-top));
+    max-height: calc(
+      100dvh - 121px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    );
+    padding-block: 16px 8px;
+  }
   .weather {
     right: calc(68px + env(safe-area-inset-right));
     top: calc(10px + env(safe-area-inset-top));
