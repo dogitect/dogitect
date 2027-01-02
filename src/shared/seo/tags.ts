@@ -2,9 +2,9 @@
 
 import {
   ASSETS_ORIGIN,
+  SOCIAL_PREVIEW_PATH,
   buildImageUrl,
   publishedImageUrl,
-  SOCIAL_PREVIEW_PATH,
   type ImageSize,
 } from '../images';
 import { CREATOR, SITE_ORIGIN } from './pages';
@@ -19,6 +19,7 @@ export interface DocumentMeta {
   readonly keywords?: readonly string[];
   readonly ogType?: 'website' | 'article';
   readonly ogImage?: string;
+  readonly ogImageAlt?: string;
   readonly locale?: 'en_GB' | 'en_US';
   readonly published?: string;
   readonly breadcrumbs?: readonly { name: string; path: string }[];
@@ -58,7 +59,7 @@ export function metaTags(
   const size = sizes[logical];
   const image = publishedImageUrl(logical, sizes);
   const alt = meta.ogImage
-    ? meta.title
+    ? (meta.ogImageAlt ?? meta.title)
     : 'A hiker with a backpack and wooden staff overlooks a mountain lake.';
   return [
     ['name', 'author', CREATOR.name],
@@ -75,7 +76,7 @@ export function metaTags(
         'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1',
     ],
     ['name', 'keywords', meta.keywords?.join(', ')],
-    ['property', 'og:locale', meta.locale ?? 'en_US'],
+    ['property', 'og:locale', meta.locale ?? 'en_GB'],
     ['property', 'og:title', meta.title],
     ['property', 'og:description', meta.description],
     ['property', 'og:url', SITE_ORIGIN + meta.canonicalPath],

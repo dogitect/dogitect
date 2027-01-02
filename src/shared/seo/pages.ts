@@ -21,6 +21,8 @@ interface StaticPage {
 export type StaticPageKey =
   | 'home'
   | 'blog'
+  | 'insights'
+  | 'services'
   | 'projects'
   | 'about'
   | 'contact'
@@ -41,7 +43,7 @@ export const STATIC_PAGES: Readonly<Record<StaticPageKey, StaticPage>> = {
     path: '/projects',
     title: 'Projects',
     description:
-      'Explore Arcus for AI and cloud design, Krios for cloud operations, Serio for technical documentation, Pinax for film and TV assets, and Rune for team wikis.',
+      'Explore Arcus, Krios, Serio, Pinax, Rune, Etra, Astro Hermit and Skills in Leon Xia’s engineering portfolio.',
     keywords: ['projects', 'products', 'Leon Xia', 'DOGITECT'],
   },
   blog: {
@@ -49,6 +51,19 @@ export const STATIC_PAGES: Readonly<Record<StaticPageKey, StaticPage>> = {
     title: 'Blog',
     description: 'Short personal reflections and technical notes by Leon Xia.',
     keywords: ['blog', 'Leon Xia', 'DOGITECT'],
+  },
+  insights: {
+    path: '/insights',
+    title: 'Insights',
+    description:
+      'Research by Leon Xia on the design and operation of AI and cloud systems.',
+    keywords: ['research', 'AI', 'cloud architecture', 'Leon Xia'],
+  },
+  services: {
+    path: '/services',
+    title: 'Services',
+    description: 'Explore AI and cloud architecture consulting with Leon Xia.',
+    keywords: ['architecture review', 'consulting', 'AI', 'cloud'],
   },
   about: {
     path: '/about',
@@ -91,7 +106,9 @@ export const STATIC_PAGES: Readonly<Record<StaticPageKey, StaticPage>> = {
 
 /** Menu order shared by Angular and the navigation schema. */
 export const NAVIGATION_PAGES: readonly StaticPage[] = [
+  { ...STATIC_PAGES.home, title: 'Overview' },
   STATIC_PAGES.projects,
+  STATIC_PAGES.insights,
   STATIC_PAGES.blog,
   STATIC_PAGES.about,
   STATIC_PAGES.contact,

@@ -8,6 +8,7 @@ import { Seo } from './seo';
 const post: BlogCard = {
   slug: 'first-note',
   title: 'First note',
+  summary: 'First words.',
   description: 'A short note.',
   date: '2026-12-01',
   categories: ['Personal'],

@@ -29,10 +29,25 @@ export interface BlogCard {
   readonly slug: string;
   readonly title: string;
   readonly description: string;
+  readonly summary: string;
   readonly date: string;
   readonly categories: readonly string[];
   readonly draft: boolean;
   readonly cover: string;
+}
+
+export function blogCategory(post: BlogCard): string {
+  return post.slug === 'hello-world'
+    ? 'Journal'
+    : post.categories
+        .filter((category) => category !== 'Engineering')
+        .join(' / ') || 'Engineering';
+}
+
+export interface ArticleHeading {
+  readonly id: string;
+  readonly title: string;
+  readonly level: 2 | 3;
 }
 
 export type BlogBlock =
@@ -40,6 +55,7 @@ export type BlogBlock =
   | { readonly type: 'image'; readonly path: string; readonly alt: string };
 
 export interface BlogFile extends BlogCard {
+  readonly headings: readonly ArticleHeading[];
   readonly blocks: readonly BlogBlock[];
 }
 
@@ -55,6 +71,9 @@ export function isBlogCard(value: unknown): value is BlogCard {
     'description' in value &&
     typeof value.description === 'string' &&
     value.description.length > 0 &&
+    'summary' in value &&
+    typeof value.summary === 'string' &&
+    value.summary.trim().length > 0 &&
     'date' in value &&
     isArticleDate(value.date) &&
     'draft' in value &&
@@ -85,10 +104,30 @@ function isBlogBlock(value: unknown, slug: string): value is BlogBlock {
   );
 }
 
+function isHeading(value: unknown): value is ArticleHeading {
+  return (
+    !!value &&
+    typeof value === 'object' &&
+    'title' in value &&
+    typeof value.title === 'string' &&
+    value.title.trim() !== '' &&
+    'level' in value &&
+    (value.level === 2 || value.level === 3) &&
+    'id' in value &&
+    typeof value.id === 'string' &&
+    /^user-content-section-[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u.test(value.id)
+  );
+}
+
 export function isBlogFile(value: unknown, slug: string): value is BlogFile {
   return (
     isBlogCard(value) &&
     value.slug === slug &&
+    'headings' in value &&
+    Array.isArray(value.headings) &&
+    value.headings.every(isHeading) &&
+    new Set(value.headings.map((section) => section.id)).size ===
+      value.headings.length &&
     'blocks' in value &&
     Array.isArray(value.blocks) &&
     value.blocks.length > 0 &&

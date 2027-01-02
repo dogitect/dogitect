@@ -13,6 +13,7 @@ import { applyDocumentMeta } from '../../shared/seo/document-meta';
 const post: BlogCard = {
   slug: 'first-note',
   title: 'First note',
+  summary: 'First words.',
   description: 'Custom description',
   date: '2026-12-01',
   categories: ['Personal'],
@@ -200,6 +201,30 @@ describe('Seo', () => {
       service.setBlogSeo([post]);
 
       expect(titleSpy).toHaveBeenCalledWith('Blog | DOGITECT');
+    });
+
+    it('clears publication data on a project and noindexes missing details', () => {
+      service.setInsightSeo('ai-native-cloud');
+      expect(title.getTitle()).toContain('AI-Native Cloud');
+      expect(meta.getTag('property="article:published_time"')?.content).toBe(
+        '2026-12-28'
+      );
+      expect(
+        document.getElementById('page-specific-jsonld')?.textContent
+      ).toContain('"Report"');
+      service.setProjectSeo('krios');
+      expect(title.getTitle()).toBe('Krios | DOGITECT');
+      expect(meta.getTag('property="article:published_time"')).toBeNull();
+      expect(
+        document.querySelector('link[rel="canonical"]')?.getAttribute('href')
+      ).toBe('https://dogitect.com/projects/krios');
+      expect(
+        document.getElementById('page-specific-jsonld')?.textContent
+      ).toContain('"CreativeWork"');
+      service.setProjectSeo('absent');
+      expect(title.getTitle()).toBe('404 | DOGITECT');
+      expect(meta.getTag('name="robots"')?.content).toBe('noindex, nofollow');
+      expect(document.getElementById('page-specific-jsonld')).toBeNull();
     });
 
     it('should set Contact SEO correctly', () => {

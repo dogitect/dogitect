@@ -5,6 +5,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { DOCUMENT } from '@angular/common';
 import {
   blogIndexMeta,
+  detailMeta,
   blogLoadingTitle,
   blogPostMeta,
   breadcrumbSchema,
@@ -32,6 +33,23 @@ export class Seo {
       staticMeta(key, this.document.location.pathname),
       key !== 'notFound'
     );
+  }
+
+  setProjectSeo(slug: string): void {
+    this.setDetailSeo('projects', slug);
+  }
+
+  setInsightSeo(slug: string): void {
+    this.setDetailSeo('insights', slug);
+  }
+
+  private setDetailSeo(section: 'projects' | 'insights', slug: string): void {
+    const page = detailMeta(section, slug);
+    if (page) {
+      this.apply(page);
+    } else {
+      this.setPageSeo('notFound');
+    }
   }
 
   /** Keep a matching Worker response, but never carry over a different page. */

@@ -2,7 +2,7 @@
 
 /** @fileoverview Markdown parsing and HTML sanitisation for blog posts. */
 
-import type { Code, Root } from 'mdast';
+import type { Code, Root, RootContent } from 'mdast';
 import mermaid from 'mermaid';
 import rehypeSanitize, { defaultSchema, type Options } from 'rehype-sanitize';
 import rehypeStringify from 'rehype-stringify';
@@ -10,6 +10,7 @@ import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
+import type { ArticleHeading } from '../../src/shared/blog';
 import type { ArticleBlock } from '../../src/shared/blog/article-block';
 import { isArticleDate } from '../../src/shared/blog/article-date';
 
@@ -167,12 +168,67 @@ export function requireText(
   return value.trim();
 }
 
+function headingText(node: RootContent): string {
+  if (node.type === 'text' || node.type === 'inlineCode') {
+    return node.value;
+  }
+  if (node.type === 'break') {
+    return ' ';
+  }
+  return 'children' in node ? node.children.map(headingText).join('') : '';
+}
+
+/** Assign IDs before splitting the article, excluding generated GFM footnotes. */
+export function markSections(tree: Root): ArticleHeading[] {
+  const headings: ArticleHeading[] = [];
+  const used = new Set<string>();
+  function visit(node: RootContent): void {
+    if (node.type === 'footnoteDefinition') {
+      return;
+    }
+    if (node.type === 'heading' && (node.depth === 2 || node.depth === 3)) {
+      const title = headingText(node).replace(/\s+/g, ' ').trim();
+      if (!title) {
+        throw new Error('An article section needs a title');
+      }
+      const slug =
+        title
+          .normalize('NFKC')
+          .toLowerCase()
+          .replace(/['’]/g, '')
+          .match(/[\p{L}\p{N}]+/gu)
+          ?.join('-') || 'heading';
+      const base = 'user-content-section-' + slug;
+      let id = base;
+      for (let suffix = 2; used.has(id); suffix++) {
+        id = base + '-' + suffix;
+      }
+      used.add(id);
+      node.data = { ...node.data, hProperties: { id } };
+      headings.push({ id, title, level: node.depth });
+    } else if ('children' in node) {
+      node.children.forEach(visit);
+    }
+  }
+  tree.children.forEach(visit);
+  return headings;
+}
+
 /** Resolve GFM notes once, then split the sanitised tree at standalone media. */
 export async function renderProse(
   tree: Root,
   mediaOffsets: ReadonlySet<number>
-): Promise<string[]> {
+): Promise<{ heading?: string; parts: string[] }> {
   const html = await htmlProcessor.run(tree);
+  // Keep the author's H1 intact so the reader can insert the byline after it.
+  const first = html.children[0];
+  let heading: string | undefined;
+  if (first?.type === 'element' && first.tagName === 'h1') {
+    heading = String(
+      htmlProcessor.stringify({ type: 'root', children: [first] })
+    );
+    html.children.shift();
+  }
   const parts: string[] = [];
   let start = 0;
   function emit(end: number): void {
@@ -192,7 +248,7 @@ export async function renderProse(
     throw new Error('Could not place every article figure');
   }
   emit(html.children.length);
-  return parts;
+  return { heading, parts };
 }
 
 /** Render a strict, standalone SVG. Only its dimensions and label enter the JSON. */

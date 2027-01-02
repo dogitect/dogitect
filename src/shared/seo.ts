@@ -1,5 +1,7 @@
 // Copyright 2026 Leon Xia. MIT License.
 
+import { PROJECTS } from './project-details';
+import { INSIGHTS } from './insights';
 import type { BlogCard } from './blog';
 import { publishedImageUrl, type ImageSize } from './images';
 import {
@@ -60,7 +62,6 @@ export function staticMeta(key: PageKey, missingPath = '/'): DocumentMeta {
     keywords: page.keywords,
     ...((key === 'contactThanks' || key === 'privacy' || key === 'bot') &&
       NO_INDEX),
-    ...(key === 'bot' && { locale: 'en_GB' as const }),
     breadcrumbs: [
       HOME,
       ...(key === 'contactThanks'
@@ -68,6 +69,53 @@ export function staticMeta(key: PageKey, missingPath = '/'): DocumentMeta {
         : []),
       ...(key === 'home' ? [] : [{ name: page.title, path: page.path }]),
     ],
+  };
+}
+
+/**
+ * Keep direct requests and router navigations on the same public catalogue.
+ * Never use arbitrary route segments as titles or analytics identifiers.
+ */
+export function detailMeta(
+  section: 'projects' | 'insights',
+  slug: string
+): DocumentMeta | undefined {
+  const parent = STATIC_PAGES[section];
+  const entry =
+    section === 'projects'
+      ? PROJECTS.find((item) => item.slug === slug)
+      : INSIGHTS.find((item) => item.slug === slug);
+  if (!entry) {
+    return undefined;
+  }
+  const name = 'name' in entry ? entry.name : entry.title;
+  const path = parent.path + '/' + entry.slug;
+  const url = SITE_ORIGIN + path;
+  const date = 'date' in entry ? entry.date : undefined;
+  return {
+    title: pageTitle(name),
+    description: entry.description,
+    canonicalPath: path,
+    keywords: [parent.title, name, CREATOR.name],
+    ...('name' in entry && {
+      ogImage: ogImageUrl(entry.artwork),
+      ogImageAlt: name + ' project artwork.',
+    }),
+    ...(date && { published: date, ogType: 'article' as const }),
+    breadcrumbs: [
+      HOME,
+      { name: parent.title, path: parent.path },
+      { name, path },
+    ],
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': date ? 'Report' : 'CreativeWork',
+      name,
+      description: entry.description,
+      url,
+      author: { ...CREATOR, url: SITE_ORIGIN + STATIC_PAGES.about.path },
+      ...(date && { datePublished: date }),
+    },
   };
 }
 

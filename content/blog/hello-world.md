@@ -4,6 +4,7 @@ slug: hello-world
 date: 2026-12-01
 title: Hello world
 description: This is truly a beautiful world.
+summary: A few words to remember passing this way.
 categories:
   - Hello World
 cover: images/blog/hello-world/cover.avif

@@ -7,6 +7,7 @@
 
 import type { Code, Image, Paragraph, Root, RootContent } from 'mdast';
 import {
+  markSections,
   parseMarkdown,
   renderProse,
   renderDiagram,
@@ -19,6 +20,7 @@ import {
   isBlogSlug,
   type BlogBlock,
   type BlogCard,
+  type BlogFile,
 } from '../../src/shared/blog';
 
 const FRONTMATTER_KEYS = new Set([
@@ -27,6 +29,7 @@ const FRONTMATTER_KEYS = new Set([
   'date',
   'title',
   'description',
+  'summary',
   'categories',
   'cover',
 ]);
@@ -43,8 +46,7 @@ const FIGMA_KINDS = new Set([
 ]);
 
 /** Parsed article with the image dependencies needed for publication. */
-export interface BlogDocument extends BlogCard {
-  readonly blocks: readonly BlogBlock[];
+export interface BlogDocument extends BlogFile {
   readonly imagePaths: readonly string[];
   readonly diagrams: ReadonlyMap<number, string>;
 }
@@ -151,6 +153,10 @@ export async function parseBlogMarkdown(
 
   const title = requireText(filename, data, 'title');
   const description = requireText(filename, data, 'description');
+  const summary =
+    data['summary'] === undefined
+      ? description
+      : requireText(filename, data, 'summary');
   const date = requireDate(filename, data, 'date');
   const categories = requireCategories(filename, data['categories']);
   const draft = requireDraft(filename, data['draft']);
@@ -159,6 +165,7 @@ export async function parseBlogMarkdown(
       ? DEFAULT_BLOG_COVER
       : blogImagePath(slug, requireText(filename, data, 'cover'));
 
+  const headings = markSections(tree);
   const { blocks, diagrams } = await renderBlocks(filename, slug, tree);
   if (!blocks.length) {
     throw new Error(filename + ': missing article body');
@@ -174,6 +181,8 @@ export async function parseBlogMarkdown(
     slug,
     title,
     description,
+    summary,
+    headings,
     date,
     categories,
     draft,
@@ -267,8 +276,11 @@ async function renderBlocks(
     offsets.add(offset);
   }
 
-  const prose = await renderProse(tree, offsets);
-  for (const [index, html] of prose.entries()) {
+  const { heading, parts } = await renderProse(tree, offsets);
+  if (heading) {
+    blocks.push({ type: 'html', html: heading });
+  }
+  for (const [index, html] of parts.entries()) {
     if (html) {
       blocks.push({ type: 'html', html });
     }

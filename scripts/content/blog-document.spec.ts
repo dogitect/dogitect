@@ -42,6 +42,7 @@ describe('legacy Figma blocks', () => {
         SAMPLE.replace(original, link)
       );
       expect(post.blocks).toEqual([
+        { type: 'html', html: '<h1>Hello world!</h1>' },
         {
           type: 'html',
           html: expect.stringContaining(
@@ -73,6 +74,7 @@ describe('postsForBuild', () => {
       title: 'Older',
       description: 'Earlier',
       date: '2026-01-01',
+      summary: 'A note.',
       categories: ['Notes'],
       cover: 'images/blog/default-cover.avif',
       draft: false,
@@ -82,6 +84,7 @@ describe('postsForBuild', () => {
       title: 'Draft',
       description: 'Hidden',
       date: '2026-03-01',
+      summary: 'A note.',
       categories: ['Notes'],
       cover: 'images/blog/default-cover.avif',
       draft: true,
@@ -91,6 +94,7 @@ describe('postsForBuild', () => {
       title: 'Newer',
       description: 'Later',
       date: '2026-02-01',
+      summary: 'A note.',
       categories: ['Notes'],
       cover: 'images/blog/default-cover.avif',
       draft: false,
@@ -160,7 +164,9 @@ describe('parseBlogMarkdown', () => {
     expect(post.blocks[0]).toMatchObject({ type: 'html' });
     const html = post.blocks[0]?.type === 'html' ? post.blocks[0].html : '';
     expect(html).toContain('<h1>Hello world!</h1>');
-    expect(html).not.toContain('script');
+    expect(JSON.stringify(post.blocks)).not.toContain('script');
+    expect(post.headings).toEqual([]);
+    expect(post.summary).toBe(post.description);
     expect(post.cover).toBe('images/blog/default-cover.avif');
   });
 
@@ -207,17 +213,17 @@ describe('parseBlogMarkdown', () => {
       'images/blog/default-cover.avif',
       'images/blog/hello-world/sketch.avif',
     ]);
-    expect(post.blocks[1]).toEqual({
+    expect(post.blocks[2]).toEqual({
       type: 'image',
       path: 'images/blog/hello-world/sketch.avif',
       alt: 'A sketch',
     });
-    expect(post.blocks[2]).toMatchObject({
+    expect(post.blocks[3]).toMatchObject({
       type: 'mermaid',
       alt: 'System overview',
     });
-    expect(post.diagrams.get(2)).toContain('<svg');
-    expect(post.diagrams.get(2)).not.toMatch(/<(script|foreignObject)\b/i);
+    expect(post.diagrams.get(3)).toContain('<svg');
+    expect(post.diagrams.get(3)).not.toMatch(/<(script|foreignObject)\b/i);
     expect(JSON.stringify(post.blocks)).not.toMatch(
       /javascript:|<iframe|<svg|<img/
     );
@@ -225,6 +231,42 @@ describe('parseBlogMarkdown', () => {
 });
 
 describe('markdown compatibility', () => {
+  it('keeps section IDs unique across images, diagrams and repeated headings', async () => {
+    const source = [
+      SAMPLE.replace('categories:', 'summary: Short note.\ncategories:'),
+      '## A *test*[^note]',
+      '',
+      '![A sketch](images/blog/hello-world/sketch.avif)',
+      '',
+      '### A `test`',
+      '',
+      '```mermaid',
+      'flowchart TD',
+      'Request --> Worker',
+      '```',
+      '',
+      '## A test',
+      '#### Omitted',
+      '',
+      '[^note]: A footnote.',
+    ].join('\n');
+    const post = await parseBlogMarkdown('hello-world.md', source);
+    expect(post.summary).toBe('Short note.');
+    expect(post.description).toBe('A draft note kept off the published site.');
+    expect(post.headings).toEqual([
+      { title: 'A test', level: 2, id: 'user-content-section-a-test' },
+      { title: 'A test', level: 3, id: 'user-content-section-a-test-2' },
+      { title: 'A test', level: 2, id: 'user-content-section-a-test-3' },
+    ]);
+    const html = post.blocks
+      .map((block) => (block.type === 'html' ? block.html : ''))
+      .join('');
+    for (const { id, level } of post.headings) {
+      expect(html).toContain(`<h${level} id="${id}">`);
+    }
+    expect(html).toContain('id="user-content-fn-note"');
+  });
+
   it('resolves reference links and footnotes across a standalone image', async () => {
     const source = [
       SAMPLE,
@@ -237,6 +279,7 @@ describe('markdown compatibility', () => {
     ].join('\n');
     const { blocks } = await parseBlogMarkdown('hello-world.md', source);
     expect(blocks).toEqual([
+      { type: 'html', html: '<h1>Hello world!</h1>' },
       {
         type: 'html',
         html: expect.stringContaining('<a href="/contact">Contact</a>'),
@@ -247,7 +290,7 @@ describe('markdown compatibility', () => {
         html: expect.stringContaining('id="user-content-fn-note"'),
       },
     ]);
-    expect(blocks[2]).toMatchObject({
+    expect(blocks[3]).toMatchObject({
       html: expect.stringContaining('More information.'),
     });
   });
