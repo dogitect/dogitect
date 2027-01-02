@@ -1,6 +1,12 @@
 // Copyright 2027 Leon Xia. MIT License.
 import { describe, expect, it } from 'vitest';
-import { readReport, seasonNow, toSky, type Report } from './conditions';
+import {
+  readReport,
+  refreshReport,
+  seasonNow,
+  toSky,
+  type Report,
+} from './conditions';
 import { sunlight } from './light';
 
 describe('Hong Kong clock', () => {
@@ -108,6 +114,45 @@ describe('weather observations', () => {
     const noRain = readReport(noWind, now + 61 * 60_000);
     expect(noRain).toMatchObject({ rainMm: null, rainTime: '', icon: 65 });
     expect(readReport(noRain, now + 96 * 60_000)).toBeNull();
+  });
+
+  it('retains valid observations across incomplete responses and recovers independently', () => {
+    const nextTime = '2027-01-02T11:15:00+08:00';
+    const next = {
+      ...reading,
+      rainTime: nextTime,
+      rainMm: 3,
+      observed: '2027-01-02T11:00:00+08:00',
+      icon: 50,
+      windTime: '',
+      windKmh: null,
+      gustKmh: null,
+    };
+    const mixed = refreshReport(reading, next, Date.parse(nextTime));
+    expect(mixed).toEqual({
+      ...reading,
+      rainTime: nextTime,
+      rainMm: 3,
+      stale: true,
+    });
+    expect(refreshReport(mixed, null, now + 41 * 60_000)).toMatchObject({
+      windTime: '',
+      windKmh: null,
+      gustKmh: null,
+      stale: true,
+    });
+    const fresh = {
+      ...reading,
+      observed: nextTime,
+      rainTime: nextTime,
+      windTime: nextTime,
+      icon: 76,
+    };
+    expect(refreshReport(mixed, fresh, Date.parse(nextTime))).toEqual(fresh);
+    expect(
+      refreshReport(reading, { ...fresh, gustKmh: null }, Date.parse(nextTime))
+    ).toMatchObject({ windTime: nextTime, gustKmh: null, stale: true });
+    expect(refreshReport(reading, null, now + 96 * 60_000)).toBeNull();
   });
 
   it('discards malformed fields without inventing observations', () => {

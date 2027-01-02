@@ -88,6 +88,7 @@ describe('Cabin weather', () => {
     expect(timeout.mock.calls).toEqual([[4500], [4500], [4500]]);
     for (const [, init] of upstream.mock.calls) {
       expect(init).toEqual({
+        cache: 'no-store',
         redirect: 'manual',
         signal: expect.any(AbortSignal),
       });
@@ -95,6 +96,73 @@ describe('Cabin weather', () => {
     vi.setSystemTime(Date.parse(START) + 5 * MINUTE - 1);
     expect(await report()).toEqual(data);
     expect(upstream).toHaveBeenCalledTimes(3);
+  });
+
+  it('keeps the current regional bulletin when its icon has not changed since yesterday', async () => {
+    vi.setSystemTime(Date.parse('2027-01-03T00:53:00+08:00'));
+    upstream
+      .mockResolvedValueOnce(
+        Response.json({
+          updateTime: '2027-01-03T00:02:00+08:00',
+          iconUpdateTime: '2027-01-02T18:00:00+08:00',
+          icon: [76],
+        })
+      )
+      .mockResolvedValueOnce(
+        Response.json({
+          obsTime: '2027-01-03T00:30:00+08:00',
+          hourlyRainfall: [
+            { automaticWeatherStationID: 'RF024', unit: 'mm', value: '0' },
+          ],
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          'Date time,Automatic Weather Station,10-Minute Mean Wind Direction(Compass points),10-Minute Mean Speed(km/hour),10-Minute Maximum Gust(km/hour)\r\n' +
+            "202701030040,King's Park,North,8,15\r\n"
+        )
+      );
+    expect(await report()).toMatchObject({
+      observed: '2027-01-03T00:02:00+08:00',
+      icon: 76,
+      cloud: 0.78,
+      rainMm: 0,
+      windTime: '2027-01-03T00:40:00+08:00',
+      windKmh: 8,
+      gustKmh: 15,
+      stale: false,
+    });
+  });
+
+  it.each(['2027-01-02T11:24:59+08:00', '2027-01-02T13:05:01+08:00', 'bad'])(
+    'rejects an invalid bulletin timestamp %s even if the icon time looks recent',
+    async (updateTime) => {
+      upstream.mockResolvedValueOnce(
+        Response.json({ updateTime, iconUpdateTime: START, icon: [76] })
+      );
+      expect(await report()).toMatchObject({
+        observed: '',
+        icon: null,
+        stale: true,
+      });
+    }
+  );
+
+  it('refreshes a wind sample that expires during the usual five-minute interval', async () => {
+    upstream.mockImplementation(async (url) =>
+      url === WIND
+        ? new Response(
+            'Date,Station,Direction,10-Minute Mean Speed(km/hour),10-Minute Maximum Gust(km/hour)\n' +
+              "202701021221,King's Park,North,8,15"
+          )
+        : observations(url)
+    );
+    expect(await report()).toMatchObject({ windKmh: 8, stale: false });
+    upstream.mockImplementation(async (url) => observations(url));
+    vi.setSystemTime(Date.parse(START) + MINUTE + 1);
+    expect(await report()).toMatchObject({ windKmh: 16.5, stale: false });
+    expect(upstream).toHaveBeenCalledTimes(4);
+    expect(upstream.mock.lastCall?.[0]).toBe(WIND);
   });
 
   it('retries only the failed feed after a minute and never rolls an observation back', async () => {
@@ -173,6 +241,31 @@ describe('Cabin weather', () => {
       gustKmh: 25,
       stale: true,
     });
+  });
+
+  it('retries an incomplete wind row without polling other valid sources', async () => {
+    upstream.mockImplementation(async (url) =>
+      url === WIND
+        ? new Response(
+            'Date,Station,Direction,10-Minute Mean Speed(km/hour),10-Minute Maximum Gust(km/hour)\n' +
+              "202701021300,King's Park,North,8,N/A"
+          )
+        : observations(url)
+    );
+    expect(await report()).toMatchObject({
+      windKmh: 8,
+      gustKmh: null,
+      stale: true,
+    });
+    upstream.mockImplementation(async (url) => observations(url));
+    vi.setSystemTime(Date.parse(START) + MINUTE);
+    expect(await report()).toMatchObject({
+      windKmh: 16.5,
+      gustKmh: 28,
+      stale: false,
+    });
+    expect(upstream).toHaveBeenCalledTimes(4);
+    expect(upstream.mock.lastCall?.[0]).toBe(WIND);
   });
 
   it('reports missing data when the feeds are oversized, unreadable or unavailable', async () => {

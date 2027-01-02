@@ -66,9 +66,7 @@ function parseSky(text: string): Sky | null {
     !data ||
     typeof data !== 'object' ||
     !('icon' in data) ||
-    !Array.isArray(data.icon) ||
-    !('iconUpdateTime' in data) ||
-    typeof data.iconUpdateTime !== 'string'
+    !Array.isArray(data.icon)
   ) {
     return null;
   }
@@ -76,7 +74,21 @@ function parseSky(text: string): Sky | null {
   if (icon === null || !Number.isInteger(icon) || icon < 50 || icon > 93) {
     return null;
   }
-  return { time: data.iconUpdateTime, icon };
+  // HKO can repeat the same icon across several current bulletins. Date the
+  // regional report by its issue time, not the last change to the symbol.
+  const time =
+    'updateTime' in data
+      ? data.updateTime
+      : 'iconUpdateTime' in data
+        ? data.iconUpdateTime
+        : null;
+  if (
+    typeof time !== 'string' ||
+    !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(time)
+  ) {
+    return null;
+  }
+  return { time, icon };
 }
 
 function parseRain(text: string): Rain | null {
@@ -141,6 +153,9 @@ function parseWind(text: string): Wind | null {
 
 async function load(path: string): Promise<string> {
   const response = await fetch(ROOT + path, {
+    // The latest wind CSV has a stable URL. Only the per-feed snapshot
+    // below should cache a reading, never an intermediary HTTP cache.
+    cache: 'no-store',
     // Reject 3xx below without following an off-site redirect.
     redirect: 'manual',
     signal: AbortSignal.timeout(TIMEOUT),
@@ -177,7 +192,8 @@ async function load(path: string): Promise<string> {
 function feed<T extends { time: string }>(
   path: string,
   parse: (text: string) => T | null,
-  minutes: number
+  minutes: number,
+  complete: (value: T) => boolean = () => true
 ): { refresh(): Promise<void>; read(): (T & { stale: boolean }) | null } {
   let sample: T | null = null;
   let failed = false;
@@ -223,7 +239,7 @@ function feed<T extends { time: string }>(
         failed = true;
       } else {
         sample = next;
-        failed = false;
+        failed = !complete(next);
       }
     } catch {
       // A missing source must not erase a still-valid observation or change its time.
@@ -232,7 +248,15 @@ function feed<T extends { time: string }>(
       }
     } finally {
       if (refreshingUntil === lease) {
-        retryAt = Date.now() + (failed ? 1 : 5) * MINUTE;
+        const finished = Date.now();
+        // A successful read may already be near the end of its lifetime.
+        retryAt =
+          failed || !sample
+            ? finished + MINUTE
+            : Math.min(
+                finished + 5 * MINUTE,
+                Date.parse(sample.time) + minutes * MINUTE + 1
+              );
         refreshingUntil = 0;
       }
     }
@@ -252,7 +276,8 @@ const rain = feed('opendata/hourlyRainfall.php?lang=en', parseRain, 60);
 const wind = feed(
   'hko_data/regional-weather/latest_10min_wind.csv',
   parseWind,
-  40
+  40,
+  (value) => value.windKmh !== null && value.gustKmh !== null
 );
 
 /** Serve the same live readings regardless of the visitor's preview controls. */
@@ -289,9 +314,7 @@ export async function handleWeather(request: Request): Promise<Response> {
         !breeze ||
         report.stale ||
         rainfall.stale ||
-        breeze.stale ||
-        breeze.windKmh === null ||
-        breeze.gustKmh === null,
+        breeze.stale,
       source: 'Hong Kong Observatory',
     },
     { headers }

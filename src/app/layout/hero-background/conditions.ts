@@ -91,6 +91,44 @@ export function readReport(value: unknown, now: number): Report | null {
   };
 }
 
+/** Independent Worker instances can return partial or older observations.
+ * Keep only newer, still-valid samples, without separating wind and gust.
+ */
+export function refreshReport(
+  previous: Report | null,
+  value: unknown,
+  now: number
+): Report | null {
+  const next = readReport(value, now);
+  const last = readReport(previous, now);
+  if (!last) {
+    return next;
+  }
+  if (!next) {
+    return { ...last, stale: true };
+  }
+  // readReport normalises all times to the same HKT representation. A
+  // missing measurement has an empty timestamp, which sorts before any date.
+  if (last.observed > next.observed) {
+    next.observed = last.observed;
+    next.icon = last.icon;
+    next.cloud = last.cloud;
+    next.stale = true;
+  }
+  if (last.rainTime > next.rainTime) {
+    next.rainTime = last.rainTime;
+    next.rainMm = last.rainMm;
+    next.stale = true;
+  }
+  if (last.windTime > next.windTime) {
+    next.windTime = last.windTime;
+    next.windKmh = last.windKmh;
+    next.gustKmh = last.gustKmh;
+    next.stale = true;
+  }
+  return next;
+}
+
 export interface Sky {
   cloud: number;
   wind: number;
