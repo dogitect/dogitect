@@ -7,11 +7,10 @@ import type { Page } from 'playwright-core';
 
 const ASSETS = 'https://assets.dogitect.com';
 const RETIRED_PATHS = [
-  '/insights',
-  '/insights/',
+  '/projects/unknown-project',
   '/insights/hello-world',
   '/insights/ai-work-agent',
-  '/insights/ai-customer-service/',
+  '/insights/ai-customer-service/more',
   '/insights/google-cloud-compute-platform',
   '/projects/hermit',
   '/projects/hermit/',
@@ -40,6 +39,7 @@ export async function useLocalNetwork(
 ): Promise<{
   missingPaths: string[];
   errors: string[];
+  cancelledLayers: string[];
   contactAttempts: () => number;
 }> {
   const files = new Set(await readdir('dist/dogitect/browser/content/blog'));
@@ -66,9 +66,24 @@ export async function useLocalNetwork(
       errors.push(message.text());
     }
   });
-  page.on('requestfailed', (request) =>
-    errors.push(request.url() + ' ' + request.failure()?.errorText)
-  );
+  // A fast season change may cancel the preceding GPU upload. The home
+  // check verifies the superseded layers and the replacement separately.
+  const cancelledLayers: string[] = [];
+  page.on('requestfailed', (request) => {
+    const url = new URL(request.url());
+    const failure = request.failure()?.errorText;
+    if (
+      failure === 'net::ERR_ABORTED' &&
+      page.url() === baseURL + '/' &&
+      url.origin === baseURL &&
+      request.resourceType() === 'fetch' &&
+      url.pathname.startsWith('/masters/')
+    ) {
+      cancelledLayers.push(url.pathname);
+      return;
+    }
+    errors.push(page.url() + ' requested ' + request.url() + ' ' + failure);
+  });
   page.on('response', (response) => {
     const path = new URL(response.url()).pathname;
     if (response.status() === 404 && expected404.has(path)) {
@@ -87,23 +102,29 @@ export async function useLocalNetwork(
   await page.context().route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.origin === baseURL) {
-      if (url.pathname === '/api/contact') {
+      if (url.pathname === '/api/weather') {
+        const stamp = new Date().toISOString();
+        await route.fulfill({
+          json: {
+            station: "King's Park",
+            observed: stamp,
+            rainTime: stamp,
+            windTime: stamp,
+            icon: 50,
+            cloud: 0.05,
+            rainMm: 0,
+            windKmh: 3,
+            gustKmh: 8,
+            stale: false,
+            source: 'Hong Kong Observatory',
+          },
+        });
+      } else if (url.pathname === '/api/contact') {
         attempts++;
         await route.fulfill({ status: attempts === 1 ? 429 : 204 });
       } else {
         await route.continue();
       }
-      return;
-    }
-    if (
-      url.origin === 'https://fonts.googleapis.com' &&
-      url.pathname === '/css2'
-    ) {
-      await route.fulfill({
-        contentType: 'text/css',
-        headers: { 'access-control-allow-origin': baseURL },
-        body: '/* Use the system fonts in the site font stack. */',
-      });
       return;
     }
     // Resolve immutable CDN requests against local originals, checking the digest.
@@ -120,5 +141,10 @@ export async function useLocalNetwork(
     errors.push('Unexpected external request: ' + url.origin + url.pathname);
     await route.abort();
   });
-  return { missingPaths, errors, contactAttempts: () => attempts };
+  return {
+    missingPaths,
+    errors,
+    cancelledLayers,
+    contactAttempts: () => attempts,
+  };
 }

@@ -20,12 +20,11 @@ import {
   checkMissingPages,
 } from './pages.mts';
 import { checkProjects } from './projects.mts';
-import { checkBlackBackground } from './shared.mts';
 
 async function verify(page: Page, baseURL: string): Promise<void> {
   page.setDefaultTimeout(10000);
   const network = await useLocalNetwork(page, baseURL);
-  await checkHome(page);
+  await checkHome(page, network.cancelledLayers);
   await checkIntroduction(page);
   await checkBlog(page);
   await checkProjects(page);
@@ -33,10 +32,12 @@ async function verify(page: Page, baseURL: string): Promise<void> {
   await checkPrivacy(page);
   await checkBot(page);
   await checkContact(page);
-  await checkBlackBackground(page);
+  assert.equal(await page.locator('app-root > .cabin').count(), 1);
+  assert.equal(await page.locator('main canvas').count(), 0);
   await page.emulateMedia({ colorScheme: null });
   assert.equal(network.contactAttempts(), 2);
   await checkMissingPages(page, network.missingPaths);
+  assert.deepEqual(network.cancelledLayers, []);
   assert.deepEqual(network.errors, []);
 }
 
@@ -46,6 +47,7 @@ async function checkInChrome(baseURL: string): Promise<void> {
     const context = await chromium.launchPersistentContext(profile, {
       channel: 'chrome',
       headless: true,
+      hasTouch: true,
       serviceWorkers: 'block',
       // Preconnect hints bypass request routing.
       args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'],

@@ -7,41 +7,42 @@ import { checkFocus, checkPage, navigate, tabTo } from './shared.mts';
 export async function checkContact(page: Page): Promise<void> {
   await navigate(page, 'Contact');
   const submit = page.getByRole('button', { name: 'Send', exact: true });
-  // Measure layout independently of automatic scrolling and the hover transform.
-  const submitPosition = (): Promise<{ top: number; height: number }> =>
-    submit.evaluate((node) => {
-      if (!(node instanceof HTMLButtonElement)) {
-        throw new Error('Missing submit button');
-      }
-      return { top: node.offsetTop, height: node.offsetHeight };
-    });
-  const original = await submitPosition();
+  await page.getByRole('heading', { level: 1, name: 'Contact' }).waitFor();
+  assert.equal(await page.locator('form a').count(), 0);
+  const originalHeight = await submit.evaluate(
+    (node) => node.getBoundingClientRect().height
+  );
+  assert.ok(originalHeight >= 44);
   await submit.click();
   await page.getByText('Enter your name.').waitFor({ state: 'attached' });
-  const name = page.getByLabel('Your Name');
+  const name = page.getByLabel('Your name');
+  await checkFocus(name);
+  await name.click();
   await checkFocus(name);
   await checkPage(page);
-  const footer = page.locator('footer');
-  const footerBox = await footer.boundingBox();
-  const buttonBox = await submit.boundingBox();
-  assert.deepEqual(await submitPosition(), original);
-  assert.ok(
-    footerBox && buttonBox && buttonBox.y + buttonBox.height < footerBox.y
+  assert.equal(
+    await submit.evaluate((node) => node.getBoundingClientRect().height),
+    originalHeight
   );
   const fields = page.locator('form [aria-invalid="true"]');
   assert.equal(await fields.count(), 3);
   const descriptions = page.locator('form [id$="-error"]');
   assert.equal(await descriptions.count(), 3);
   for (const description of await descriptions.all()) {
+    assert.ok(await description.isVisible());
     assert.ok(
       await description.evaluate(
-        (node) =>
-          node.getBoundingClientRect().height <= 1 &&
-          getComputedStyle(node).overflow === 'hidden'
+        (node) => node.getBoundingClientRect().height > 1
       )
     );
+    const id = await description.getAttribute('id');
+    assert.ok(id);
+    assert.equal(
+      await fields.and(page.locator('[aria-describedby="' + id + '"]')).count(),
+      1
+    );
   }
-  const email = page.getByLabel('Your Email');
+  const email = page.getByLabel('Your email');
   const message = page.getByLabel('What can I do for you?');
   await name.fill('Example Visitor');
   await tabTo(email);
@@ -53,19 +54,12 @@ export async function checkContact(page: Page): Promise<void> {
   const alert = page.getByRole('alert');
   await alert
     .filter({ hasText: /Too many attempts/ })
-    .waitFor({ state: 'attached' });
+    .waitFor({ state: 'visible' });
   assert.ok(
-    await alert.evaluate(
-      (node) =>
-        node.getBoundingClientRect().height <= 1 &&
-        getComputedStyle(node).overflow === 'hidden'
-    )
+    await alert.evaluate((node) => node.getBoundingClientRect().height > 1)
   );
-  assert.ok(
-    await submit.evaluate(
-      (node) => getComputedStyle(node, '::after').borderBottomStyle === 'solid'
-    )
-  );
+  assert.equal(await name.inputValue(), 'Example Visitor');
+  assert.equal(await email.inputValue(), 'visitor@example.com');
   assert.equal(await message.inputValue(), 'Browser check');
   await submit.click();
   await page.waitForURL('/contact/thank-you');

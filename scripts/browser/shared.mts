@@ -39,12 +39,13 @@ export async function checkPage(page: Page): Promise<void> {
 }
 
 export async function navigate(page: Page, name: string): Promise<void> {
-  await page.getByRole('button', { name: 'Toggle navigation menu' }).click();
+  const toggle = page.getByRole('button', { name: 'Toggle navigation menu' });
+  await toggle.click();
   await page
     .getByRole('navigation', { name: 'Main navigation' })
     .getByRole('link', { name, exact: true })
     .click();
-  await page.waitForURL('/' + name.toLowerCase());
+  await page.waitForURL(name === 'Overview' ? '/' : '/' + name.toLowerCase());
 }
 
 export async function decodeImage(image: Locator): Promise<void> {
@@ -56,14 +57,17 @@ export async function decodeImage(image: Locator): Promise<void> {
   });
 }
 
-export async function checkBlackBackground(page: Page): Promise<void> {
-  assert.equal(await page.locator('#hero-lcp, app-hero-background').count(), 0);
+export async function checkPaperBackground(page: Page): Promise<void> {
+  assert.equal(
+    await page.locator('app-hero-background, main canvas').count(),
+    0
+  );
   assert.deepEqual(
-    await page.evaluate(() => {
-      const body = getComputedStyle(document.body);
-      return [body.backgroundColor, body.backgroundImage];
+    await page.locator('app-root > .paper').evaluate((element) => {
+      const paper = getComputedStyle(element);
+      return [paper.backgroundColor, paper.backgroundImage];
     }),
-    ['rgb(0, 0, 0)', 'none']
+    ['rgb(12, 16, 18)', 'none']
   );
 }
 
@@ -90,22 +94,18 @@ export async function checkFocus(target: Locator): Promise<void> {
   assert.deepEqual(state, { active: true, rings: [] }, target.toString());
 }
 
-/** Compare focus-only styles without mistaking validation or hover for keyboard feedback. */
-export async function tabTo(target: Locator): Promise<void> {
-  const appearance = (): Promise<string[]> =>
-    target.evaluate(async (node) => {
-      await Promise.allSettled(
-        node.getAnimations().map((animation) => animation.finished)
-      );
-      const style = getComputedStyle(node);
-      return [
-        style.color,
-        style.backgroundColor,
-        style.borderBottomColor,
-        style.borderBottomStyle,
-        style.textDecorationLine,
-      ];
-    });
+/** Tabbing must preserve control dimensions and label colour. */
+export async function tabTo(
+  target: Locator,
+  label: Locator = target
+): Promise<void> {
+  const appearance = async (): Promise<{ size: number[]; colour: string }> => ({
+    size: await target.evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      return [box.width, box.height];
+    }),
+    colour: await label.evaluate((node) => getComputedStyle(node).color),
+  });
   const before = await appearance();
   await target.page().keyboard.press('Tab');
   await checkFocus(target);
