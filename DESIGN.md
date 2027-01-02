@@ -1,49 +1,52 @@
 ---
 version: alpha
 name: DOGITECT
-description: Leon Xia’s photography-led portfolio and blog.
+description: Leon Xia’s seasonal cabin, project catalogue and publications.
 colors:
-  background: '#000000'
-  primary: '#f5f5f7'
-  surface: '#1c1c1e'
-  on-surface: '#e5e5e7'
-  muted: '#98989d'
-  accent: '#8ab4f8'
-  accent-hover: '#aecbfa'
-  error: '#ff453a'
+  background: '#0c1012'
+  primary: '#f1f3f2'
+  on-surface: '#cad1d2'
+  muted: '#9faeaf'
+  error: '#efb6a4'
   prose:
-    text: '#f0f6fc'
-    link: '#4493f8'
-    muted: '#9198a1'
+    background: '#0c1012'
+    surface: '#141b1e'
+    text: '#cad1d2'
+    link: '#a7d7c6'
+    muted: '#9faeaf'
+    rule: '#293135'
 typography:
-  hero:
+  display:
     fontFamily: Inter
-    fontSize: 3rem
     fontWeight: 500
-    lineHeight: 1.1
-    letterSpacing: '-0.02em'
-  page-heading:
-    fontFamily: Inter
-    fontSize: 2.25rem
-    fontWeight: 500
-    lineHeight: 1.2
-    letterSpacing: '-0.02em'
-  body:
-    fontFamily: Inter
-    fontSize: 1rem
-    fontWeight: 400
-    lineHeight: 1.6
+    letterSpacing: '-0.062em'
   menu-link:
     fontFamily: Inter
-    fontSize: 0.875rem
+    fontSize: 14px
     fontWeight: 400
+  label:
+    fontFamily: IBM Plex Mono
+    fontSize: 11px
+    fontWeight: 400
+    lineHeight: 16px
+  article-heading:
+    fontFamily: Inter
+    fontSize: 2.9375rem
+    fontWeight: 500
+    lineHeight: 3.3125rem
+    letterSpacing: '-0.055em'
+  body:
+    fontFamily: Inter
+    fontSize: 1.1875rem
+    fontWeight: 400
+    lineHeight: 2rem
   form-action:
     fontFamily: Inter
-    fontSize: 1rem
-    fontWeight: 500
+    fontSize: 18px
+    fontWeight: 400
 rounded:
   square: 0px
-  code: 6px
+  code: 0px
   full: 9999px
 spacing:
   xs: 4px
@@ -55,131 +58,154 @@ spacing:
   3xl: 64px
   4xl: 80px
 components:
-  footer-copyright:
-    textColor: '{colors.muted}'
-    backgroundColor: 'rgb(0 0 0 / 82%)'
-  text-link:
-    textColor: '{colors.accent}'
-  text-link-hover:
-    textColor: '{colors.accent-hover}'
   navigation-toggle:
     size: 44px
-  navigation-menu-link:
-    backgroundColor: '{colors.background}'
-    textColor: '{colors.primary}'
-    typography: '{typography.menu-link}'
-    rounded: '{rounded.square}'
   article:
-    backgroundColor: '{colors.background}'
+    backgroundColor: '{colors.prose.background}'
     textColor: '{colors.prose.text}'
     typography: '{typography.body}'
   article-link:
-    backgroundColor: '{colors.background}'
+    backgroundColor: '{colors.prose.background}'
     textColor: '{colors.prose.link}'
   article-footnote:
-    backgroundColor: '{colors.background}'
+    backgroundColor: '{colors.prose.background}'
     textColor: '{colors.prose.muted}'
   contact-submit:
-    backgroundColor: '{colors.primary}'
-    textColor: '{colors.background}'
+    backgroundColor: transparent
+    textColor: '{colors.primary}'
     typography: '{typography.form-action}'
     rounded: '{rounded.square}'
-  contact-submit-hover:
-    backgroundColor: '{colors.on-surface}'
-    textColor: '{colors.background}'
   contact-error:
-    backgroundColor: '{colors.background}'
     textColor: '{colors.error}'
   skip-link:
-    backgroundColor: '{colors.accent}'
-    textColor: '{colors.background}'
+    backgroundColor: '{colors.prose.background}'
+    textColor: '{colors.primary}'
 ---
 
-# DOGITECT
+# DOGITECT — The cabin
 
-## Overview
+Leon Xia is an AI & Cloud Solutions Architect. The [home page](src/app/layout/hero-background/hero-background.html)
+opens directly on a cabin at Victoria Peak. Keep the wordmark, menu, weather
+symbol and **Hi** in the DOM so navigation works independently of WebGPU.
 
-DOGITECT is Leon Xia’s personal site for visitors who want to see what he builds, read his notes, or start a conversation. One photograph fills the opening screen, “Hi” sits near the bottom, and a small menu toggle lets visitors choose where to go. About gives the introduction the same scale with a centered line of text.
+## Navigation
 
-Articles use a continuous reading column and the contact page is a centered, single-column form. Carry the same black canvas, pale type, and quiet navigation between these layouts. The YAML front matter records the site’s design values. Update it alongside the Sass and component sources when those values change.
+Use the same [header](src/app/layout/navigation/navigation.html) on every page.
+Place the white DOGITECT wordmark at the upper left and a three-line menu
+button at the upper right. Use Inter at weight 650 and 18px on desktop, 16px
+up to 760px. At 1440 × 900 align the wordmark and greeting about 49px from
+the left edge. On phones use a 22px inset. Allow for device safe areas.
 
-Give the work the foreground and leave the signature in the margin. The first impression should feel composed. Let visitors discover the technical craft as they use the site, from the way a photograph holds its crop on a phone to the way a project panel opens.
+Keep [site links](src/shared/seo/pages.ts) in the order Overview, Projects,
+Insights, Blog, About and Contact. Show GitHub as a secondary link in the
+menu. Overview matches only the root. Mark the current section with heavier
+text, including on its detail pages. Escape dismisses the menu and returns
+focus to the toggle.
 
-## Colors
+Preserve the skip link, tab order and 44px primary controls. Keep keyboard
+and pointer focus free of outlines and colour changes. Check WCAG AA contrast
+over actual image crops.
 
-- **Canvas and type.** Pure black is the site background. Use `primary` for titles and strong actions, `on-surface` for body copy, and `muted` for secondary information such as dates. In Sass these text roles are `--color-on-background`, `--color-on-surface`, and `--color-on-surface-variant`.
-- **Surfaces.** `surface` backs media. Contact fields use a muted bottom rule.
-- **Interaction.** `accent` marks ordinary links and selection. `accent-hover` is `--color-accent-variant`. The contact submit uses a white fill with black text. Use a red 1px rule for errors. Associate each error description with its control for screen readers.
-- **Article body.** Rendered Markdown has a scoped palette for prose, underlined links, and notes. The `#3d444d` article rule marks quotes, footnotes, tables, and code blocks. Keep those roles inside `.article-prose`.
+## Home
 
-The direct-access DOGITECTBot page shares the Privacy reading column and the site’s dark palette.
+Fill the viewport with the same cabin through four seasons. Switch to the
+portrait composition at aspect ratios up to 1.11. Keep the front door,
+doorstep and roof aligned as the still gives way to the rendered scene.
+Start with a tiny rendering of the current light, then show the matching
+high-resolution still at full opacity. Do not cover it with a grey wash,
+spinner or progress line. Only the live canvas fades in, over 380ms after
+its first frame finishes. Skip the fade for reduced motion. Match the
+static and live crops so the roof, firewood and doorway stay in place.
 
-Shared colors live in `@src/styles/_theme.scss`. Article colors live in `@src/styles/_article.scss`.
+Set **Hi** in white at the lower left. The weather symbol sits immediately
+left of the menu. Its accessible name includes Hong Kong.
 
-## Typography
+- Follow Hong Kong time. Morning light comes from the right and evening light
+  from the left. The Sun can be outside the frame or behind the ridge.
+  Keep the porch shadows, indoor lamplight, stars and reflections consistent.
+- Let clouds, branches and rain respond to observations. Keep trunks, eaves
+  and furniture steady. Swifts enter from outside the frame. Occasional
+  meteors pass behind the treeline in clear night skies.
+- On 31 October in Hong Kong, place two carved pumpkins of different sizes
+  in front of the firewood. Show the rind in daylight and two independent
+  flames with reflected light on the boards at night.
+- With reduced motion, keep changes in daylight and still compositions.
+  Suppress continuous movement, lightning and meteor playback. If WebGPU
+  is unavailable, show the seasonal still with the same framing and dates.
 
-Load Inter from Google Fonts for interface text and prose. Use the system sans-serif fallback while it loads. Use weight 400 for text, 500 for headings and actions, and 600 for emphasis. Keep code monospaced. Use the browser’s default root size so the scale follows reader preferences.
+The weather symbol opens the observations and their times. Separate preview
+values from live readings and indicate missing observations. Press **X** on
+the home page to open the [preview controls](src/app/layout/hero-background/scene-preview.html).
+Keep them hidden on arrival. Centre the time track on the viewport, with
+equal space for the time and **Live**. Keep the native range input 44px high
+and support dragging and arrow keys. Use a 3px track and a 14px thumb.
+Use one row above 1180px. From 761px through 1180px place the timeline above
+the date and seasons. At 760px and below stack date, timeline and seasons.
+Weather and time each have a **Live** control.
+**Halloween** selects 31 October at 19:30 HKT and keeps the chosen weather.
+The time slider, **Sunrise** and **Sunset** retain that date. Choosing an
+ordinary month or season leaves it. **Meteor** plays once and restores the
+previous selection. Escape closes an open popover first. Press **X** again or use
+**Close preview** to restore live time and weather.
 
-| Role                                             | Desktop  | Tablet   | Phone    |
-| ------------------------------------------------ | -------- | -------- | -------- |
-| Home greeting, About introduction and error code | 3rem     | 2.5rem   | 2.25rem  |
-| Page titles                                      | 2.25rem  | 2rem     | 1.75rem  |
-| Card titles                                      | 1.375rem | 1.375rem | 1.25rem  |
-| Body, form fields and actions                    | 1rem     | 1rem     | 1rem     |
-| Navigation, dates, labels and copyright          | 0.875rem | 0.875rem | 0.875rem |
+## Projects
 
-Blog posts use the shared page heading and body styles. Leave `1rem` between paragraphs.
+The [full-screen accordion](src/app/features/projects/projects.html) follows
+[the catalogue](content/projects/projects.json) in order. Arcus opens first.
+Expand each panel in place with its own artwork, brand colour, name, status
+where supplied, description and external link. Keep the other seven names
+visible on narrow vertical strips. At widths up to 760px stack horizontal
+rows and allow scrolling on short screens.
 
-See `@src/styles/_theme.scss`, `@src/index.html`, `@src/styles.scss` and `@src/styles/_article.scss`.
+Open a panel on deliberate hover, click, tap or keyboard activation. Keep a
+stationary pointer from changing selection as panels move. Arrow keys move
+between projects. Home and End select the first and last. Keep collapsed
+links out of the tab order. Skip panel transitions for reduced motion.
 
-## Layout
+Keep the [six existing detail pages](src/shared/project-details.ts) available
+by direct URL. Show the project artwork beside the text on desktop and above
+it on phones. Include a return link to Projects, the next project and any
+related engineering note. Preserve the five product links and Etra's
+**Contact Leon** action. Identify Krios traffic as simulated.
 
-| View                 | Composition                                                                                                                                                                                                                                |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Home and About       | Both photographs fill the viewport. Home places the slogan at the lower left on desktop and centers it along the lower edge on tablet and phone. About centers its title and adjusts the crop to keep the hiker and wooden staff in frame. |
-| Blog                 | Show square covers in a grid with one column on phones, two from `768px` and three from `1100px`. A single card has a maximum width of `23rem`.                                                                                            |
-| Projects             | Fill the viewport with five adjoining panels, each featuring a still life. Expand one horizontally on wide screens or vertically in portrait and below 64rem.                                                                              |
-| Articles and Privacy | Centre the reading column. Use up to `53rem` for the text with `3.5rem` side padding (`1.25rem` on phones).                                                                                                                                |
-| Contact              | Center the form in a container up to `56rem` wide. Keep fields and copy left-aligned and make the submit button full-width on phones.                                                                                                      |
+## About and contact
 
-The shared container caps at `1440px`, with `16px`, `32px`, and `64px` side gutters for phone, tablet, and desktop. Shared breakpoints are phone through `767px`, tablet from `768px` through `1024px`, and desktop from `1025px`. Keep the fixed navigation, hero text, and footer clear of device safe areas. The copyright is vertical at the lower right on larger screens and horizontal at the lower left on phones. Set it in the muted text color over a small, translucent black backing so the signature stays legible across photo crops. On phone-sized Contact, Projects, Blog, Privacy and DOGITECTBot pages it stays at the end of the document so scrolling text remains clear. The home page leaves that space to the photograph and slogan.
+Keep Leon's name and both introductory paragraphs on About. Preserve
+`/services` for direct visits only. Place text, the form and confirmation
+on the shaded side of the winter cabin still. Use one column on phones.
 
-See `@src/styles/_responsive.scss` and `@src/app/app.html`.
+Keep [contact fields](src/app/features/contact/contact.html) transparent with
+a bottom rule. Show associated error text and focus the first invalid field.
+Announce delivery errors and keep the message visible if delivery is uncertain.
+After acceptance, let **View confirmation** retry navigation without resending.
 
-## Elevation & Depth
+## Reading
 
-Create depth through photographs and layering. The navigation menu and contact form are flat. Keep the menu icon and the text on photographs free of shadows. Check the actual crop and contrast at every affected breakpoint.
+Use the spring portrait for Blog and the autumn portrait for Insights.
+Pair each cover with an ordered list. Each row links its date, category,
+title and short summary together. Separate adjacent
+entries with a single rule. Let copy wrap and highlight the title only
+on hover. Stack the cover above the first entry on phones.
 
-## Shapes
+Use local Inter for headings and prose, and IBM Plex Mono for labels and
+code. Limit the [reading column](src/app/features/blog/_reader.scss) to 690px.
+At a 16px root size use 19/32px body text and a 47/53px H1 on desktop,
+17/28px and 34/39px on phones. Use left alignment, underlined links and
+natural wrapping. Keep code and tables scrollable within the column.
+Preserve figure proportions, captions, full-size links and footnote returns.
 
-Keep menus, cards, form fields, and photographs square-edged. Use a `6px` radius for article code and code blocks and the full radius for scrollbar thumbs. Contact fields are transparent with a single bottom rule. The contact action is a solid rectangle.
+Place Leon's name, date, category and any **Draft** label near the original
+article heading. Label each report **Report excerpt** and show its date,
+topic and full page count. Provide **Download PDF** below the outline and a
+link to read the complete report after the excerpt.
 
-## Motion & Micro-interaction
+At 1200px and above, put **On this page** in a 268px sticky column on the
+right, 38px below the header. Indent H3 links by 16px. Highlight the current
+section without reflow. Below 1200px open the same outline in a bottom
+dialog up to 86dvh high. Move focus to Close on opening and return it to
+the trigger on dismissal. Omit the control and column for short posts with
+no sections. See [reading links](docs/engineering.md#reading-links).
 
-Use short transitions to show a state change. Ordinary links take `150ms` to change color with `ease`. The menu opens with a small vertical translation and fade over `300ms` with `cubic-bezier(0.4, 0, 0.2, 1)`. The shared image component supports a `320ms` `ease-out` fade. Home and About images opt out.
-
-On About, reserve the final heading width and reveal one character every 85 ms after a 250 ms delay. A thin caret follows the visible text and disappears after the last character. Keep the complete accessible heading available throughout. With reduced motion, show the full introduction immediately and skip route transitions.
-
-Honour `prefers-reduced-motion` in new interactions. See `@src/styles/_animations.scss`.
-
-## Voice & Content Strategy
-
-Write in plain English. Use first person for Leon’s introduction and notes. Each Blog card links to a post and shows its categories, title, description and publication date. Keep loading, empty, and error copy short and specific to the content. Offer “Try again” where a retry is available. The contact action reads “Send” and changes to “Sending…” while the Worker handles the message. After a successful submission, show the centered English confirmation on `/contact/thank-you`.
-
-Edit authored content in `content/blog/` and `content/projects/`. Use the [current source and image paths](docs/engineering.md#content-and-images).
-
-## Components
-
-- **Keyboard.** Preserve tab order, the skip link, keyboard activation, input carets and validation feedback. Keep controls visually unchanged on focus and omit focus outlines. Keyboard users will have no visible indication of the current control.
-- **Navigation and shell.** Keep the 44px menu toggle in the upper right. The open menu is a compact black list. Keep Privacy accessible by direct URL only, with no links in the site interface. Mark the current route and preserve keyboard traversal, Escape dismissal, and the shell’s skip link. See `@src/app/layout/navigation/navigation.html` and `@src/app/app.html`.
-- **Blog article.** Show the publication date above the Markdown. Keep the original aspect ratio of inline images and centre Mermaid diagrams in the reading column. See `@src/app/features/blog/blog-article.html`.
-- **Project card.** Start with the first panel open. Show each full project name in its brand colour without a separate mark. Keep all names visible and show the description and bottom Visit Project link only on the open panel. Use mouse movement or the panel button to switch projects. Animate the panel size and reveal the text after it has room. Keep the still life at its open size and clip it to the panel throughout the transition. Fade the close-up on collapsed rows without panning the image. Skip transitions for reduced motion. See `@src/app/features/projects/projects.html`.
-- **Contact form.** Keep accessible field labels, associate error descriptions with their fields, and announce delivery errors to assistive technology. Keep field and rejection messages visually hidden, with a red rule below the affected control. When delivery is uncertain, keep the draft and display a warning about duplicate messages. If an accepted message’s confirmation page fails to open, keep the fields read-only and offer “View confirmation” to retry navigation without sending another message. Center the heading and reply-time message on the confirmation page. Allow at least 44px of height for text inputs and the submit action. See `@src/app/features/contact/contact.html`.
-- **Optimized image.** Use the shared `NgOptimizedImage` wrapper for photographic content. Supply dimensions or an aspect ratio where needed to reserve space, match `sizes` to the rendered layout for responsive candidates, and set the crop by view. Prioritize the main above-the-fold image and lazy-load offscreen media. See `@src/app/shared/optimized-image/optimized-image.html`.
-- **Not found.** Reuse the centered white status code and heading for missing routes and content. See `@src/app/shared/not-found-view/not-found-view.html`.
-
-## Do's and Don'ts
-
-- Give a full-bleed image enough space to carry the introduction. Keep extra labels, badges, and calls to action out of the Home and About compositions.
-- Preserve the subject and text contrast when selecting a photo or changing its crop. Verify WCAG AA contrast for essential text and controls.
-- Keep article typography scoped to the reading column. Extend existing theme variables and component styles when applying a shared design decision.
+Keep the [dark palette](src/styles/_theme.scss) through loading, errors,
+autofill, script-free pages and the centred 404. Privacy and DOGITECTBot
+retain direct URLs and the utility footer.
