@@ -1,11 +1,11 @@
 @use "../../../styles/animations" as animations;
-@use "../../../styles/responsive" as responsive;
 
 // Copyright 2026 Leon Xia. MIT License.
 
 .navigation {
-  --navigation-inset-top: var(--space-md);
-  --navigation-inset-inline: var(--space-xl);
+  --navigation-inset-top: clamp(14px, 2.7dvh, 32px);
+  --navigation-inset-inline: calc(clamp(26px, 3.4vw, 80px) - 10px);
+  color: white;
   --navigation-menu-top: calc(
     var(--navigation-inset-top) + env(safe-area-inset-top, 0px) + 44px +
       var(--space-sm)
@@ -24,11 +24,6 @@
     var(--navigation-inset-top)
     calc(var(--navigation-inset-inline) + env(safe-area-inset-left, 0px));
   pointer-events: none;
-
-  @include responsive.phone-only {
-    --navigation-inset-top: var(--space-sm);
-    --navigation-inset-inline: var(--space-md);
-  }
 
   &__toggle {
     position: relative;
@@ -49,9 +44,10 @@
 
     &-line {
       display: block;
-      width: 20px;
+      width: 23px;
+      box-shadow: 0 1px 6px #0005;
       height: 1.5px;
-      background-color: var(--color-on-background);
+      background-color: white;
       transition:
         transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
         opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
@@ -73,26 +69,25 @@
         transform: translateY(-6.5px) rotate(-45deg);
       }
     }
-
-    &:hover &-line {
-      background-color: var(--color-on-background);
-    }
   }
-
   &__menu {
     position: fixed;
     inset: var(--navigation-menu-top)
       calc(var(--navigation-inset-inline) + env(safe-area-inset-right, 0px))
       auto auto;
     z-index: 1001;
-    background: var(--color-background);
-    border: none;
+    min-width: 175px;
+    background: #101112ed;
+    backdrop-filter: blur(18px);
+    border: 1px solid #ffffff1c;
+    box-shadow: 0 10px 45px #0003;
+    border-radius: 5px;
     margin: 0;
     width: max-content;
     max-height: calc(
       100dvh - var(--navigation-menu-top) - env(safe-area-inset-bottom, 0px)
     );
-    padding: var(--space-sm) 0;
+    padding: 12px 8px;
     overflow: auto;
     pointer-events: auto;
 
@@ -126,7 +121,7 @@
     align-items: center;
     min-height: 44px;
     padding: var(--space-sm) var(--space-md);
-    color: var(--color-on-background);
+    color: #ddd;
     text-decoration: none;
     cursor: pointer;
     border-radius: 0;
@@ -136,7 +131,40 @@
     @include animations.hover-transition(background-color);
 
     &:hover {
-      background-color: var(--color-overlay-heavy);
+      background-color: #ffffff10;
+      color: white;
     }
+    &[aria-current="page"] {
+      font-weight: 600;
+      color: white;
+    }
+  }
+}
+.extra {
+  border-top: 1px solid #ffffff1c;
+  margin-top: 6px;
+  padding-top: 6px;
+  span {
+    margin-left: 0.5rem;
+  }
+}
+.wordmark {
+  margin-right: auto;
+  font-size: 18px;
+  line-height: 44px;
+  padding-left: 10px;
+  letter-spacing: -0.045em;
+  font-weight: 650;
+  color: inherit;
+  pointer-events: auto;
+  text-shadow: 0 1px 12px #0006;
+}
+@media (max-width: 760px) {
+  .wordmark {
+    font-size: 16px;
+  }
+  .navigation {
+    --navigation-inset-top: 10px;
+    --navigation-inset-inline: 12px;
   }
 }

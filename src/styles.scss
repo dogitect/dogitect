@@ -13,7 +13,10 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  color-scheme: dark;
+  background: var(--color-background);
+  scrollbar-gutter: stable;
+  scroll-padding-top: var(--header-height);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -34,33 +37,7 @@ body {
   color: var(--color-on-background);
   background-color: var(--color-background);
   min-height: 100dvh;
-  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-}
-
-body:has(#hero-lcp, app-hero-background) {
-  --optimized-image-position: 94% center;
-
-  @include responsive.tablet-down {
-    // Keep the open doorway in the portrait crop.
-    @media (max-aspect-ratio: 9/10) {
-      --optimized-image-position: 88% center;
-      --home-hero-photo-height: max(104vw, 72dvh);
-      --home-hero-photo-mask: linear-gradient(
-        to bottom,
-        transparent,
-        #000 18%,
-        #000 93%,
-        transparent
-      );
-      background-image: linear-gradient(
-        #293d56,
-        #354c68 40%,
-        #151619 76%,
-        #080a0d
-      );
-    }
-  }
 }
 
 button,
@@ -174,5 +151,78 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/inter.woff2) format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/mono.woff2) format("woff2");
+}
+
+html:has(.fullscreen) {
+  scrollbar-gutter: auto;
+}
+body:has(app-hero-background, #hero-lcp) {
+  background: #071427;
+}
+html:has(.navigation__toggle--open) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  app-navigation .wordmark {
+    view-transition-name: wordmark;
+  }
+  ::view-transition-group(wordmark),
+  ::view-transition-image-pair(wordmark),
+  ::view-transition-old(wordmark),
+  ::view-transition-new(wordmark) {
+    animation: none;
+  }
+  ::view-transition-old(wordmark) {
+    display: none;
+  }
+}
+::view-transition-old(root) {
+  animation: depart 0.19s ease-in both;
+}
+::view-transition-new(root) {
+  animation: arrive 0.21s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes depart {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+html:active-view-transition-type(instant) {
+  &::view-transition-group(root),
+  &::view-transition-image-pair(root),
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation: none;
+  }
+  &::view-transition-old(root) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
+  ::view-transition-image-pair(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
   }
 }

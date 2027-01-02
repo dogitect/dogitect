@@ -1,38 +1,40 @@
-// Copyright 2026 Leon Xia. MIT License.
+// Copyright 2027 Leon Xia. MIT License.
 
-import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { About } from './about';
+import { Services } from './services';
 
-describe('About', () => {
-  let fixture: ComponentFixture<About>;
+describe('About and services', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+  });
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [About],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(About);
+  it('introduces Leon in two paragraphs without secondary actions', async () => {
+    const fixture = TestBed.createComponent(About);
     await fixture.whenStable();
-  });
-
-  it('should create', () => {
-    expect(fixture.componentInstance).toBeTruthy();
-  });
-
-  it('should show the introduction', () => {
-    const heading = fixture.nativeElement.querySelector('.about__title');
-    expect(heading?.getAttribute('aria-label')).toBe("Hi, I'm Leon Xia");
-    expect(heading?.querySelector('[aria-hidden="true"]')?.textContent).toBe(
-      "Hi, I'm Leon Xia"
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('h1')?.textContent).toBe('Leon Xia');
+    expect(host.querySelector('.lead')?.textContent).toContain(
+      'AI & Cloud Solutions Architect'
     );
-    expect(heading?.textContent).toBe("Hi, I'm Leon Xia");
+    expect(host.querySelectorAll('p')).toHaveLength(2);
+    expect(host.querySelector('nav, a')).toBeNull();
+    expect(document.title).toBe('About | DOGITECT');
   });
 
-  it('should size the about photograph for its full cover width', () => {
-    const image = fixture.nativeElement.querySelector('img');
-    expect(image?.getAttribute('src')).toContain('images/about.avif');
-    expect(image?.getAttribute('sizes')).toBe('max(100vw, 177.7dvh)');
+  it('keeps both services, About and Contact accessible from the services page', async () => {
+    const fixture = TestBed.createComponent(Services);
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('h1')?.textContent).toBe('Services');
+    expect(
+      Array.from(host.querySelectorAll('h2'), (h) => h.textContent)
+    ).toEqual(['AI architecture', 'Cloud design reviews']);
+    expect(
+      Array.from(host.querySelectorAll('nav a'), (a) => a.getAttribute('href'))
+    ).toEqual(['/about', '/contact']);
+    expect(document.title).toBe('Services | DOGITECT');
   });
 });

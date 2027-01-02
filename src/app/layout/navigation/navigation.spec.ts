@@ -25,23 +25,37 @@ describe('Navigation', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render navigation links on desktop', () => {
+  it('renders the six main destinations in the shared menu', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    const navLinks = compiled.querySelectorAll('.navigation__link');
-    expect(navLinks.length).toBe(5);
+    const navLinks = compiled.querySelectorAll(
+      '.navigation__item .navigation__link'
+    );
+    expect(navLinks.length).toBe(6);
+    expect(compiled.querySelectorAll('.navigation__toggle-line')).toHaveLength(
+      3
+    );
   });
 
   it('should have correct navigation items', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    const navLinks = compiled.querySelectorAll('.navigation__link');
+    const navLinks = compiled.querySelectorAll(
+      '.navigation__item .navigation__link'
+    );
     const items = Array.from(navLinks, (link) => [
-      link.textContent?.trim(),
+      link.firstChild?.textContent?.trim(),
       link.getAttribute('href'),
     ]);
 
+    expect(compiled.querySelector('[href="/services"]')).toBeNull();
+    const profile = compiled.querySelector<HTMLAnchorElement>('.extra a');
+    expect(profile?.href).toBe('https://github.com/dogitect');
+    expect(profile?.target).toBe('_blank');
+    expect(profile?.relList.contains('noopener')).toBe(true);
+    expect(profile?.relList.contains('noreferrer')).toBe(true);
     expect(items).toEqual([
       ['Overview', '/'],
       ['Projects', '/projects'],
+      ['Insights', '/insights'],
       ['Blog', '/blog'],
       ['About', '/about'],
       ['Contact', '/contact'],
@@ -54,6 +68,8 @@ describe('Navigation', () => {
     const menu = host.querySelector<HTMLElement>('#main-navigation');
     assert.isNotNull(toggle);
     assert.isNotNull(menu);
+    toggle.focus();
+    expect(document.activeElement).toBe(toggle);
     toggle.click();
     await fixture.whenStable();
 
@@ -61,6 +77,7 @@ describe('Navigation', () => {
     const firstLink = menu.querySelector('a');
     assert.isNotNull(firstLink);
     firstLink.focus();
+    expect(document.activeElement).toBe(firstLink);
     firstLink.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
     );

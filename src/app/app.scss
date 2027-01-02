@@ -1,50 +1,62 @@
-// Copyright 2026 Leon Xia. MIT License.
-
-@use "../styles/responsive" as responsive;
-
 :host {
   display: block;
-  min-height: 100dvh;
+}
+main {
+  display: block;
   position: relative;
+  min-height: calc(100dvh - var(--header-height));
 }
-
-.main-content {
-  position: relative;
-  z-index: 1;
+.paper,
+.cabin {
   min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
 }
-
-@include responsive.phone-only {
-  // Keep the signature at the document edge when content scrolls.
-  .main-content:has(
-      > :is(
-        app-contact,
-        app-privacy,
-        app-bot,
-        app-projects,
-        app-blog,
-        app-blog-article
-      )
-    )
-    + app-footer {
-    --footer-phone-position: absolute;
-  }
+.paper {
+  background: var(--color-background);
 }
-
+.cabin {
+  background:
+    linear-gradient(#080d10ac, transparent 145px),
+    linear-gradient(
+      90deg,
+      transparent 35%,
+      #0b101255 48%,
+      #0b1012dc 60%,
+      #080d10ba
+    ),
+    url(/seasons/winter.webp) center / cover;
+}
+app-navigation {
+  display: block;
+  height: var(--header-height);
+}
+.paper app-navigation {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--color-background);
+}
+.fullscreen app-navigation {
+  height: 0;
+}
+.fullscreen main {
+  min-height: 100dvh;
+}
 .skip-to-content {
-  position: absolute;
-  top: -100%;
-  left: 0;
+  position: fixed;
+  top: -200%;
+  left: 6px;
   z-index: 10000;
-  padding: var(--space-sm) var(--space-md);
-  background-color: var(--color-accent);
-  color: var(--color-background);
-  font-weight: 600;
-  text-decoration: none;
-
-  &:focus {
-    top: 0;
+  padding: 12px 16px;
+  background: var(--color-background);
+  color: var(--color-on-background);
+}
+.skip-to-content:focus {
+  top: 6px;
+}
+@media (max-width: 760px) {
+  .cabin {
+    background:
+      linear-gradient(#03070b9e, #070d10ba 29%, #070c10ed 69%),
+      url(/seasons/winter-portrait.webp) 50% center/cover;
   }
 }

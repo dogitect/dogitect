@@ -1,29 +1,65 @@
 // Copyright 2026 Leon Xia. MIT License.
 
-/** @fileoverview Lazy route definitions. */
+/** @fileoverview Lazy routes for the cabin, the catalogue and the reading pages. */
 
 import type { Routes, ResolveFn } from '@angular/router';
-import { staticMeta, blogLoadingTitle, STATIC_PAGES } from '../shared/seo';
+import {
+  staticMeta,
+  blogLoadingTitle,
+  STATIC_PAGES,
+  detailMeta,
+} from '../shared/seo';
 
 // Use a readable title while the selected article loads.
 const blogTitle: ResolveFn<string> = (route) =>
   blogLoadingTitle(route.paramMap.get('slug') ?? '');
 
-/** Lazy page routes with the home layout owned by the application shell. */
+const detailTitle: ResolveFn<string> = (route) =>
+  detailMeta(
+    route.url[0]?.path === 'projects' ? 'projects' : 'insights',
+    route.paramMap.get('slug') ?? ''
+  )?.title ?? staticMeta('notFound').title;
+
+/** Each feature owns its page, including the cabin at /. */
 export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
     title: STATIC_PAGES.home.title,
-    // Empty `children` makes `/` a valid match without a routed component.
-    // The home page is rendered by the shell (hero background) in `app.html`.
-    children: [],
+    loadComponent: () =>
+      import('./layout/hero-background/hero-background').then(
+        (m) => m.HeroBackground
+      ),
   },
   {
     path: STATIC_PAGES.projects.path.slice(1),
     loadComponent: () =>
       import('./features/projects/projects').then((m) => m.Projects),
     title: staticMeta('projects').title,
+  },
+  {
+    path: STATIC_PAGES.projects.path.slice(1) + '/:slug',
+    loadComponent: () =>
+      import('./features/projects/project').then((m) => m.Project),
+    title: detailTitle,
+  },
+  {
+    path: STATIC_PAGES.insights.path.slice(1),
+    loadComponent: () =>
+      import('./features/insights/insights').then((m) => m.Insights),
+    title: staticMeta('insights').title,
+  },
+  {
+    path: STATIC_PAGES.insights.path.slice(1) + '/:slug',
+    loadComponent: () =>
+      import('./features/insights/insight').then((m) => m.Insight),
+    title: detailTitle,
+  },
+  {
+    path: STATIC_PAGES.services.path.slice(1),
+    loadComponent: () =>
+      import('./features/about/services').then((m) => m.Services),
+    title: staticMeta('services').title,
   },
   {
     path: STATIC_PAGES.blog.path.slice(1),

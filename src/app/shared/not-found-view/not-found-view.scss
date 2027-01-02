@@ -5,21 +5,22 @@
 }
 
 .not-found {
-  min-height: 100dvh;
+  min-height: calc(100dvh - 84px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--space-xl) var(--space-md);
-  color: #fff;
+  color: var(--color-on-background);
   background-color: var(--color-background);
 
-  @media (max-width: 768px) {
+  @media (max-width: 760px), (max-height: 540px) {
+    min-height: calc(100dvh - 64px);
     padding: var(--space-lg) var(--space-sm);
   }
 }
 
 .not-found__container {
-  max-width: 900px;
+  max-width: 56.25rem;
   width: 100%;
   text-align: center;
 }

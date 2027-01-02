@@ -6,10 +6,13 @@
       [attr.action]="contactPath"
       [formRoot]="contactForm"
     >
-      <h1 class="contact__heading">Let's Talk</h1>
+      <header>
+        <h1 class="contact__heading">Contact</h1>
+        <p class="contact__prompt">What are you working on?</p>
+      </header>
 
       <div class="contact__field">
-        <label for="full-name" class="contact__label">Your Name</label>
+        <label for="full-name" class="contact__label">Your name</label>
         <input
           type="text"
           id="full-name"
@@ -20,12 +23,12 @@
           autocomplete="name"
         />
         @if (nameError(); as message) {
-          <p class="visually-hidden" id="full-name-error">{{ message }}</p>
+          <p class="contact__error" id="full-name-error">{{ message }}</p>
         }
       </div>
 
       <div class="contact__field">
-        <label for="email" class="contact__label">Your Email</label>
+        <label for="email" class="contact__label">Your email</label>
         <input
           type="email"
           id="email"
@@ -36,7 +39,7 @@
           autocomplete="email"
         />
         @if (emailError(); as message) {
-          <p class="visually-hidden" id="email-error">{{ message }}</p>
+          <p class="contact__error" id="email-error">{{ message }}</p>
         }
       </div>
 
@@ -53,7 +56,7 @@
           rows="4"
         ></textarea>
         @if (projectError(); as message) {
-          <p class="visually-hidden" id="project-info-error">{{ message }}</p>
+          <p class="contact__error" id="project-info-error">{{ message }}</p>
         }
       </div>
 
@@ -73,13 +76,12 @@
           } @else if (contactForm().submitting()) {
             <span class="contact__submit-loading">Sending…</span>
           } @else {
-            Send
+            Send<span aria-hidden="true" class="contact__arrow"></span>
           }
         </button>
         <p
-          [class.visually-hidden]="
-            !feedback() || feedback()?.kind === 'rejected'
-          "
+          [class.visually-hidden]="!feedback()"
+          [class.contact__error]="feedback()?.kind === 'rejected'"
           role="alert"
         >
           {{ feedback()?.message }}

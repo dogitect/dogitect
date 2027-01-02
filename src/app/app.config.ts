@@ -22,15 +22,29 @@ export const appConfig: ApplicationConfig = {
       routes,
       withComponentInputBinding({ queryParams: false }),
       withViewTransitions({
-        onViewTransitionCreated: ({ transition }) => {
-          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            transition.skipTransition();
+        skipInitialTransition: true,
+        onViewTransitionCreated: ({ transition, from, to }) => {
+          if (
+            (from.firstChild?.routeConfig === to.firstChild?.routeConfig &&
+              (to.firstChild?.routeConfig?.path === '' ||
+                from.firstChild?.url.join('/') ===
+                  to.firstChild?.url.join('/'))) ||
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ) {
+            // A skipped transition rejects ready, which the development router
+            // reports as an error. Let the browser finish it without animation.
+            if (transition.types) {
+              transition.types.add('instant');
+            } else {
+              transition.skipTransition();
+            }
+            return;
           }
         },
       }),
       withInMemoryScrolling({
-        scrollPositionRestoration: 'top',
-        anchorScrolling: 'enabled',
+        scrollPositionRestoration: 'enabled',
+        anchorScrolling: 'disabled',
       })
     ),
     provideHttpClient(),

@@ -1,17 +1,13 @@
-<section class="about">
-  <app-optimized-image
-    class="about__image"
-    [src]="imagePath"
-    [sizes]="imageSizes"
-    alt=""
-    [priority]="true"
-    [fadeIn]="false"
-  />
-  <h1 class="about__title" [attr.aria-label]="introduction">
-    <span aria-hidden="true">
-      @for (letter of introduction; track $index) {
-        <span class="about__letter" [style.--index]="$index">{{ letter }}</span>
-      }
-    </span>
-  </h1>
+<section>
+  <span>About</span>
+  <h1>Leon Xia</h1>
+  <p class="lead">
+    I’m an independent AI &amp; Cloud Solutions Architect. I work with teams in
+    travel, retail and e-commerce.
+  </p>
+  <p>
+    I help teams choose models, test them in real workflows and decide which
+    cloud systems should support them. At DOGITECT I share the tools I build and
+    the decisions that shaped them.
+  </p>
 </section>

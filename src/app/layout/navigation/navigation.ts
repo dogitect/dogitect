@@ -46,11 +46,10 @@ export class Navigation {
   protected readonly isMenuOpen: WritableSignal<boolean> = signal(false);
 
   protected readonly navItems: readonly NavItem[] = [
-    { label: 'Overview', href: '/', exact: true },
     ...NAVIGATION_PAGES.map(({ title, path }) => ({
       label: title,
       href: path,
-      exact: false,
+      exact: path === '/',
     })),
   ];
 

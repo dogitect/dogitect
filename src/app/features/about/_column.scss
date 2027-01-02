@@ -1,0 +1,26 @@
+// Copyright 2027 Leon Xia. MIT License.
+
+@mixin column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  min-height: calc(100dvh - var(--header-height));
+  padding: clamp(2rem, 5vh, 4rem) 7% clamp(3rem, 9vh, 6rem) 58.6%;
+  @media (min-width: 761px) and (max-width: 1099px) {
+    padding-inline: 52% 5%;
+  }
+  overflow-wrap: anywhere;
+  color: var(--color-on-background);
+
+  @media (max-width: 760px) {
+    min-height: calc(100dvh - 64px);
+    padding: clamp(3rem, 10vh, 6rem) 1.25rem 2.5rem;
+  }
+}
+
+@mixin heading {
+  font-size: clamp(3rem, 4.5vw, 5rem);
+  letter-spacing: -0.06em;
+  line-height: 1.1;
+}

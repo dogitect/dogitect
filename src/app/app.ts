@@ -15,17 +15,11 @@ import {
   viewChild,
 } from '@angular/core';
 import { isPlatformBrowser, DOCUMENT } from '@angular/common';
-import {
-  Router,
-  NavigationEnd,
-  PRIMARY_OUTLET,
-  RouterOutlet,
-} from '@angular/router';
+import { Router, NavigationEnd, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs/operators';
 import { Seo } from './core/seo';
 import { Footer } from './layout/footer/footer';
-import { HeroBackground } from './layout/hero-background/hero-background';
 import { Navigation } from './layout/navigation/navigation';
 
 /** Root application component with route-based conditional layout. */
@@ -33,7 +27,7 @@ import { Navigation } from './layout/navigation/navigation';
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
-  imports: [RouterOutlet, Navigation, HeroBackground, Footer],
+  imports: [RouterOutlet, Navigation, Footer],
 })
 export class App {
   private readonly router = inject(Router);
@@ -57,17 +51,20 @@ export class App {
     () => `${(this.currentUrl() ?? '/').split('#')[0]}#main-content`
   );
 
-  /** Whether to show the hero background (only on home page). */
-  protected readonly showHeroBackground: Signal<boolean> = computed(() => {
-    const tree = this.router.parseUrl(this.currentUrl() ?? '/');
-    return !tree.root.children[PRIMARY_OUTLET];
-  });
-
-  /** Whether to show the footer (hide on home page). */
-  protected readonly showFooter: Signal<boolean> = computed(
-    () => !this.showHeroBackground()
+  protected readonly path: Signal<string> = computed(
+    () => (this.currentUrl() ?? '/').split(/[?#]/)[0].replace(/\/$/, '') || '/'
   );
-
+  protected readonly fullscreen: Signal<boolean> = computed(
+    () => this.path() === '/' || this.path() === '/projects'
+  );
+  protected readonly cabin: Signal<boolean> = computed(() =>
+    ['/about', '/contact', '/services', '/contact/thank-you'].includes(
+      this.path()
+    )
+  );
+  protected readonly showFooter: Signal<boolean> = computed(() =>
+    ['/privacy', '/bot'].includes(this.path())
+  );
   constructor() {
     let previousPath = this.getInitialUrl().split(/[?#]/)[0];
     effect(() => {
@@ -92,11 +89,8 @@ export class App {
     });
 
     effect(() => {
-      if (this.showHeroBackground()) {
+      if (this.path() === '/') {
         this.seoService.setPageSeo('home');
-      } else {
-        // The static shell can outlive a pending home image or load on a deep link.
-        this.document.getElementById('hero-lcp')?.remove();
       }
     });
   }

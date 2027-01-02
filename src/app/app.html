@@ -1,18 +1,16 @@
-<!-- Copyright 2026 Leon Xia. MIT License. -->
-
-<a class="skip-to-content" [href]="skipLinkHref()" (click)="skipToMain($event)">
-  Skip to content
-</a>
-
-<app-navigation />
-
-<main #mainContent class="main-content" id="main-content" tabindex="-1">
-  @if (showHeroBackground()) {
-    <app-hero-background />
+<a class="skip-to-content" [href]="skipLinkHref()" (click)="skipToMain($event)"
+  >Skip to content</a
+>
+<div
+  [class.paper]="!cabin() && !fullscreen()"
+  [class.cabin]="cabin()"
+  [class.fullscreen]="fullscreen()"
+>
+  <app-navigation />
+  <main #mainContent class="main-content" id="main-content" tabindex="-1">
+    <router-outlet />
+  </main>
+  @if (showFooter()) {
+    <app-footer />
   }
-  <router-outlet />
-</main>
-
-@if (showFooter()) {
-  <app-footer />
-}
+</div>

@@ -1,79 +1,66 @@
-// Copyright 2026 Leon Xia. MIT License.
+// Copyright 2027 Leon Xia. MIT License.
 
-.about {
-  position: relative;
-  min-height: 100dvh;
-  background: var(--color-background);
+@use "column";
+
+:host {
+  @include column.column;
 }
 
-.about__image {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  --optimized-image-height: 100%;
-  --optimized-image-position: 43% 46%;
+section {
+  max-width: 35rem;
+}
 
-  // Keep the hiker and staff together as the sides of the photograph are cropped.
-  @media (max-aspect-ratio: 6/5) {
-    --optimized-image-position: 63% 46%;
-  }
+section > span {
+  color: var(--color-on-surface-variant);
+  font:
+    0.6875rem "IBM Plex Mono",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
 
-  @media (max-aspect-ratio: 2/3) {
-    --optimized-image-position: 74% 46%;
+h1 {
+  @include column.heading;
+  margin-block: 1.25rem 2.25rem;
+}
+
+h2 {
+  margin-bottom: 0.625rem;
+}
+
+p {
+  font:
+    400 1.125rem / 1.6 Inter,
+    sans-serif;
+  text-wrap: pretty;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.4rem;
+  &:last-child {
+    margin: 0;
   }
 }
 
-.about__title {
-  position: relative;
-  z-index: 1;
+.lead {
+  font:
+    400 clamp(1.375rem, 1.75vw, 1.8125rem) / 1.4 Inter,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+
+nav {
+  margin-top: clamp(2.75rem, 9vh, 5.875rem);
+  border-top: 1px solid #fff6;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100dvh;
-  margin: 0;
-  padding: calc(6rem + env(safe-area-inset-top, 0px))
-    calc(var(--space-xl) + env(safe-area-inset-right, 0px))
-    calc(var(--space-xl) + env(safe-area-inset-bottom, 0px))
-    calc(var(--space-xl) + env(safe-area-inset-left, 0px));
-  color: var(--color-on-background);
-  font-size: var(--font-size-display);
-  line-height: 1.1;
-  text-align: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-top: 1.125rem;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .about__letter {
-    --interval: 85ms;
-    --delay: calc(250ms + var(--index) * var(--interval));
-    position: relative;
-    animation: type-letter 1ms step-end var(--delay) backwards;
-
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0.1em auto 0.1em 100%;
-      width: 0.04em;
-      background: currentColor;
-      opacity: 0;
-      animation: caret var(--interval) step-end var(--delay);
-    }
-  }
-}
-
-@keyframes type-letter {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes caret {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
+a {
+  color: white;
+  line-height: 2.75rem;
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
 }

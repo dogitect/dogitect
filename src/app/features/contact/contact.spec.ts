@@ -44,7 +44,10 @@ describe('Contact', () => {
   it('should display heading', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const heading = compiled.querySelector('.contact__heading');
-    expect(heading?.textContent).toContain("Let's Talk");
+    expect(heading?.textContent).toBe('Contact');
+    expect(compiled.querySelector('.contact__prompt')?.textContent).toBe(
+      'What are you working on?'
+    );
   });
 
   it('should display contact form', () => {
@@ -66,6 +69,7 @@ describe('Contact', () => {
     expect(submitBtn).toBeTruthy();
     expect(submitBtn?.textContent?.trim()).toBe('Send');
     expect(submitBtn?.hasAttribute('disabled')).toBe(false);
+    expect(compiled.querySelector('.contact__actions a')).toBeNull();
   });
 
   it('starts with empty required fields and no visible errors', () => {
@@ -80,8 +84,17 @@ describe('Contact', () => {
     await fixture.whenStable();
 
     expect(
-      form.querySelector('#full-name-error.visually-hidden')?.textContent
+      form.querySelector('#full-name-error:not(.visually-hidden)')?.textContent
     ).toContain('Enter your name.');
+    const invalid = form.querySelectorAll('[aria-invalid="true"]');
+    expect(invalid).toHaveLength(3);
+    for (const field of invalid) {
+      const id = field.getAttribute('aria-describedby');
+      expect(id).toBe(field.id + '-error');
+      expect(
+        form.querySelector('#' + id + ':not(.visually-hidden)')?.textContent
+      ).toBeTruthy();
+    }
     expect(document.activeElement).toBe(form.querySelector('#full-name'));
     expect(document.activeElement?.getAttribute('aria-invalid')).toBe('true');
     expect(document.activeElement?.getAttribute('aria-describedby')).toBe(
@@ -182,7 +195,7 @@ describe('Contact', () => {
       .flush(null, { status: 400, statusText: 'Bad Request' });
     await fixture.whenStable();
     expect(
-      form.querySelector('[role="alert"].visually-hidden')?.textContent
+      form.querySelector('[role="alert"]:not(.visually-hidden)')?.textContent
     ).toContain('Check your name');
     expect(message.value).toBe('Project details');
     expect(message.readOnly).toBe(false);
@@ -254,7 +267,7 @@ describe('Contact', () => {
       host.querySelector('button')?.classList.contains('contact__submit--error')
     ).toBe(true);
     expect(
-      host.querySelector('[role="alert"].visually-hidden')?.textContent
+      host.querySelector('[role="alert"]:not(.visually-hidden)')?.textContent
     ).toContain('Too many attempts');
 
     form.requestSubmit();

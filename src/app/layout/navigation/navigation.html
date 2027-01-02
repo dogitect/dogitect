@@ -1,4 +1,5 @@
 <header class="navigation">
+  <a class="wordmark" routerLink="/" aria-label="DOGITECT home">DOGITECT</a>
   <button
     #toggle
     type="button"
@@ -25,20 +26,34 @@
     (toggle)="updatePopoverState($event)"
   >
     <ul class="navigation__list">
-      @for (item of navItems; track item.label) {
+      @for (item of navItems; track item.href) {
         <li class="navigation__item">
           <a
             class="navigation__link"
             [routerLink]="item.href"
             routerLinkActive
-            [routerLinkActiveOptions]="{ exact: item.exact }"
+            [routerLinkActiveOptions]="{
+              paths: item.exact ? 'exact' : 'subset',
+              queryParams: 'ignored',
+              matrixParams: 'ignored',
+              fragment: 'ignored',
+            }"
             ariaCurrentWhenActive="page"
             (click)="closeOnNavigation($event)"
+            >{{ item.label }}</a
           >
-            {{ item.label }}
-          </a>
         </li>
       }
     </ul>
+    <div class="extra">
+      <a
+        class="navigation__link"
+        href="https://github.com/dogitect"
+        target="_blank"
+        rel="noopener noreferrer"
+        (click)="closeOnNavigation($event)"
+        >GitHub <span aria-hidden="true">↗</span></a
+      >
+    </div>
   </nav>
 </header>
