@@ -1,0 +1,43 @@
+/* The server picture and the interactive scene use the same crop as layers.ts. */
+.cabin-frame {
+  --w: calc(max(100vw, 177.77778dvh) / 0.964);
+  position: absolute;
+  pointer-events: none;
+  width: var(--w);
+  aspect-ratio: 16 / 9;
+  left: min(50vw - var(--w) * 0.5, 100vw - var(--w) * 0.824);
+  top: min(50dvh - var(--w) * 0.28125, 100dvh - var(--w) * 0.5270625);
+}
+
+@media (max-aspect-ratio: 111/100) {
+  .cabin-frame {
+    --w: calc(max(100vw, 56.25dvh) / 0.964);
+    aspect-ratio: 9 / 16;
+    left: 50%;
+    top: 57.7%;
+    translate: -50% -57.7%;
+  }
+}
+.cabin-shade {
+  background:
+    linear-gradient(
+      180deg,
+      rgb(5 10 18/0.38),
+      transparent 18%,
+      transparent 64%,
+      rgb(4 8 12/0.16) 75%,
+      rgb(4 7 10/0.69)
+    ),
+    radial-gradient(ellipse 48% 31% at 0% 100%, #03070b63, transparent 100%);
+}
+@media (max-width: 760px) {
+  .cabin-shade {
+    background: linear-gradient(
+      180deg,
+      #0006,
+      transparent 20%,
+      transparent 53%,
+      #030609c9
+    );
+  }
+}

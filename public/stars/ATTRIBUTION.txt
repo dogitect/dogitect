@@ -1,0 +1,17 @@
+DOGITECT star catalogue · hyg-v41-v6.json
+
+Adapted by DOGITECT from the HYG Stellar Database v4.1 by David Nash
+(astronexus), compiled from the Hipparcos, Yale Bright Star and Gliese
+catalogues. The original data and this adapted dataset are distributed
+under Creative Commons Attribution-ShareAlike 4.0 International.
+
+https://creativecommons.org/licenses/by-sa/4.0/
+https://www.astronexus.com/projects/hyg
+https://github.com/astronexus/HYG-Database/blob/main/hyg/CURRENT/hygdata_v41.csv
+https://github.com/astronexus/HYG-Database/blob/main/hyg/CURRENT/LICENSE
+
+DOGITECT retained all-sky entries with apparent visual magnitude at most
+6.0, excluded the Sun, kept the brighter component at each of two exactly
+coincident positions, sorted by magnitude and exported seven fields as
+numeric JSON arrays. Missing B−V indices were set to 0.5 and missing
+Hipparcos identifiers to 0. No motion values required substitution.

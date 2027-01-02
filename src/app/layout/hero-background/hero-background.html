@@ -1,13 +1,137 @@
-<div class="hero-background">
-  <app-optimized-image
-    class="hero-background__image"
-    [src]="heroImagePath"
-    alt=""
-    [priority]="true"
-    [fadeIn]="false"
-  />
-
-  <div class="hero-background__slogan">
-    <h1 class="hero-background__slogan-text">{{ slogan }}</h1>
+<div class="hero-background" [class.demo]="previewOpen()">
+  <div class="plate cabin-frame" [class.tall]="plateTall()">
+    <picture>
+      <img
+        #photoPlate
+        class="hero-background__image"
+        [class.emergency]="emergency()"
+        [src]="photo()"
+        alt=""
+        fetchpriority="high"
+        (load)="photoLoaded(photoPlate)"
+        (error)="useFallbackPhoto()"
+      />
+    </picture>
+    @if (staticScene() && halloween()) {
+      <div class="porch-fallback" aria-hidden="true">
+        <span
+          [style.--lantern-light]="0.62 + 0.24 * sun().light.daylight"
+        ></span>
+      </div>
+    }
   </div>
+  <canvas #landscape [class.visible]="ready()" aria-hidden="true"></canvas>
+  <div class="shade cabin-shade"></div>
+  <div class="greeting">
+    <h1 class="hero-background__slogan-text">Hi</h1>
+  </div>
+
+  <button
+    class="weather"
+    type="button"
+    popovertarget="observations"
+    [attr.aria-label]="weather().label + ' · Hong Kong weather details'"
+  >
+    @defer (on immediate) {
+      <app-weather-icon [code]="weather().code" [night]="sun().isNight" />
+    } @placeholder {
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+        <path
+          stroke="#e0e7ef"
+          fill="none"
+          stroke-width="2"
+          d="M8 23.5a6 6 0 0 1-.2-12 8.6 8.6 0 0 1 16.7 1.1 5.5 5.5 0 1 1 .6 10.9Z"
+        />
+      </svg>
+    }
+  </button>
+  <aside id="observations" popover="auto" aria-label="Weather details">
+    @if (previewOpen()) {
+      <h2>Preview</h2>
+      <p>
+        {{ demo()?.weather?.name ?? weather().label }} · {{ sun().date }} ·
+        {{ sun().observedTime }} HKT
+      </p>
+    }
+    <h2>{{ previewOpen() ? 'Live weather' : 'Weather' }}</h2>
+    @if (report(); as r) {
+      <p>
+        {{ r.station }} · {{ observed().observedTime }} HKT
+        {{ r.stale ? ' · Limited data' : '' }}
+      </p>
+      <dl>
+        <div>
+          <dt>
+            Sky <time>{{ r.observed.slice(11, 16) }}</time>
+          </dt>
+          <dd>{{ actual().label }}</dd>
+        </div>
+        <div>
+          <dt>
+            Rain, last hour <time>{{ r.rainTime.slice(11, 16) }}</time>
+          </dt>
+          <dd>{{ r.rainMm === null ? '—' : r.rainMm + ' mm' }}</dd>
+        </div>
+        <div>
+          <dt>
+            Wind <time>{{ r.windTime.slice(11, 16) }}</time>
+          </dt>
+          <dd>{{ r.windKmh === null ? '—' : r.windKmh + ' km/h' }}</dd>
+        </div>
+        <div>
+          <dt>Gust</dt>
+          <dd>{{ r.gustKmh === null ? '—' : r.gustKmh + ' km/h' }}</dd>
+        </div>
+        <div class="solar">
+          <dt>Sunrise</dt>
+          <dd>{{ observed().rise }}</dd>
+        </div>
+        <div>
+          <dt>Sunset</dt>
+          <dd>{{ observed().set }}</dd>
+        </div>
+      </dl>
+      @if (!observed().official) {
+        <p>Calculated sunrise and sunset</p>
+      }
+      <a
+        href="https://www.hko.gov.hk/en/abouthko/opendata_intro.htm"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Hong Kong Observatory ↗</a
+      >
+    } @else {
+      <p>
+        {{
+          pending()
+            ? 'Checking observations…'
+            : 'Weather unavailable. Showing the seasonal landscape.'
+        }}
+      </p>
+    }
+    @if (ready() && sun().light.daylight < 0.32) {
+      <p>
+        Victoria Peak · View {{ bearing }}° NW ·
+        <a href="/stars/ATTRIBUTION.txt" target="_blank" rel="noopener"
+          >HYG 4.1 ↗</a
+        >
+      </p>
+    }
+  </aside>
+  @defer (when previewOpen()) {
+    @if (previewOpen()) {
+      <app-scene-preview
+        [now]="now()"
+        [ready]="ready()"
+        (changed)="demo.set($event)"
+        (closed)="closePreview()"
+      />
+    }
+  } @error {
+    @if (previewOpen()) {
+      <button class="failed" type="button" (click)="closePreview()">
+        Preview unavailable · Close
+      </button>
+    }
+  }
 </div>

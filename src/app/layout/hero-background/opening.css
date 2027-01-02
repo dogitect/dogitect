@@ -1,0 +1,34 @@
+/* Present the matching still before the application or its stylesheet has loaded. */
+#hero-lcp {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #071427;
+}
+#hero-lcp picture {
+  background: var(--wide) center / 100% 100% no-repeat;
+}
+@media (max-aspect-ratio: 111/100) {
+  #hero-lcp picture {
+    background-image: var(--tall);
+  }
+}
+#hero-lcp img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#hero-lcp .cabin-shade {
+  position: absolute;
+  inset: 0;
+}
+body:has(app-hero-background) #hero-lcp .cabin-shade,
+body:has(#directory > main) #hero-lcp {
+  display: none;
+}
+@media (scripting: none) {
+  #hero-lcp {
+    display: none;
+  }
+}

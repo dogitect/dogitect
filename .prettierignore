@@ -11,3 +11,5 @@ package-lock.json
 yarn.lock
 pnpm-lock.yaml
 .agents/
+public/stars/hyg-v41-v6.json
+workers/opening-inline.json
