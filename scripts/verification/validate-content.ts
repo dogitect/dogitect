@@ -5,11 +5,11 @@
 
 import { stat } from 'node:fs/promises';
 import { extname, join } from 'node:path';
-import {
-  HERO_IMAGE_PATH,
-  SOCIAL_PREVIEW_PATH,
-  ABOUT_IMAGE_PATH,
-} from '../../src/shared/images';
+import { SOCIAL_PREVIEW_PATH } from '../../src/shared/images';
+import { PROJECTS } from '../../src/shared/project-details';
+import { PROJECT_NOTES } from '../../src/shared/project-notes';
+import { EXCERPTS } from '../../src/shared/excerpts';
+import { INSIGHTS } from '../../src/shared/insights';
 import projects from '../../content/projects/projects.json';
 import {
   MAX_IMAGE_BYTES,
@@ -22,11 +22,9 @@ import { readBlogSource } from '../content/blog-source';
 const PUBLIC_DIR = 'public';
 const IMAGES_DIR = join(PUBLIC_DIR, 'images');
 const REQUIRED_IMAGES = [
-  HERO_IMAGE_PATH,
   SOCIAL_PREVIEW_PATH,
   'images/logo.avif',
   DEFAULT_BLOG_COVER,
-  ABOUT_IMAGE_PATH,
 ];
 const IMAGE_EXTENSIONS = new Set(['.avif']);
 
@@ -90,8 +88,18 @@ async function validateReferencedImage(
 }
 
 async function validateProjects(): Promise<void> {
-  if (projects.length !== 5) {
-    error('projects.json must list five projects');
+  const destinations = new Map([
+    ['Arcus', 'https://arcus.dogitect.com'],
+    ['Krios', 'https://krios.dogitect.com'],
+    ['Serio', 'https://serio.dogitect.com'],
+    ['Pinax', 'https://pinax.dogitect.com'],
+    ['Rune', 'https://rune.dogitect.com'],
+    ['Etra', 'https://github.com/dogitect/etra'],
+    ['Astro Hermit', 'https://github.com/dogitect/astro-hermit'],
+    ['Skills', 'https://github.com/dogitect/skills'],
+  ]);
+  if (projects.length !== destinations.size) {
+    error('projects.json must include each approved project once');
   }
   const titles = new Set<string>();
   const urls = new Set<string>();
@@ -109,15 +117,43 @@ async function validateProjects(): Promise<void> {
     } else {
       await validateReferencedImage(project.artwork, project.title);
     }
-    if (
-      !/^https:\/\/[a-z0-9]+(?:-[a-z0-9]+)*\.dogitect\.com$/.test(project.url)
-    ) {
-      error(`Expected an HTTPS project subdomain for ${project.title}`);
+    if (destinations.get(project.title) !== project.url) {
+      error(`Unexpected project destination for ${project.title}`);
     }
     if (urls.has(project.url)) {
       error(`Duplicate project URL: ${project.url}`);
     }
     urls.add(project.url);
+  }
+}
+
+async function validateDetails(): Promise<void> {
+  const slugs = PROJECTS.map((item) => item.slug);
+  if (slugs.join(',') !== 'etra,arcus,krios,serio,pinax,rune') {
+    error('The six detail pages must retain their reading order');
+  }
+  for (const { slug, name, artwork } of PROJECTS) {
+    if (
+      !projects.some((item) => item.title === name && item.artwork === artwork)
+    ) {
+      error('Missing catalogue artwork for ' + slug);
+    }
+    if (!PROJECT_NOTES[slug]?.sections.length) {
+      error('Missing project detail for ' + slug);
+    }
+  }
+  for (const report of INSIGHTS) {
+    const excerpt = EXCERPTS[report.slug];
+    if (!excerpt?.introduction.length || !excerpt.summary.length) {
+      error('Missing report excerpt for ' + report.slug);
+    }
+    if (
+      !(await Bun.file(
+        join(PUBLIC_DIR, 'insights', report.slug + '.pdf')
+      ).exists())
+    ) {
+      error('Missing research report for ' + report.slug);
+    }
   }
 }
 
@@ -156,6 +192,7 @@ async function main(): Promise<void> {
     error(err instanceof Error ? err.message : String(err));
   }
   await validateProjects();
+  await validateDetails();
   console.log('');
   if (errors.length > 0) {
     console.error(`\n✗ ${errors.length} validation error(s) found.\n`);

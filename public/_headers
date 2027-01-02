@@ -10,7 +10,7 @@
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=7776000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://www.googletagmanager.com; script-src-attr 'none'; style-src 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://assets.dogitect.com https://www.google-analytics.com https://www.googletagmanager.com https://stats.g.doubleclick.net; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://stats.g.doubleclick.net; frame-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://www.googletagmanager.com; script-src-attr 'none'; worker-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' https://assets.dogitect.com https://www.google-analytics.com https://www.googletagmanager.com https://stats.g.doubleclick.net; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://stats.g.doubleclick.net; frame-src 'none'; upgrade-insecure-requests
   Cache-Control: no-cache
 
 /*.js
@@ -34,6 +34,15 @@
   ! Cache-Control
   Cache-Control: public, max-age=300, must-revalidate
 
+# Script-free reading fragments duplicate the canonical documents.
+/content/pages/*
+  X-Robots-Tag: noindex, nofollow
+
 /images-responsive/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+
+# Pre-rendered stills use stable names. Revalidate after an hour.
+/opening/*
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate

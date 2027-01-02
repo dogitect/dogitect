@@ -22,11 +22,14 @@ async function fixture(slug: string, draft: boolean): Promise<BlogDocument> {
     'date: ' + (draft ? '2026-01-02' : '2026-01-01'),
     'title: ' + slug,
     'description: Check publication of ' + slug,
+    'summary: Summary of ' + slug,
     'categories:',
     '  - Testing',
     'cover: images/blog/' + slug + '/cover.avif',
     '---',
     '# ' + slug,
+    '',
+    '## Section of ' + slug,
     '',
     '![Figure](images/blog/' + slug + '/figure.avif)',
     '',
@@ -79,6 +82,8 @@ async function checkOutput(
     ).json();
     assert.ok(isBlogFile(article, post.slug));
     assert.equal(article.draft, post.draft);
+    assert.equal(article.summary, post.summary);
+    assert.deepEqual(article.headings, post.headings);
     assert.deepEqual(article.blocks, post.blocks);
     for (const [index, svg] of post.diagrams) {
       assert.match(svg, /<svg\b/);
@@ -154,6 +159,10 @@ export async function checkDrafts(): Promise<void> {
     await buildContent(preview, 'preview', source, publicDir);
     const before = await checkOutput(preview, [draft, published]);
     assert.ok(!before.has('masters.json'));
+    assert.doesNotMatch(
+      await readFile(join(preview, 'index.html'), 'utf8'),
+      /rel="preload" as="image"/
+    );
 
     await buildContent(production, 'production', source, publicDir);
     const files = await checkOutput(production, [published]);

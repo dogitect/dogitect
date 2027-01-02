@@ -1,8 +1,9 @@
 # Images
 
 Compress images locally and commit the AVIF masters directly in this
-directory. The build generates smaller AVIFs for the home and About backgrounds,
-project artwork, Blog covers and figures.
+directory. The build generates smaller AVIFs for project artwork, Blog
+covers and figures. Keep the [cabin layers and seasonal stills](../../docs/engineering.md#cabin)
+in their own directories under public, outside this AVIF pipeline.
 
 ## Rules
 
@@ -17,8 +18,8 @@ project artwork, Blog covers and figures.
 ## Format masters
 
 Keep the source directory outside the repository and mirror the layout below.
-For example, `bg.jpg` and `blog/hello-world/cover.png` produce `bg.avif` and
-`blog/hello-world/cover.avif` under `public/images/`.
+For example, `projects/arcus.jpg` and `blog/hello-world/cover.png` produce
+`projects/arcus.avif` and `blog/hello-world/cover.avif` under `public/images/`.
 
 ```sh
 bun run images:format ~/Pictures/dogitect-originals
@@ -34,8 +35,6 @@ and unrelated masters untouched. Use one source per output path.
 
 ```
 public/images/
-├── bg.avif                 # Home hero
-├── about.avif              # About background
 ├── logo.avif
 ├── social-preview.avif     # Open Graph and Twitter
 ├── projects/
@@ -45,8 +44,9 @@ public/images/
     └── <slug>/<name>.avif  # Cover or figure for a single post
 ```
 
-`images/bg.avif`, `images/about.avif`, `images/logo.avif`,
-`images/social-preview.avif` and `images/blog/default-cover.avif` are required.
+`images/logo.avif`, `images/social-preview.avif` and
+`images/blog/default-cover.avif` are required, together with the eight
+artworks in the [catalogue](../../content/projects/projects.json).
 
 ## Delivery
 

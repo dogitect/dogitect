@@ -5,6 +5,12 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { postsForBuild } from './blog-document';
 import type { BlogDocument } from './blog-document';
+import { PROJECTS } from '../../src/shared/project-details';
+import { INSIGHTS } from '../../src/shared/insights';
+import {
+  fallbackDocument,
+  STATIC_TEMPLATES,
+} from '../../src/shared/seo/fallback';
 import type { BlogCard } from '../../src/shared/blog';
 import { buildImages } from '../images/build-images';
 import {
@@ -17,11 +23,7 @@ import {
   jsonScript,
   applyDocumentMeta,
 } from '../../src/shared/seo/document-meta';
-import {
-  stampIndexHtml,
-  publishedImageUrl,
-  ASSETS_ORIGIN,
-} from '../../src/shared/images';
+import { publishedImageUrl, ASSETS_ORIGIN } from '../../src/shared/images';
 import type { SiteData } from '../../src/shared/site-data';
 
 export type BuildMode = 'preview' | 'development' | 'production';
@@ -51,16 +53,36 @@ export async function buildContent(
     await writeDiagrams(output, 'blog/' + post.slug, post.diagrams);
     await writeJson(output, `blog/${post.slug}.json`, {
       ...toCard(post),
+      headings: post.headings,
       blocks: post.blocks,
     });
+  }
+  // Reuse the authored static pages without shipping their content in every
+  // document. Only the Worker requests these fragments, by a known page key.
+  for (const [key, file] of Object.entries(STATIC_TEMPLATES)) {
+    const template = await readFile(
+      'src/app/features/' + file + '.html',
+      'utf8'
+    );
+    const html = template
+      .replace(/\brouterLink="/g, 'href="')
+      .replace(/\sclass="[^"]*"/g, '');
+    if (
+      /\{\{|@(if|let|for|switch)\b|[[(]\w+[\])]=|<\/?(?:noscript|script)\b/i.test(
+        html
+      )
+    ) {
+      throw new Error('Expected a static reading template in ' + file);
+    }
+    await writeJson(output, 'pages/' + key + '.json', html);
   }
   await writeSitemap(output, posts);
   const template = await readFile('src/index.html', 'utf8');
   for (const marker of [
+    'cabin-opening',
     'page-schemas',
     'site-data',
-    'hero-preload',
-    'hero-lcp',
+    'directory',
   ]) {
     if (!template.includes(`<!-- ${marker} -->`)) {
       throw new Error(`Missing ${marker} marker in src/index.html`);
@@ -81,7 +103,18 @@ export async function buildContent(
     },
   };
   const logo = ASSETS_ORIGIN + '/images/logo.avif';
+  // Keep the first response independent of the Angular bundle. The Worker
+  // strips this block on every route except the home page.
+  const openingStyles = await Promise.all(
+    ['framing', 'opening'].map((name) =>
+      readFile('src/app/layout/hero-background/' + name + '.css', 'utf8')
+    )
+  );
   const html = template
+    .replace(
+      '<!-- cabin-opening -->',
+      () => '<style id="cabin-opening">' + openingStyles.join('\n') + '</style>'
+    )
     .replace(logo, publishedImageUrl(logo, sizes))
     .replace('<!-- page-schemas -->', () =>
       Object.entries(schemas)
@@ -94,7 +127,7 @@ export async function buildContent(
   const index = applyDocumentMeta(html, home, data.sizes);
   await writeFile(
     join(directory, 'index.html'),
-    local ? index : stampIndexHtml(index, data.images, data.sizes)
+    index.replace('<!-- directory -->', () => fallbackDocument(home))
   );
   console.log(
     `Blog posts: ${posts.length}, responsive image sets: ${Object.keys(data.images).length}.`
@@ -130,8 +163,9 @@ async function writeDiagrams(
 }
 
 function toCard(post: BlogDocument): BlogCard {
-  const { slug, title, description, date, categories, draft, cover } = post;
-  return { slug, title, description, date, categories, draft, cover };
+  const { slug, title, description, summary, date, categories, draft, cover } =
+    post;
+  return { slug, title, description, summary, date, categories, draft, cover };
 }
 
 async function writeSitemap(
@@ -152,8 +186,14 @@ async function writeSitemap(
   if (!xml.includes('<!-- blog:posts -->')) {
     throw new Error('Missing dynamic URL section in src/sitemap.xml');
   }
+  const pages = [
+    STATIC_PAGES.services.path,
+    STATIC_PAGES.insights.path,
+    ...INSIGHTS.map((item) => '/insights/' + item.slug),
+    ...PROJECTS.map((item) => '/projects/' + item.slug),
+  ].map((path) => `  <url><loc>${SITE_ORIGIN}${path}</loc></url>`);
   const sitemap = xml.replace(/[ \t]*<!-- blog:posts -->/, () =>
-    blogEntries.join('\n')
+    [...pages, ...blogEntries].join('\n')
   );
   await writeFile(join(output, 'sitemap.xml'), sitemap);
 }

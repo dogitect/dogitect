@@ -1,23 +1,21 @@
 // Copyright 2026 Leon Xia. MIT License.
 
 import { describe, expect, it } from 'vitest';
-import {
-  ASSETS_ORIGIN,
-  buildImageUrl,
-  buildSrcset,
-  HERO_IMAGE_PATH,
-  stampIndexHtml,
-} from './images';
+import { ASSETS_ORIGIN, buildImageUrl, buildSrcset } from './images';
 
 describe('buildImageUrl', () => {
   it('serves images from the site root', () => {
-    expect(buildImageUrl('images/about.avif')).toBe('/images/about.avif');
-    expect(buildImageUrl('/images/about.avif')).toBe('/images/about.avif');
+    expect(buildImageUrl('images/projects/pinax.avif')).toBe(
+      '/images/projects/pinax.avif'
+    );
+    expect(buildImageUrl('/images/projects/pinax.avif')).toBe(
+      '/images/projects/pinax.avif'
+    );
   });
 
   it('serves production originals from R2 at their public paths', () => {
-    expect(buildImageUrl('images/about.avif', ASSETS_ORIGIN)).toBe(
-      'https://assets.dogitect.com/images/about.avif'
+    expect(buildImageUrl('images/projects/pinax.avif', ASSETS_ORIGIN)).toBe(
+      'https://assets.dogitect.com/images/projects/pinax.avif'
     );
   });
 
@@ -35,51 +33,16 @@ describe('buildSrcset', () => {
     expect(
       buildSrcset(
         [
-          { path: 'images-responsive/bg/640-test.avif', width: 640 },
-          { path: HERO_IMAGE_PATH, width: 2560 },
+          {
+            path: 'images-responsive/projects/arcus/640-test.avif',
+            width: 640,
+          },
+          { path: 'images/projects/arcus.avif', width: 2560 },
         ],
         ASSETS_ORIGIN
       )
     ).toBe(
-      '/images-responsive/bg/640-test.avif 640w, https://assets.dogitect.com/images/bg.avif 2560w'
+      '/images-responsive/projects/arcus/640-test.avif 640w, https://assets.dogitect.com/images/projects/arcus.avif 2560w'
     );
-  });
-});
-
-describe('stampIndexHtml', () => {
-  const html = '<!-- hero-preload -->\n<!-- hero-lcp -->';
-
-  it('adds the hero image and preload', () => {
-    const stamped = stampIndexHtml(html);
-
-    expect(stamped).not.toContain('<!-- hero-preload -->');
-    expect(stamped).not.toContain('<!-- hero-lcp -->');
-    expect(stamped).toContain('id="hero-lcp"');
-    expect(stamped).toContain('decoding="sync"');
-    expect(stamped).toContain(
-      'rel="preload" as="image" href="https://assets.dogitect.com/images/bg.avif"'
-    );
-    expect(stamped).toContain(
-      'src="https://assets.dogitect.com/images/bg.avif"'
-    );
-  });
-
-  it('uses identical candidates and sizes for the hero preload and image', () => {
-    const stamped = stampIndexHtml(html, {
-      [HERO_IMAGE_PATH]: [
-        { path: 'images-responsive/bg/640-test.avif', width: 640 },
-      ],
-    });
-    expect(stamped).toContain(
-      ' imagesrcset="/images-responsive/bg/640-test.avif 640w" imagesizes="100vw"'
-    );
-    expect(stamped).toContain(
-      ' srcset="/images-responsive/bg/640-test.avif 640w" sizes="100vw"'
-    );
-  });
-
-  it('is idempotent', () => {
-    const once = stampIndexHtml(html);
-    expect(stampIndexHtml(once)).toBe(once);
   });
 });

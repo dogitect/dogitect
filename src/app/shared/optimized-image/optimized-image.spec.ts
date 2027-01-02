@@ -3,15 +3,16 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { HERO_IMAGE_PATH, stampIndexHtml } from '../../../shared/images';
+import { buildSrcset } from '../../../shared/images';
 import { SITE_DATA } from '../../core/site-data';
 import { OptimizedImage } from './optimized-image';
 
 const CARD_SIZES = '(min-width: 1025px) 50vw, 100vw';
+const ARTWORK = 'images/projects/arcus.avif';
 const RESPONSIVE_IMAGES = {
-  [HERO_IMAGE_PATH]: [
-    { width: 640, path: 'images-responsive/bg/640-test.avif' },
-    { width: 2560, path: HERO_IMAGE_PATH },
+  [ARTWORK]: [
+    { width: 640, path: 'images-responsive/projects/arcus/640-test.avif' },
+    { width: 2560, path: ARTWORK },
   ],
 };
 const COVER = 'images/blog/first-note/boardroom.avif';
@@ -95,18 +96,15 @@ describe('OptimizedImage', () => {
     expect(eager?.getAttribute('loading')).toBe('eager');
   });
 
-  it('uses the same hero candidates as the production preload', async () => {
-    fixture.componentRef.setInput('src', HERO_IMAGE_PATH);
+  it('uses the responsive manifest candidates for priority images', async () => {
+    fixture.componentRef.setInput('src', ARTWORK);
     fixture.componentRef.setInput('priority', true);
     await fixture.whenStable();
 
     const host = fixture.nativeElement as HTMLElement;
     const img = host.querySelector('img');
-    const shell = stampIndexHtml('<!-- hero-preload -->', RESPONSIVE_IMAGES);
-    const productionSrcset = shell.match(/imagesrcset="([^"]+)"/)?.[1];
-    expect(productionSrcset).toBeTruthy();
     expect(img?.getAttribute('srcset')).toBe(
-      productionSrcset?.replaceAll('https://assets.dogitect.com', '')
+      buildSrcset(RESPONSIVE_IMAGES[ARTWORK])
     );
     expect(img?.getAttribute('fetchpriority')).toBe('high');
     expect(img?.getAttribute('loading')).toBe('eager');

@@ -76,14 +76,7 @@ function stripPageSchemas(html: string): string {
   );
 }
 
-/** Avoids preloading or flashing the home photograph on deep links. */
-export function stripHomeHero(html: string): string {
-  return html
-    .replace(/<img\b[^>]*\bid="hero-lcp"[^>]*>\s*/gi, '')
-    .replace(/<link\b[^>]*\brel="preload"[^>]*\bas="image"[^>]*>\s*/gi, '');
-}
-
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')

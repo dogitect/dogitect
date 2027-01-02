@@ -8,8 +8,6 @@ import type { BlogDocument } from '../content/blog-document';
 import { digest, masterEntry, type Master } from './manifest';
 import projects from '../../content/projects/projects.json';
 import {
-  ABOUT_IMAGE_PATH,
-  HERO_IMAGE_PATH,
   RESPONSIVE_IMAGE_PREFIX,
   ASSETS_ORIGIN,
   buildImageUrl,
@@ -58,8 +56,6 @@ async function generateCandidates(
 export function imagePaths(posts: readonly BlogDocument[]): string[] {
   return Array.from(
     new Set([
-      HERO_IMAGE_PATH,
-      ABOUT_IMAGE_PATH,
       SOCIAL_PREVIEW_PATH,
       'images/logo.avif',
       ...PROJECT_ARTWORK,
@@ -89,9 +85,7 @@ export async function buildImages(
   for (const path of imagePaths(posts)) {
     const widths = covers.has(path)
       ? COVER_WIDTHS
-      : path === HERO_IMAGE_PATH ||
-          path === ABOUT_IMAGE_PATH ||
-          path.startsWith('images/blog/')
+      : path.startsWith('images/blog/')
         ? PHOTO_WIDTHS
         : [];
     const bytes = await readFile(join(publicDir, path));

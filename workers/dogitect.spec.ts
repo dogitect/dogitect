@@ -228,14 +228,52 @@ describe('Worker document routing', () => {
   );
 
   it.each([
+    '/projects/etra',
+    '/projects/arcus/',
+    '/projects/krios?ref=catalogue',
+    '/projects/serio',
+    '/projects/pinax',
+    '/projects/rune',
+    '/insights',
+    '/insights/',
+    '/insights/ai-customer-service/',
+    '/insights/ai-native-cloud',
+    '/insights/ai-employees',
+    '/services',
+  ])('serves the public catalogue at %s', async (path) => {
+    const response = await worker.fetch(
+      new Request('https://dogitect.com' + path),
+      {
+        ASSETS: {
+          fetch: async () =>
+            new Response(
+              '<head><title>Home</title><link rel="canonical" href=""></head><app-root></app-root>',
+              {
+                headers: { 'content-type': 'text/html' },
+              }
+            ),
+        },
+      }
+    );
+    const html = await response.text();
+    expect(response.status).toBe(200);
+    const canonical = path.split('?')[0].replace(/\/$/, '');
+    expect(html).toContain(
+      'rel="canonical" href="https://dogitect.com' + canonical + '"'
+    );
+    expect(html).toContain('name="robots" content="index, follow');
+    expect(html).not.toContain('<title>Home</title>');
+  });
+
+  it.each([
     '/missing.html',
     '/blog/index',
     '/blog/post.json',
     '/blog/post/more',
-    '/insights',
-    '/insights/',
+    '/projects/missing',
+    '/projects/arcus/more',
     '/insights/ai-work-agent',
-    '/insights/ai-customer-service/',
+    '/insights/ai-customer-service/more',
     '/insights/google-cloud-compute-platform?ref=nav',
     '/insights/hello-world',
     '/insights/unknown.json',
@@ -274,6 +312,7 @@ describe('Worker document routing', () => {
       slug: 'unpublished',
       title: 'Private title',
       description: 'Private copy',
+      summary: 'Private summary.',
       date: '2026-12-01',
       categories: ['Notes'],
       draft: true,
@@ -308,11 +347,117 @@ describe('Worker document routing', () => {
     expect(html).not.toContain(draft.description);
   });
 
+  it.each([
+    { slug: 'other', draft: false, text: 'Wrong post' },
+    { slug: 'hello-world', draft: true, text: 'Unpublished' },
+    { slug: 'hello-world', draft: false, text: '</noscript><p>Invalid</p>' },
+  ])(
+    'rejects inconsistent article data in a static reading response ($text)',
+    async ({ slug, draft, text }) => {
+      const post = {
+        slug: 'hello-world',
+        title: 'Hello world',
+        description: 'A note.',
+        summary: 'Brief.',
+        date: '2026-12-01',
+        categories: ['Notes'],
+        draft: false,
+        cover: 'images/blog/default-cover.avif',
+      };
+      const log = vi.spyOn(console, 'error').mockReturnValue(undefined);
+      try {
+        const response = await worker.fetch(
+          new Request('https://dogitect.com/blog/hello-world'),
+          {
+            ASSETS: {
+              fetch: async (request: Request | URL) => {
+                if (request instanceof Request) {
+                  return new Response(
+                    '<head><title>Home</title></head><noscript id="directory"></noscript><app-root></app-root>',
+                    { headers: { 'content-type': 'text/html' } }
+                  );
+                }
+                return request.pathname.endsWith('/index.json')
+                  ? Response.json([post])
+                  : Response.json({
+                      ...post,
+                      slug,
+                      draft,
+                      headings: [],
+                      blocks: [{ type: 'html', html: text }],
+                    });
+              },
+            },
+          }
+        );
+        expect(response.status).toBe(503);
+        expect(response.headers.get('Retry-After')).toBeTruthy();
+        expect(await response.text()).not.toContain(text);
+      } finally {
+        log.mockRestore();
+      }
+    }
+  );
+
+  it('keeps section and footnote links on the requested reading URL without scripts', async () => {
+    const post = {
+      slug: 'published',
+      title: 'Title',
+      description: 'A note.',
+      summary: 'Brief.',
+      date: '2026-12-01',
+      categories: ['Notes'],
+      draft: false,
+      cover: 'images/blog/default-cover.avif',
+    };
+    const article = {
+      ...post,
+      headings: [
+        { id: 'user-content-section-news', title: 'News & updates', level: 2 },
+      ],
+      blocks: [
+        { type: 'html', html: '<h1>Title!</h1>' },
+        {
+          type: 'html',
+          html: '<h2 id="user-content-section-news">News &amp; updates</h2><a href="#user-content-fn-note">1</a>',
+        },
+      ],
+    };
+    const env = {
+      ASSETS: {
+        fetch: async (req: Request | URL) =>
+          req instanceof Request
+            ? new Response(
+                '<head><title>Home</title></head><noscript id="directory"></noscript><app-root></app-root>',
+                { headers: { 'content-type': 'text/html' } }
+              )
+            : Response.json(
+                req.pathname.endsWith('/index.json') ? [post] : article
+              ),
+      },
+    };
+    const response = await worker.fetch(
+      new Request('https://dogitect.com/blog/published?x=1&y=2'),
+      env
+    );
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html.match(/<h1>/g)).toHaveLength(1);
+    expect(html).toContain('<h1>Title!</h1><p>Leon Xia · Notes');
+    expect(html).toContain(
+      'href="/blog/published?x=1&amp;y=2#user-content-section-news">News &amp; updates</a>'
+    );
+    expect(html).toContain(
+      'href="/blog/published?x=1&amp;y=2#user-content-fn-note"'
+    );
+  });
+
   it('uses the published cover in social tags and article schema with logical dimensions', async () => {
     const post = {
       slug: 'hello-world',
       title: 'Hello world',
       description: 'A note.',
+      summary: 'Brief.',
       date: '2026-12-01',
       categories: ['Notes'],
       cover: 'images/blog/hello-world/cover.avif',
@@ -359,6 +504,7 @@ describe('Worker document routing', () => {
         slug: 'hello-world',
         title: 'Example',
         description: 'Example page',
+        summary: 'Example.',
         date: '2026-01-01',
         cover: 'images/blog/default-cover.avif',
         categories: ['Notes'],
@@ -414,4 +560,88 @@ describe('Worker document routing', () => {
       log.mockRestore();
     }
   });
+});
+
+describe('Cabin routes', () => {
+  it('handles the weather API before looking for an asset', async () => {
+    const fetch = vi.fn(async () => new Response('unexpected'));
+    const response = await worker.fetch(
+      new Request('https://dogitect.com/api/weather', { method: 'HEAD' }),
+      { ASSETS: { fetch } }
+    );
+    expect(fetch).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Content-Type')).toContain('application/json');
+    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+  });
+
+  it.each([
+    ['2027-02-28T15:59Z', 'winter-night'],
+    ['2027-02-28T16:00Z', 'spring-night'],
+    ['2027-06-01T00:00Z', 'summer-am'],
+    ['2027-10-31T11:30Z', 'autumn-night'],
+  ])(
+    'preloads the matching Hong Kong light and season only at the root on %s',
+    async (stamp, file) => {
+      vi.useFakeTimers({ now: Date.parse(stamp) });
+      try {
+        for (const path of ['/?season=unknown', '/projects', '/about']) {
+          const response = await worker.fetch(
+            new Request('https://dogitect.com' + path),
+            {
+              ASSETS: {
+                fetch: async () =>
+                  new Response(
+                    '<head><title></title><meta name="viewport"><style id="cabin-opening"></style><link rel="stylesheet" href="styles-test.css"></head><body><app-root></app-root></body>',
+                    {
+                      headers: { 'Content-Type': 'text/html' },
+                    }
+                  ),
+              },
+            }
+          );
+          const html = await response.text();
+          const policy = response.headers.get('content-security-policy') ?? '';
+          const nonce = policy.match(/style-src 'self' 'nonce-([^']+)'/)?.[1];
+          expect(nonce).toBeTruthy();
+          expect(response.headers.get('cache-control')).toBe('no-store');
+          if (path.startsWith('/?')) {
+            const base = '/opening/' + file;
+            expect(html).toContain(
+              base + '.webp" media="not all and (max-aspect-ratio: 111/100)"'
+            );
+            expect(html).toContain(
+              base + '-portrait.webp" media="(max-aspect-ratio: 111/100)"'
+            );
+            expect(html).toContain('srcset="' + base + '-portrait.webp"');
+            expect(html).toContain('src="' + base + '.webp"');
+            expect(html).toContain('data-instant="' + Date.parse(stamp) + '"');
+            expect(html.match(/as="image"/g)).toHaveLength(2);
+            expect(html.match(/data:image\/webp;base64,UklG/g)).toHaveLength(2);
+            expect(html).toContain(
+              '<style nonce="' + nonce + '" id="cabin-opening">'
+            );
+            expect(policy).toContain("img-src 'self' data: ");
+            expect(html.indexOf('name="viewport"')).toBeLessThan(
+              html.indexOf('as="image"')
+            );
+            expect(html.indexOf('id="hero-lcp"')).toBeLessThan(
+              html.indexOf('rel="stylesheet"')
+            );
+          } else {
+            expect(policy).not.toContain('data:');
+            expect(html).not.toMatch(
+              /as="image"|hero-lcp|cabin-opening|\/opening\/|data:image/
+            );
+            expect(html.split('</head>')[0]).toContain(
+              '<link rel="stylesheet" href="styles-test.css">'
+            );
+          }
+        }
+      } finally {
+        vi.useRealTimers();
+      }
+    }
+  );
 });

@@ -6,12 +6,17 @@ import { checkDrafts } from './check-drafts';
 import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
 import sharp from 'sharp';
+import { PROJECTS } from '../../src/shared/project-details';
+import { EXCERPTS } from '../../src/shared/excerpts';
+import { escapeHtml } from '../../src/shared/seo/document-meta';
+import { INSIGHTS } from '../../src/shared/insights';
 import projects from '../../content/projects/projects.json';
 import { productionMasters, masterEntry } from '../images/manifest';
 import { readSiteData } from '../../src/shared/site-data';
 import { imagePaths } from '../images/build-images';
 import { join } from 'node:path';
 import worker from '../../workers/dogitect';
+import thumbnails from '../../workers/opening-inline.json';
 import { ASSETS_ORIGIN } from '../../src/shared/images';
 import { isBlogCard, isBlogFile } from '../../src/shared/blog';
 import { readBlogSource } from '../content/blog-source';
@@ -67,16 +72,37 @@ async function document(path: string, status: number): Promise<string> {
   assert.equal(response.status, status, path);
   assert.equal(response.headers.get('location'), null, path);
   const policy = response.headers.get('content-security-policy') ?? '';
-  assert.match(
-    policy,
-    /style-src [^;]*'nonce-[^']+'[^;]*https:\/\/fonts\.googleapis\.com/
-  );
-  assert.ok(policy.includes("font-src 'self' https://fonts.gstatic.com"));
+  assert.match(policy, /style-src 'self' 'nonce-[^']+';/);
+  assert.ok(policy.includes("font-src 'self';"));
+  assert.ok(policy.includes("worker-src 'self';"));
+  assert.doesNotMatch(policy, /fonts\.(googleapis|gstatic)\.com/);
   assert.ok(policy.includes("frame-src 'none'"));
   const html = await response.text();
+  if (new URL(path, ORIGIN).pathname === '/') {
+    const nonce = policy.match(/style-src 'self' 'nonce-([^']+)'/)?.[1];
+    assert.ok(
+      nonce && html.includes('<style nonce="' + nonce + '" id="cabin-opening">')
+    );
+    assert.match(policy, /img-src 'self' data: /);
+    assert.equal(html.match(/data:image\/webp;base64,/g)?.length, 2);
+    assert.ok(
+      html.indexOf('name="viewport"') < html.indexOf('rel="preload" as="image"')
+    );
+    assert.match(html, /id="hero-lcp" data-instant="\d+"/);
+    assert.ok(html.indexOf('id="hero-lcp"') < html.indexOf('rel="stylesheet"'));
+  } else {
+    assert.doesNotMatch(policy, /data:/);
+    assert.doesNotMatch(
+      html,
+      /id="(?:hero-lcp|cabin-opening)"|\/opening\/|data:image\/webp/
+    );
+  }
+  assert.match(html, /name="color-scheme" content="dark"/);
+  assert.match(html, /name="theme-color" content="#0c1012"/i);
+  assert.match(html, /<noscript id="directory"><main [^>]*background:#0c1012/);
   assert.equal(
     html.match(/"@type":\s*"BreadcrumbList"/g)?.length ?? 0,
-    path === '/' || status === 404 ? 0 : 1,
+    new URL(path, ORIGIN).pathname === '/' || status === 404 ? 0 : 1,
     path
   );
   assert.doesNotMatch(html, /"@type":\s*"FAQPage"/);
@@ -104,9 +130,40 @@ async function document(path: string, status: number): Promise<string> {
 }
 
 const home = await document('/', 200);
+for (const query of ['?utm_source=example', '?season=spring&time=night']) {
+  const selection = await document('/' + query, 200);
+  assert.ok(selection.includes('rel="canonical" href="' + ORIGIN + '/"'));
+  assert.deepEqual(
+    selection.match(/<link rel="preload" as="image"[^>]+>/g),
+    home.match(/<link rel="preload" as="image"[^>]+>/g)
+  );
+  assert.ok(selection.includes('property="og:url" content="' + ORIGIN + '/"'));
+}
 assert.ok(home.includes('property="og:site_name" content="DOGITECT"'));
-assert.ok(home.includes('https://fonts.googleapis.com/css2?family=Inter'));
-assert.doesNotMatch(home, /roboto|\.woff2/i);
+assert.ok(
+  home.includes(
+    'property="og:image" content="' +
+      paths.get('images/social-preview.avif') +
+      '"'
+  )
+);
+assert.doesNotMatch(home, /roboto|fonts\.googleapis\.com/i);
+assert.match(
+  home,
+  /<link[^>]*rel="preload"[^>]*href="\/inter\.woff2"[^>]*as="font"/
+);
+for (const file of ['inter.woff2', 'mono.woff2']) {
+  const font = await Bun.file(join(DIST, file)).bytes();
+  assert.equal(new TextDecoder().decode(font.slice(0, 4)), 'wOF2');
+}
+for (const file of [
+  'inter-license.txt',
+  'ibm-plex-mono-LICENSE.txt',
+  'stars/hyg-v41-v6.json',
+  'stars/ATTRIBUTION.txt',
+]) {
+  assert.ok(await Bun.file(join(DIST, file)).exists(), file);
+}
 assert.ok(
   home.includes('<title>DOGITECT — AI &amp; Cloud Solutions Architect</title>')
 );
@@ -131,17 +188,15 @@ assert.ok(
   compressedBytes <= 115_000,
   'Initial JavaScript and CSS exceed 115 kB gzipped'
 );
-assert.doesNotMatch(
-  home,
-  /(?:href|src)="(?:https:\/\/dogitect\.com)?\/insights(?:\/|[?#"])|localPdfs/i
-);
+assert.match(home, /href="\/insights"/);
+assert.match(home, /<noscript id="directory">/);
 assert.ok(home.includes('"' + paths.get('images/logo.avif') + '"'));
 const sitemap = await Bun.file(join(DIST, 'sitemap.xml')).text();
 const sitemapPaths = Array.from(
   sitemap.matchAll(/<loc>([^<]+)<\/loc>/g),
   (match) => new URL(match[1]).pathname
 );
-for (const root of ['/insights', '/privacy', '/bot', '/solutions']) {
+for (const root of ['/privacy', '/bot', '/solutions']) {
   assert.ok(
     !sitemapPaths.some((path) => path === root || path.startsWith(root + '/')),
     root
@@ -153,11 +208,91 @@ let absent = 'missing-post';
 for (let i = 1; publishedSlugs.has(absent); i++) {
   absent = 'missing-post-' + i;
 }
-assert.doesNotMatch(sitemap, /<loc>https:\/\/dogitect\.com\/projects\//);
+for (const item of [...PROJECTS, ...INSIGHTS]) {
+  const project = 'name' in item;
+  const path = (project ? '/projects/' : '/insights/') + item.slug;
+  assert.ok(sitemapPaths.includes(path));
+  const html = await document(path, 200);
+  assert.ok(html.includes('rel="canonical" href="' + ORIGIN + path + '"'));
+  assert.ok(
+    html.includes(
+      '<title>' +
+        escapeHtml(project ? item.name : item.title) +
+        ' | DOGITECT</title>'
+    )
+  );
+  assert.doesNotMatch(html, /rel="preload" as="image"/);
+  if (project) {
+    assert.ok(home.includes('href="' + path + '"'));
+    const artwork = paths.get(item.artwork);
+    assert.ok(artwork);
+    assert.ok(html.includes('src="' + artwork + '"'));
+    assert.ok(html.includes('href="/projects">Back to projects'));
+    const website =
+      item.slug === 'etra'
+        ? undefined
+        : projects.find((entry) => entry.title === item.name)?.url;
+    if (website) {
+      assert.ok(html.includes('href="' + website + '"'));
+    } else {
+      assert.equal(item.slug, 'etra');
+      assert.ok(html.includes('href="/contact">Contact Leon</a>'));
+      assert.doesNotMatch(html, /https:\/\/etra\./);
+    }
+    assert.ok(html.includes('property="og:image" content="' + artwork + '"'));
+  } else {
+    assert.ok(html.includes('href="' + path + '.pdf"'));
+    const excerpt = EXCERPTS[item.slug];
+    assert.ok(html.includes('href="' + path + '.pdf" download'));
+    const linked = await document(path + '?ref=reader&part=2', 200);
+    const ids = [
+      'introduction',
+      'executive-summary',
+      ...(excerpt.note ? ['source-note'] : []),
+    ];
+    for (const id of ids) {
+      assert.ok(linked.includes(`href="${path}?ref=reader&amp;part=2#${id}"`));
+      assert.equal(linked.split(`id="${id}"`).length, 2);
+    }
+    assert.equal(linked.includes('id="source-note"'), !!excerpt.note);
+    assert.equal(linked.match(/<h1\b/g)?.length, 1);
+
+    for (const text of [
+      ...excerpt.introduction,
+      ...excerpt.summary,
+      excerpt.note,
+    ]) {
+      if (text) {
+        assert.ok(html.includes(escapeHtml(text)), path);
+      }
+    }
+    const pdf = await worker.fetch(new Request(ORIGIN + path + '.pdf'), {
+      ASSETS: assets,
+    });
+    assert.equal(pdf.status, 200);
+    assert.equal(pdf.headers.get('content-type'), 'application/pdf');
+    const pdfBytes = await pdf.bytes();
+    const documentBytes = Buffer.from(pdfBytes).toString('latin1');
+    assert.ok(documentBytes.startsWith('%PDF-'));
+    // These three editions use uncompressed page dictionaries.
+    assert.equal(documentBytes.match(/\/Type\s*\/Page\b/g)?.length, item.pages);
+    assert.deepEqual(
+      pdfBytes,
+      await Bun.file(join('public', path + '.pdf')).bytes()
+    );
+    assert.ok(
+      html.includes(
+        'property="article:published_time" content="' + item.date + '"'
+      )
+    );
+  }
+}
 for (const [path, name] of [
   ['/projects', 'Projects'],
   ['/blog', 'Blog'],
   ['/about', 'About'],
+  ['/insights', 'Insights'],
+  ['/services', 'Services'],
   ['/contact', 'Contact'],
 ]) {
   const html = await document(path, 200);
@@ -165,7 +300,17 @@ for (const [path, name] of [
   assert.ok(html.includes(`rel="canonical" href="${ORIGIN}${path}"`));
   assert.ok(sitemap.includes(`<loc>${ORIGIN}${path}</loc>`));
 }
+const about = await document('/about/', 200);
+assert.ok(!about.includes('href="/services"'));
+const contact = await document('/contact', 200);
+assert.ok(!contact.includes('href="https://github.com/dogitect"'));
+const insightIndex = await document('/insights', 200);
+for (const report of INSIGHTS) {
+  assert.ok(insightIndex.includes(escapeHtml(report.summary)));
+}
+assert.ok(!about.includes('routerLink'));
 const privacy = await document('/privacy', 200);
+assert.ok(privacy.includes('mailto:leonxia@dogitect.com'));
 assert.ok(privacy.includes('<title>Privacy | DOGITECT</title>'));
 assert.ok(privacy.includes('rel="canonical" href="' + ORIGIN + '/privacy"'));
 assert.match(privacy, /name="robots" content="noindex, nofollow"/);
@@ -174,9 +319,8 @@ for (const path of ['/bot', '/bot/']) {
   assert.ok(bot.includes('<title>DOGITECTBot | DOGITECT</title>'));
   assert.ok(bot.includes(`rel="canonical" href="${ORIGIN}/bot"`));
   assert.match(bot, /name="robots" content="noindex, nofollow"/);
-  assert.match(bot, /name="color-scheme" content="dark"/);
-  assert.match(bot, /name="theme-color" content="#000000"/);
   assert.doesNotMatch(bot, /id="hero-lcp"/);
+  assert.ok(bot.includes('DOGITECTBot/1.0'));
 }
 for (const path of [
   '/solutions/attemor',
@@ -214,7 +358,9 @@ assert.deepEqual(
     url,
   ]),
   [
+    ['Overview', ORIGIN + '/'],
     ['Projects', ORIGIN + '/projects'],
+    ['Insights', ORIGIN + '/insights'],
     ['Blog', ORIGIN + '/blog'],
     ['About', ORIGIN + '/about'],
     ['Contact', ORIGIN + '/contact'],
@@ -238,27 +384,72 @@ const thanks = await document('/contact/thank-you', 200);
 assert.doesNotMatch(thanks, /"@type":\s*"ItemList"/);
 assert.ok(thanks.includes('<title>Thank you | DOGITECT</title>'));
 assert.match(thanks, /name="googlebot"\s+content="noindex, nofollow"/);
-const responsiveHero = home.match(/imagesrcset="([^"]+)"/)?.[1];
-assert.ok(responsiveHero, 'The built homepage preloads responsive images');
-assert.ok(
-  home.includes(` srcset="${responsiveHero}"`),
-  'Hero and preload share candidates'
+assert.equal(home.match(/rel="preload" as="image"/g)?.length, 2);
+assert.doesNotMatch(home, /href="\/(masters|porch|seasons)\//);
+assert.equal(home.match(/href="\/opening\/[\w-]+\.webp"/g)?.length, 2);
+assert.match(
+  home,
+  /<source media="\(max-aspect-ratio: 111\/100\)" srcset="\/opening\/[\w-]+-portrait\.webp"/
 );
-for (const candidate of responsiveHero.split(', ')) {
-  const [path] = candidate.split(' ');
-  const url = new URL(path, ORIGIN);
-  if (url.origin === ORIGIN) {
-    assert.ok(url.pathname.startsWith('/images-responsive/'), path);
-    assert.ok(await Bun.file(join(DIST, url.pathname)).exists(), path);
-  } else {
-    assert.equal(url.origin, ASSETS_ORIGIN);
-    assert.ok(url.pathname.startsWith('/images/'), path);
-    assert.ok(await Bun.file(masterPath(url)).exists(), path);
+const frames = Array.from(new Bun.Glob('opening/*.webp').scanSync(DIST)).sort();
+assert.equal(frames.length, 80);
+assert.deepEqual(
+  frames.map((path) => '/' + path),
+  Object.keys(thumbnails).sort()
+);
+for (const [path, encoded] of Object.entries(thumbnails)) {
+  assert.match(
+    path,
+    /^\/opening\/(spring|summer|autumn|winter)-(night|first|last|dawn|dusk|early|late|am|pm|noon)(-portrait)?\.webp$/
+  );
+  const wide = !path.endsWith('-portrait.webp');
+  const image = await sharp(join(DIST, path)).metadata();
+  assert.equal(image.format, 'webp');
+  assert.deepEqual(
+    [image.width, image.height],
+    wide ? [2304, 1296] : [1170, 2080],
+    path
+  );
+  assert.match(encoded, /^[a-zA-Z0-9+/]+=*$/);
+  const tiny = await sharp(Buffer.from(encoded, 'base64')).metadata();
+  assert.equal(tiny.format, 'webp');
+  assert.equal(tiny.width > tiny.height, wide);
+}
+assert.doesNotMatch(thanks, /rel="preload" as="image"/);
+for (const name of ['winter', 'spring', 'summer', 'autumn', 'timber', 'lock']) {
+  for (const variant of ['', '-portrait']) {
+    const path = join(DIST, 'masters', name + variant + '.webp');
+    const metadata = await sharp(path).metadata();
+    assert.equal(metadata.format, 'webp');
+    if (name === 'timber' || name === 'lock') {
+      continue;
+    }
+    assert.deepEqual(
+      [metadata.width, metadata.height],
+      variant ? [3456, 6144] : [7680, 4320]
+    );
+    const extension = name === 'summer' && !variant ? '.avif' : '.webp';
+    const still = await sharp(
+      join(DIST, 'seasons', name + variant + extension)
+    ).metadata();
+    assert.equal(still.width > still.height, !variant);
   }
 }
-assert.ok(responsiveHero.includes(paths.get('images/bg.avif') + ' '));
-
-assert.deepEqual(Array.from(new Bun.Glob('**/*.pdf').scanSync(DIST)), []);
+for (const layer of ['boards', 'room', 'lanterns']) {
+  const data = await sharp(join(DIST, 'porch', layer + '.webp')).metadata();
+  assert.equal(data.format, 'webp');
+  if (layer === 'lanterns') {
+    assert.ok(data.hasAlpha);
+  }
+}
+const catalogue = await document('/projects', 200);
+for (const project of projects) {
+  assert.ok(catalogue.includes('href="' + project.url + '"'));
+}
+assert.deepEqual(
+  Array.from(new Bun.Glob('**/*.pdf').scanSync(DIST)).sort(),
+  INSIGHTS.map((item) => 'insights/' + item.slug + '.pdf').sort()
+);
 assert.deepEqual(
   Array.from(new Bun.Glob('content/solutions/**').scanSync(DIST)),
   []
@@ -273,6 +464,12 @@ for (const prefix of ['/insights', '/solutions']) {
     '/google-cloud-compute-platform',
     '/not-a-real-post',
   ]) {
+    if (
+      prefix === '/insights' &&
+      (suffix === '' || suffix === '/ai-customer-service')
+    ) {
+      continue;
+    }
     for (const end of ['', '/?ref=test']) {
       const retired = await document(prefix + suffix + end, 404);
       assert.match(retired, /name="robots" content="noindex, nofollow"/);
@@ -309,7 +506,11 @@ assert.deepEqual(
   ),
   blogUrls
 );
-const blogList = schemaBlocks(await document('/blog/', 200))
+const blogIndex = await document('/blog/', 200);
+for (const post of blog) {
+  assert.ok(blogIndex.includes(escapeHtml(post.summary)));
+}
+const blogList = schemaBlocks(blogIndex)
   .map((text) => JSON.parse(text))
   .find((item) => item['@type'] === 'ItemList');
 assert.deepEqual(
@@ -326,7 +527,29 @@ for (const post of blog) {
     join(DIST, 'content/blog', post.slug + '.json')
   ).json();
   assert.ok(isBlogFile(article, post.slug));
+  const fallback =
+    html.match(/<noscript id="directory">([\s\S]*?)<\/noscript>/)?.[1] ?? '';
+  assert.equal(fallback.match(/<h1\b/g)?.length, 1, path);
+  for (const block of article.blocks) {
+    if (block.type === 'html') {
+      const prose = block.html.replace(
+        /href="(#user-content-(?:section|fn(?:ref)?)-)/g,
+        'href="' + path + '$1'
+      );
+      assert.ok(fallback.includes(prose), path);
+    }
+  }
   assert.deepEqual(article.blocks, post.blocks);
+  assert.deepEqual(article.headings, post.headings);
+  assert.equal(article.summary, post.summary);
+  assert.equal(
+    fallback.includes('aria-label="On this page"'),
+    article.headings.length > 0
+  );
+  for (const heading of article.headings) {
+    assert.ok(fallback.includes(`href="${path}#${heading.id}"`));
+    assert.equal(fallback.split(`id="${heading.id}"`).length, 2);
+  }
   assert.equal(article.draft, false);
   assert.equal(article.date, post.date);
   assert.ok(html.includes('rel="canonical" href="' + ORIGIN + path + '"'));
@@ -384,7 +607,19 @@ for (const post of await readBlogSource(true)) {
   if (!post.draft) {
     continue;
   }
-  await document('/blog/' + post.slug, 404);
+  const missing = await document('/blog/' + post.slug, 404);
+  assert.ok(!missing.includes(escapeHtml(post.title)));
+  assert.ok(!missing.includes(escapeHtml(post.description)));
+  assert.ok(!missing.includes(escapeHtml(post.summary)));
+  assert.ok(!blogIndex.includes(escapeHtml(post.summary)));
+  assert.match(missing, /name="robots" content="noindex, nofollow"/);
+  for (const path of new Bun.Glob('**/*.{html,js,json,xml,svg}').scanSync(
+    DIST
+  )) {
+    const text = await Bun.file(join(DIST, path)).text();
+    assert.ok(!text.includes(post.slug), path + ' must not reference a draft');
+    assert.ok(!text.includes(post.summary), path + ' contains a draft summary');
+  }
   assert.ok(!sitemap.includes('/blog/' + post.slug + '</loc>'));
   assert.ok(
     !(await Bun.file(join(DIST, 'content/blog', post.slug + '.json')).exists())

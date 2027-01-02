@@ -5,15 +5,26 @@
  * route-specific metadata, an HTTP status and a per-request style nonce.
  */
 
-import { isBlogCard, isBlogSlug, type BlogCard } from '../src/shared/blog';
-import { CONTACT_PATH } from '../src/shared/contact';
 import {
-  applyDocumentMeta,
-  stripHomeHero,
-} from '../src/shared/seo/document-meta';
+  STATIC_TEMPLATES,
+  fallbackDocument,
+  fallbackPost,
+  fallbackPosts,
+} from '../src/shared/seo/fallback';
+import {
+  isBlogFile,
+  isBlogCard,
+  isBlogSlug,
+  type BlogCard,
+} from '../src/shared/blog';
+import { CONTACT_PATH } from '../src/shared/contact';
+import { applyDocumentMeta } from '../src/shared/seo/document-meta';
+import { withOpening } from './opening';
+import { handleWeather } from './weather';
 import {
   STATIC_PAGES,
   blogIndexMeta,
+  detailMeta,
   blogPostMeta,
   staticMeta,
   type DocumentMeta,
@@ -30,7 +41,7 @@ interface Env extends Partial<ContactBindings> {
 
 const CONTENT_SECURITY_POLICY = contentSecurityPolicy();
 
-function contentSecurityPolicy(nonce?: string): string {
+function contentSecurityPolicy(nonce?: string, home = false): string {
   const nonceSource = nonce ? ` 'nonce-${nonce}'` : '';
 
   return [
@@ -41,10 +52,13 @@ function contentSecurityPolicy(nonce?: string): string {
     "form-action 'self'",
     "script-src 'self' https://www.googletagmanager.com",
     "script-src-attr 'none'",
-    `style-src 'self'${nonceSource} https://fonts.googleapis.com`,
+    "worker-src 'self'",
+    `style-src 'self'${nonceSource}`,
     "style-src-attr 'unsafe-inline'",
-    "font-src 'self' https://fonts.gstatic.com",
-    "img-src 'self' https://assets.dogitect.com https://www.google-analytics.com https://www.googletagmanager.com https://stats.g.doubleclick.net",
+    "font-src 'self'",
+    "img-src 'self' " +
+      (home ? 'data: ' : '') +
+      'https://assets.dogitect.com https://www.google-analytics.com https://www.googletagmanager.com https://stats.g.doubleclick.net',
     "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://stats.g.doubleclick.net",
     "frame-src 'none'",
     'upgrade-insecure-requests',
@@ -72,6 +86,9 @@ const SECURITY_HEADERS: readonly (readonly [string, string])[] = [
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === '/api/weather') {
+      return withSecurityHeaders(await handleWeather(request));
+    }
     if (url.pathname === CONTACT_PATH) {
       return withSecurityHeaders(await handleContact(request, url, env));
     }
@@ -110,28 +127,36 @@ async function withDocumentSecurityHeaders(
   const nonce = createStyleNonce();
   const headers = new Headers(response.headers);
   applySecurityHeaders(headers);
-  headers.set('Content-Security-Policy', contentSecurityPolicy(nonce));
+  const home = requestUrl.pathname === '/';
+  headers.set('Content-Security-Policy', contentSecurityPolicy(nonce, home));
   headers.set('Cache-Control', 'no-store');
   headers.delete('content-length');
   headers.delete('content-encoding');
   headers.delete('etag');
 
-  let html = applyStyleNonce(await response.text(), nonce).replace(
+  const shell = withOpening(await response.text(), home);
+  let html = applyStyleNonce(shell, nonce).replace(
     /<app-root(?![^>]*\bngCspNonce=)([^>]*)>/,
     `<app-root ngCspNonce="${nonce}"$1>`
   );
-  if (requestUrl.pathname !== '/') {
-    html = stripHomeHero(html);
-  }
   try {
     // A missing shell script has an Angular fallback. An empty script is invalid.
     const rawData = html.match(
       /<script\b[^>]*\sid="site-data"[^>]*>([\s\S]*?)<\/script>/i
     )?.[1];
     const data = rawData === undefined ? undefined : readSiteData(rawData);
-    const route = await resolveDocument(env, requestUrl, data?.sizes);
+    const route = await resolveDocument(
+      env,
+      requestUrl,
+      data?.sizes,
+      html.includes('<noscript id="directory">')
+    );
     if (route.meta) {
       html = applyDocumentMeta(html, route.meta, data?.sizes);
+      const meta = route.meta;
+      html = html.replace(/<noscript id="directory">[\s\S]*?<\/noscript>/, () =>
+        fallbackDocument(meta, route.body, requestUrl, data?.sizes)
+      );
     }
     return new Response(html, {
       status: route.status,
@@ -156,8 +181,9 @@ async function withDocumentSecurityHeaders(
 async function resolveDocument(
   env: Env,
   requestUrl: URL,
-  sizes?: SiteData['sizes']
-): Promise<{ status: number; meta: DocumentMeta | null }> {
+  sizes: SiteData['sizes'] | undefined,
+  renderFallback: boolean
+): Promise<{ status: number; meta: DocumentMeta | null; body?: string }> {
   // Match the same pages as Angular while keeping the requested URL intact.
   const path = requestUrl.pathname.replace(/\/$/, '') || '/';
   if (path === '/') {
@@ -165,23 +191,72 @@ async function resolveDocument(
   }
   const [, section, slug] = /^(\/[^/]+)\/([^/]+)$/.exec(path) ?? [];
   if (
+    section === STATIC_PAGES.projects.path ||
+    section === STATIC_PAGES.insights.path
+  ) {
+    const meta = detailMeta(
+      section === STATIC_PAGES.projects.path ? 'projects' : 'insights',
+      slug
+    );
+    return meta
+      ? { status: 200, meta }
+      : { status: 404, meta: staticMeta('notFound', path) };
+  }
+  if (
     path === STATIC_PAGES.blog.path ||
     (section === STATIC_PAGES.blog.path && isBlogSlug(slug))
   ) {
     const posts = await readBlogIndex(env, requestUrl.origin);
     if (path === STATIC_PAGES.blog.path) {
-      return { status: 200, meta: blogIndexMeta(posts) };
+      return {
+        status: 200,
+        meta: blogIndexMeta(posts),
+        body: fallbackPosts(posts),
+      };
     }
     const post = posts.find((entry) => entry.slug === slug && !entry.draft);
-    return post
-      ? { status: 200, meta: blogPostMeta(post, sizes) }
-      : { status: 404, meta: staticMeta('notFound', path) };
+    if (!post) {
+      return { status: 404, meta: staticMeta('notFound', path) };
+    }
+    const meta = blogPostMeta(post, sizes);
+    if (!renderFallback) {
+      return { status: 200, meta };
+    }
+    const article = await env.ASSETS.fetch(
+      new URL('/content/blog/' + post.slug + '.json', requestUrl.origin)
+    );
+    if (!article.ok) {
+      throw new Error('Article unavailable');
+    }
+    const content: unknown = await article.json();
+    if (!isBlogFile(content, post.slug) || content.draft) {
+      throw new Error('Invalid published article');
+    }
+    return {
+      status: 200,
+      meta,
+      body: fallbackPost(content, sizes, requestUrl),
+    };
   }
   for (const key of Object.keys(
     STATIC_PAGES
   ) as (keyof typeof STATIC_PAGES)[]) {
     if (STATIC_PAGES[key].path === path) {
-      return { status: 200, meta: staticMeta(key, path) };
+      const meta = staticMeta(key, path);
+      if (renderFallback && Object.hasOwn(STATIC_TEMPLATES, key)) {
+        const page = await env.ASSETS.fetch(
+          new URL('/content/pages/' + key + '.json', requestUrl.origin)
+        );
+        if (!page.ok) {
+          throw new Error('Static page unavailable');
+        }
+        const body: unknown = await page.json();
+        if (typeof body !== 'string' || !/<h1\b/i.test(body)) {
+          throw new Error('Invalid static page');
+        }
+        return { status: 200, meta, body };
+      }
+      return { status: 200, meta };
     }
   }
   return { status: 404, meta: staticMeta('notFound', path) };

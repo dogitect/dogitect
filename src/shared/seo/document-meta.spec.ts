@@ -1,7 +1,7 @@
 // Copyright 2026 Leon Xia. MIT License.
 
 import { describe, expect, it } from 'vitest';
-import { applyDocumentMeta, stripHomeHero } from './document-meta';
+import { applyDocumentMeta } from './document-meta';
 
 const HTML = `<!doctype html>
 <html lang="en">
@@ -82,7 +82,9 @@ describe('applyDocumentMeta', () => {
     );
     expect(html).toContain('"name": "Blog"');
     expect(html).toContain('"@type": "Person"');
-    expect(html).toContain('images/social-preview.avif');
+    expect(html).toContain(
+      'https://assets.dogitect.com/images/social-preview.avif'
+    );
     expect(html).not.toContain('content="Home description"');
   });
 
@@ -128,16 +130,5 @@ describe('route-specific structured data', () => {
     expect(next).not.toContain('FAQPage');
     expect(next).not.toContain('ItemList');
     expect(next).toContain('"@type": "Person"');
-  });
-});
-
-describe('stripHomeHero', () => {
-  it('removes the pre-bootstrap hero and its preload', () => {
-    const html =
-      '<link rel="preload" as="image" href="/bg" /><img id="hero-lcp" alt="" src="/bg" />';
-    const next = stripHomeHero(html);
-
-    expect(next).not.toContain('hero-lcp');
-    expect(next).not.toContain('rel="preload"');
   });
 });
