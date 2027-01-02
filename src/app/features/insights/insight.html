@@ -1,0 +1,60 @@
+@if (report(); as item) {
+  @if (extract(); as excerpt) {
+    @let pdf = '/insights/' + item.slug + '.pdf';
+    <article class="reader" lang="en-GB">
+      <a class="reader__back" routerLink="/insights"
+        ><span aria-hidden="true">←</span> Insights</a
+      >
+      <app-reader-outline
+        [path]="articlePath()"
+        [content]="body"
+        [headings]="headings()"
+        [scroll]="navigation()"
+        [report]="item"
+      />
+      <div class="reader__main" #body>
+        <div class="reader__label">
+          Report excerpt <span>/</span
+          ><time [attr.datetime]="item.date">{{
+            item.date | date: 'dd MMM yyyy'
+          }}</time>
+        </div>
+        <div class="article-prose">
+          <h1>{{ item.title }}</h1>
+          <span class="reader__topic"
+            >{{ item.topic }} &nbsp; · &nbsp; {{ item.pages }} pages</span
+          >
+          @for (paragraph of excerpt.introduction; track $index) {
+            <p [attr.id]="$first ? 'introduction' : null">
+              {{ paragraph }}
+              @if ($first && excerpt.note) {
+                <sup
+                  ><a
+                    [href]="articlePath() + '#source-note'"
+                    aria-label="Source note 1"
+                    >1</a
+                  ></sup
+                >
+              }
+            </p>
+          }
+          <h2 id="executive-summary">Executive summary</h2>
+          @for (paragraph of excerpt.summary; track $index) {
+            <p>{{ paragraph }}</p>
+          }
+          @if (excerpt.note) {
+            <p class="report-note" id="source-note">
+              <sup>1</sup> {{ excerpt.note }}
+            </p>
+          }
+        </div>
+        <a class="full-report" [href]="pdf"
+          >Read the full report (PDF, {{ item.pages }} pages)
+          <span aria-hidden="true">→</span></a
+        >
+      </div>
+    </article>
+  }
+} @else {
+  <app-not-found-view />
+}

@@ -2,7 +2,7 @@
 
 /** @fileoverview One article loaded from prebuilt JSON. */
 
-import { NgOptimizedImage } from '@angular/common';
+import { DatePipe, NgOptimizedImage } from '@angular/common';
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import {
   type InputSignal,
@@ -14,8 +14,20 @@ import {
   input,
   isDevMode,
 } from '@angular/core';
-import { formatBlogDate } from '../../../shared/blog/article-date';
-import { isBlogSlug, isBlogFile, type BlogFile } from '../../../shared/blog';
+import { RouterLink } from '@angular/router';
+import {
+  ReaderOutline,
+  readerPath,
+  readerScroll,
+} from '../../shared/reader-outline/reader-outline';
+import type { Scroll } from '@angular/router';
+import { ImageUrls } from '../../core/image-urls';
+import {
+  blogCategory,
+  isBlogSlug,
+  isBlogFile,
+  type BlogFile,
+} from '../../../shared/blog';
 import { ogImageUrl, STATIC_PAGES } from '../../../shared/seo';
 import { Seo } from '../../core/seo';
 import { SITE_DATA } from '../../core/site-data';
@@ -30,16 +42,25 @@ type ArticlePhase = 'waiting' | 'missing' | 'failed' | 'ready';
   selector: 'app-blog-article',
   templateUrl: './blog-article.html',
   styleUrl: './blog-article.scss',
-  imports: [ArticleProse, NgOptimizedImage, OptimizedImage, NotFoundView],
+  imports: [
+    ReaderOutline,
+    ArticleProse,
+    DatePipe,
+    NgOptimizedImage,
+    OptimizedImage,
+    NotFoundView,
+    RouterLink,
+  ],
 })
 export class BlogArticle {
   private readonly seo = inject(Seo);
+  protected readonly images: ImageUrls = inject(ImageUrls);
   private readonly sizes = inject(SITE_DATA).sizes;
 
   /** Route param. Undefined until the router binds it. */
   protected readonly slug: InputSignal<string | undefined> = input<string>();
 
-  protected readonly articlePath: Signal<string> = computed(
+  protected readonly articlePath: Signal<string> = readerPath(
     () => STATIC_PAGES.blog.path + '/' + this.slug()
   );
 
@@ -96,9 +117,10 @@ export class BlogArticle {
       : undefined
   );
 
-  protected readonly dateLabel: Signal<string> = computed(() => {
+  protected readonly navigation: Signal<Scroll | undefined> = readerScroll();
+  protected readonly category: Signal<string> = computed(() => {
     const post = this.post();
-    return post ? formatBlogDate(post.date) : '';
+    return post ? blogCategory(post) : '';
   });
 
   constructor() {

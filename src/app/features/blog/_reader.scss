@@ -1,0 +1,91 @@
+// Copyright 2027 Leon Xia. MIT License.
+:host {
+  display: block;
+  background: var(--color-background);
+}
+.reader {
+  display: grid;
+  grid-template-columns: clamp(110px, 50% - 452px, 220px) minmax(0, 690px);
+  align-items: start;
+  width: min(calc(100% - 2 * var(--page-edge)), 1344px);
+  margin-inline: auto;
+  padding-block: 34px 6rem;
+  &:has(app-reader-outline nav) {
+    grid-template-columns:
+      clamp(110px, 50% - 452px, 220px) minmax(0, 690px)
+      minmax(268px, 1fr);
+  }
+}
+.reader__main {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+.reader__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: start;
+  min-height: 44px;
+  margin-top: -8px;
+  color: var(--color-on-surface);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  position: sticky;
+  top: calc(var(--header-height) + 26px);
+  span {
+    font-size: 1.1875rem;
+  }
+  &:hover {
+    color: var(--color-accent);
+  }
+}
+.reader__label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 22px;
+  margin-bottom: 16px;
+  font:
+    400 0.6875rem/1rem "IBM Plex Mono",
+    monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-on-surface-variant);
+}
+.reader__topic {
+  display: block;
+  color: var(--color-accent);
+  font:
+    500 0.9375rem/1.375rem Inter,
+    sans-serif;
+  margin: 14px 0 40px;
+}
+@media (width < 1200px) {
+  .reader,
+  .reader:has(app-reader-outline nav) {
+    grid-template-columns: auto 1fr;
+    width: min(calc(100% - 40px), 690px);
+    padding-block: 0 4rem;
+    row-gap: 24px;
+  }
+  .reader__main {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .reader__back {
+    position: static;
+    margin: 0;
+  }
+}
+@media (max-width: 760px) {
+  .reader__label {
+    font-size: 0.625rem;
+    gap: 5px clamp(12px, 5vw, 22px);
+    margin-bottom: 13px;
+  }
+  .reader__topic {
+    font-size: 0.875rem;
+    margin-bottom: 34px;
+  }
+}

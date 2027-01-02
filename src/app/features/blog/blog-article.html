@@ -8,45 +8,66 @@
     <button type="button" (click)="retry()">Try again</button>
   </div>
 } @else if (post(); as item) {
-  <article class="article">
-    <p class="blog-article__date">
-      <time [attr.datetime]="item.date">{{ dateLabel() }}</time>
-      @if (item.draft) {
-        <span>Draft</span>
+  <article class="reader" lang="en-GB">
+    <a class="reader__back" routerLink="/blog"
+      ><span aria-hidden="true">←</span> Blog</a
+    >
+    <app-reader-outline
+      [path]="articlePath()"
+      [headings]="item.headings"
+      [content]="body"
+      [scroll]="navigation()"
+    />
+    <div class="reader__main" #body>
+      <div class="reader__label">
+        Leon Xia <span>/</span>
+        <time [attr.datetime]="item.date">{{
+          item.date | date: 'dd MMM yyyy'
+        }}</time>
+        @if (item.draft) {
+          <span>/</span> Draft
+        }
+      </div>
+      @for (block of item.blocks; track $index) {
+        @let kind = block.type;
+        @switch (kind) {
+          @case ('html') {
+            <app-article-prose [html]="block.html" [path]="articlePath()" />
+            @if ($first) {
+              <span class="reader__topic">{{ category() }}</span>
+            }
+          }
+          @case ('image') {
+            <figure class="blog-article__figure">
+              <a [href]="images.src(block.path)" target="_blank" rel="noopener">
+                <app-optimized-image
+                  [src]="block.path"
+                  [alt]="block.alt"
+                  [aspectRatio]="imageRatio(block.path)"
+                  sizes="(min-width: 730px) 43.125rem, calc(100vw - 40px)"
+                />
+                <span class="visually-hidden"
+                  >Open full-size figure in a new tab</span
+                >
+              </a>
+            </figure>
+          }
+          @case ('mermaid') {
+            <figure class="blog-article__diagram" [attr.aria-label]="block.alt">
+              <img
+                [ngSrc]="
+                  'content/blog/' + item.slug + '/diagram-' + $index + '.svg'
+                "
+                [alt]="block.alt"
+                [width]="block.width"
+                [height]="block.height"
+                disableOptimizedSrcset
+              />
+            </figure>
+          }
+          @default never;
+        }
       }
-    </p>
-    @for (block of item.blocks; track $index) {
-      <!-- Copy the kind so @default never does not collapse this loop binding. -->
-      @let kind = block.type;
-      @switch (kind) {
-        @case ('html') {
-          <app-article-prose [html]="block.html" [path]="articlePath()" />
-        }
-        @case ('image') {
-          <figure class="blog-article__figure">
-            <app-optimized-image
-              [src]="block.path"
-              [alt]="block.alt"
-              [aspectRatio]="imageRatio(block.path)"
-              sizes="(min-width: 960px) 53rem, (min-width: 768px) calc(100vw - 112px), calc(100vw - 40px)"
-            />
-          </figure>
-        }
-        @case ('mermaid') {
-          <figure class="blog-article__diagram" [attr.aria-label]="block.alt">
-            <img
-              [ngSrc]="
-                'content/blog/' + item.slug + '/diagram-' + $index + '.svg'
-              "
-              [alt]="block.alt"
-              [width]="block.width"
-              [height]="block.height"
-              disableOptimizedSrcset
-            />
-          </figure>
-        }
-        @default never;
-      }
-    }
+    </div>
   </article>
 }

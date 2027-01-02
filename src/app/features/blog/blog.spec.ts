@@ -54,6 +54,7 @@ describe('Blog', () => {
         slug: 'hello-world',
         title: 'Hello world',
         description: 'A draft note kept off the published site.',
+        summary: 'Short introduction.',
         date: '2026-01-01',
         categories: ['Hello'],
         cover: 'images/blog/default-cover.avif',
@@ -70,6 +71,10 @@ describe('Blog', () => {
     const text = host.textContent ?? '';
     expect(text).toContain('Hello world');
     expect(text).toContain('Draft');
+    expect(host.querySelector('.publication__link p')?.textContent).toBe(
+      'Short introduction.'
+    );
+    expect(host.querySelector('.publication__link svg')).toBeNull();
     expect(text).toContain('Jan 2026');
     expect(text).not.toContain('Loading posts.');
   });
@@ -79,6 +84,7 @@ describe('Blog', () => {
       slug: 'first-note',
       title: 'First note',
       description: 'A note.',
+      summary: 'A short note.',
       date: '2026-12-01',
       categories: ['Notes'],
       cover: 'images/blog/default-cover.avif',

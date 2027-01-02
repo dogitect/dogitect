@@ -1,0 +1,5 @@
+// Copyright 2027 Leon Xia. MIT License.
+@use "../blog/publication";
+:host {
+  --cover-image: url("/seasons/autumn-portrait.webp");
+}

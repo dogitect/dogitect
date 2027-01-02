@@ -1,46 +1,36 @@
-<section class="blog">
-  <h1 class="visually-hidden">{{ page.title }}</h1>
+<section class="publication blog">
+  <header class="publication__cover">
+    <h1>{{ page.title }}</h1>
+    <span>Engineering journal</span>
+  </header>
   @if (waiting()) {
-    <p class="blog__empty" role="status">Loading posts.</p>
+    <p role="status">Loading posts.</p>
   } @else if (failed()) {
-    <div class="blog__empty">
+    <div>
       <p role="alert">Could not load posts.</p>
       <button type="button" (click)="retry()">Try again</button>
     </div>
   } @else if (cards().length === 0) {
-    <p class="blog__empty">No posts published yet.</p>
+    <p>No posts published yet.</p>
   } @else {
-    <div class="blog__grid">
-      @for (post of cards(); track post.slug; let index = $index) {
-        <a class="blog-card" [routerLink]="[page.path, post.slug]">
-          <app-optimized-image
-            class="blog-card__cover"
-            [src]="post.cover"
-            [alt]="''"
-            [sizes]="
-              cards().length === 1
-                ? '(min-width: 400px) 23rem, calc(100vw - 32px)'
-                : '(min-width: 1216px) 23rem, (min-width: 1100px) calc((100vw - 112px) / 3), (min-width: 768px) calc((100vw - 88px) / 2), calc(100vw - 32px)'
-            "
-            aspectRatio="1 / 1"
-            [fadeIn]="false"
-            [priority]="index === 0"
-          />
-          <div class="blog-card__body">
-            <p class="blog-card__meta">
+    <ol class="publication__items">
+      @for (post of cards(); track post.slug) {
+        <li>
+          <a class="publication__link" [routerLink]="[page.path, post.slug]">
+            <div class="publication__meta">
+              <time [attr.datetime]="post.date">{{
+                post.date | date: 'dd MMM yyyy'
+              }}</time>
               <span>{{ post.categoriesLabel }}</span>
               @if (post.draft) {
-                <span class="blog-card__draft">Draft</span>
+                <span>Draft</span>
               }
-            </p>
-            <h2 class="blog-card__title">{{ post.title }}</h2>
-            <p class="blog-card__description">{{ post.description }}</p>
-            <time class="blog-card__date" [attr.datetime]="post.date">{{
-              post.dateLabel
-            }}</time>
-          </div>
-        </a>
+            </div>
+            <h2>{{ post.title }}</h2>
+            <p>{{ post.summary }}</p>
+          </a>
+        </li>
       }
-    </div>
+    </ol>
   }
 </section>

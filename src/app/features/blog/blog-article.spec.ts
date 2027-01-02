@@ -2,6 +2,7 @@
 
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import {
   HttpTestingController,
@@ -31,6 +32,8 @@ describe('BlogArticle', () => {
       slug,
       title: slug,
       description: 'A note.',
+      summary: 'A short note.',
+      headings: [],
       date: '2026-01-01',
       categories: ['Hello'],
       cover: 'images/blog/default-cover.avif',
@@ -43,6 +46,7 @@ describe('BlogArticle', () => {
     await TestBed.configureTestingModule({
       imports: [BlogArticle],
       providers: [
+        provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
         {
@@ -103,6 +107,62 @@ describe('BlogArticle', () => {
     await fixture.whenStable();
 
     expect(fixture.nativeElement.textContent).toContain('Second body');
+  });
+
+  it('identifies the author, category and draft without project links or empty navigation', async () => {
+    fixture = TestBed.createComponent(BlogArticle);
+    fixture.componentRef.setInput('slug', 'review-copy');
+    TestBed.tick();
+    http.expectOne('content/blog/review-copy.json').flush({
+      ...postFile('review-copy', 'Private note'),
+      categories: ['Engineering', 'Arcus'],
+      draft: true,
+    });
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('a[href="/blog"]')).toBeTruthy();
+    expect(
+      host.querySelector('a[href^="/projects/"],.reader__side,nav,dialog,.open')
+    ).toBeNull();
+    expect(host.querySelector('.reader__topic')?.textContent).toBe('Arcus');
+    expect(host.querySelector('.reader__label')?.textContent).toContain(
+      'Leon Xia'
+    );
+    expect(host.textContent).toContain('Draft');
+    expect(
+      document.querySelector('meta[name="robots"]')?.getAttribute('content')
+    ).toContain('noindex');
+  });
+
+  it('keeps nested section links and unique heading IDs in the article route', async () => {
+    fixture = TestBed.createComponent(BlogArticle);
+    fixture.componentRef.setInput('slug', 'chapters');
+    TestBed.tick();
+    http.expectOne('content/blog/chapters.json').flush({
+      ...postFile('chapters', ''),
+      headings: [
+        { title: 'First', level: 2, id: 'user-content-section-first' },
+        { title: 'First', level: 3, id: 'user-content-section-first-2' },
+      ],
+      blocks: [
+        { type: 'html', html: '<h1>Chapters</h1>' },
+        {
+          type: 'html',
+          html: '<h2 id="user-content-section-first">First</h2><h3 id="user-content-section-first-2">First</h3>',
+        },
+      ],
+    });
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelectorAll('h1')).toHaveLength(1);
+    expect(host.querySelectorAll('nav .entries a')).toHaveLength(2);
+    expect(
+      host.querySelector('nav [aria-current="location"]')?.getAttribute('href')
+    ).toBe('/blog/chapters#user-content-section-first');
+    expect(host.querySelector('nav a.child')?.getAttribute('href')).toBe(
+      '/blog/chapters#user-content-section-first-2'
+    );
+    expect(host.querySelector('h3')?.id).toBe('user-content-section-first-2');
   });
 
   it('sanitizes article HTML while retaining generated footnotes and task markers', async () => {
@@ -167,6 +227,10 @@ describe('BlogArticle', () => {
     const frame =
       host.querySelector<HTMLImageElement>('img[alt="Sketch"]')?.parentElement;
     expect(frame?.style.aspectRatio).toBe('800 / 600');
+    const link = frame?.closest('a');
+    expect(link?.href).toContain('/images/blog/hello-world/diagram.avif');
+    expect(link?.target).toBe('_blank');
+    expect(link?.relList.contains('noopener')).toBe(true);
     expect(
       host.querySelector('img[alt="Result"]')?.getAttribute('src')
     ).toContain('content/blog/hello-world/diagram-2.svg');

@@ -3,12 +3,12 @@
 @use "responsive" as responsive;
 
 .article {
-  max-width: 60rem;
-  min-height: 100dvh;
+  max-width: calc(690px + 7rem);
+  min-height: calc(100svh - var(--header-height));
   margin-inline: auto;
   padding: 5rem 3.5rem 6rem;
   background: var(--color-background);
-  overflow-wrap: anywhere;
+  color: var(--color-on-background);
 
   @include responsive.phone-only {
     padding: 4rem 1.25rem 5rem;
@@ -23,22 +23,67 @@
  * Markdown HTML is inserted with [innerHTML], outside the component template.
  * These rules live in the global stylesheet so they match those nodes.
  */
+
 .article-prose {
-  color: #f0f6fc;
-
-  > *:first-child {
-    margin-top: 0;
+  color: var(--color-on-surface);
+  font:
+    400 1.1875rem/2rem Inter,
+    sans-serif;
+  letter-spacing: -0.01em;
+  text-align: start;
+  hyphens: none;
+  h1 {
+    color: var(--color-on-background);
+    font:
+      500 2.9375rem/3.3125rem Inter,
+      sans-serif;
+    letter-spacing: -0.055em;
+    text-wrap: wrap;
   }
-
-  > *:last-child {
-    margin-bottom: 0;
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--color-on-background);
+    margin-block: 2.75rem 1rem;
+    font-weight: 600;
   }
-
+  h2 {
+    font-size: 1.875rem;
+    line-height: 2.375rem;
+    letter-spacing: -0.035em;
+  }
+  h3 {
+    font-size: 1.4375rem;
+    line-height: 1.9375rem;
+    letter-spacing: -0.025em;
+  }
+  h5,
+  h6 {
+    font-size: 1rem;
+  }
+  @include responsive.phone-only {
+    font-size: 1.0625rem;
+    line-height: 1.75rem;
+    h1 {
+      font-size: 2.125rem;
+      line-height: 2.4375rem;
+    }
+    h2 {
+      font-size: 1.5rem;
+      line-height: 1.875rem;
+    }
+    h3 {
+      font-size: 1.25rem;
+      line-height: 1.6875rem;
+    }
+  }
   p,
   li {
-    color: #f0f6fc;
+    font: inherit;
+    color: inherit;
   }
-
   p,
   blockquote,
   ul,
@@ -47,43 +92,31 @@
   table,
   pre,
   details {
+    margin-block: 0 1.375rem;
+  }
+  > *:first-child {
     margin-top: 0;
-    margin-bottom: 1rem;
   }
-
+  > *:last-child {
+    margin-bottom: 0;
+  }
+  [id] {
+    scroll-margin-top: 24px;
+  }
+  a,
+  code,
+  h1,
   h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    margin-top: 1.5rem;
-    margin-bottom: 1rem;
-    color: #f0f6fc;
+  h3 {
+    overflow-wrap: anywhere;
   }
-
-  h2 {
-    padding-bottom: 0.3em;
-    border-bottom: 1px solid #3d444db3;
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-background);
   }
-
-  h4,
-  h5,
-  h6 {
-    font-weight: 600;
-    letter-spacing: normal;
-  }
-
-  h5,
-  h6 {
-    font-size: var(--font-size-sm);
-  }
-
-  h6 {
-    color: #9198a1;
-  }
-
-  a {
-    color: #4493f8;
+  a,
+  a:hover {
+    color: var(--color-accent);
     text-decoration: underline;
     text-underline-offset: 0.2rem;
   }
@@ -97,31 +130,26 @@
   }
 
   [data-footnote-ref] {
-    color: #9198a1;
+    color: var(--color-on-surface-variant);
     text-decoration: none;
   }
 
   sup:has([data-footnote-ref]) + sup:has([data-footnote-ref])::before {
-    color: #9198a1;
+    color: var(--color-on-surface-variant);
     content: ", ";
   }
 
   [data-footnote-ref]:target,
   .footnotes li:target {
-    color: var(--color-on-surface);
-    outline: 1px solid #9198a1;
+    color: var(--color-on-background);
+    outline: 1px solid var(--color-on-surface-variant);
     outline-offset: 0.2em;
   }
 
-  [data-footnote-ref],
-  .footnotes li {
-    scroll-margin-top: 5rem;
-  }
-
   .footnotes {
-    color: #9198a1;
+    color: var(--color-on-surface-variant);
     font-size: var(--font-size-sm);
-    border-top: 1px solid #3d444d;
+    border-top: 1px solid var(--color-divider);
   }
 
   [data-footnote-backref] {
@@ -204,14 +232,14 @@
 
   blockquote {
     padding: 0 1em;
-    color: #9198a1;
-    border-left: 0.25em solid #3d444d;
+    color: var(--color-on-surface-variant);
+    border-left: 0.25em solid var(--color-divider);
   }
 
   hr {
     height: 0.25em;
     margin: 1.5rem 0;
-    background-color: #3d444d;
+    background-color: var(--color-divider);
     border: 0;
   }
 
@@ -225,70 +253,74 @@
     font-variant: tabular-nums;
   }
 
-  tr {
-    background-color: #000;
-    border-top: 1px solid #3d444db3;
-  }
-
   th,
   td {
-    padding: 6px 13px;
-    border: 1px solid #3d444d;
+    padding: 10px 17px;
+    border-bottom: 1px solid var(--color-divider);
+    font-size: 1rem;
+    line-height: 1.5rem;
   }
-
   th {
-    font-weight: 600;
+    background: var(--color-surface);
+    font-weight: 500;
+    color: var(--color-on-background);
   }
-
-  tr:nth-child(2n) {
-    background-color: #151b23;
+  [align="right"] {
+    text-align: right;
   }
-
   code,
   tt,
   kbd,
   samp {
-    font-family:
-      ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
-      "Liberation Mono", monospace;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    color: var(--color-accent);
   }
-
   code {
     padding: 0.2em 0.4em;
-    font-size: var(--font-size-sm);
+    font-size: 0.875rem;
     white-space: break-spaces;
-    background-color: #656c7633;
-    border-radius: 6px;
+    background: var(--color-surface);
   }
-
   img,
   video {
     max-width: 100%;
     height: auto;
   }
-
   pre {
-    padding: 1rem;
+    padding: 1.25rem;
     max-width: 100%;
     overflow: auto;
-    font-size: var(--font-size-sm);
-    line-height: 1.45;
-    color: #f0f6fc;
-    background-color: #000;
-    border: 1px solid #3d444d;
-    border-radius: 6px;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    background: var(--color-surface);
+    letter-spacing: normal;
   }
-
   pre code {
     display: inline;
     padding: 0;
     margin: 0;
     font-size: 100%;
     line-height: inherit;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    white-space: pre;
+    overflow-wrap: normal;
     background: none;
     border: 0;
     border-radius: 0;
   }
+}
+
+// Captions follow the standalone figure in imported Markdown.
+.reader
+  figure
+  + app-article-prose
+  .article-prose
+  > p:first-child:has(> em:only-child) {
+  color: var(--color-on-surface-variant);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  margin-bottom: 2rem;
+}
+
+html:has(dialog#reading-sheet[open]) {
+  overflow: hidden;
 }

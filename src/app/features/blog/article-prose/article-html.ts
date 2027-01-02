@@ -49,11 +49,11 @@ export function createArticleSanitizer(articlePath: () => string): DOMPurify {
     ) {
       data.keepAttr = false;
     }
-    // Qualify GFM fragments so the application's <base href="/"> does not
+    // Qualify section and GFM fragments so the application's <base href="/"> does not
     // resolve them against the homepage.
     if (
       data.attrName === 'href' &&
-      /^#user-content-fn(?:ref)?-/.test(data.attrValue)
+      /^#user-content-(?:section|fn(?:ref)?)-/.test(data.attrValue)
     ) {
       data.attrValue = `${articlePath()}${data.attrValue}`;
     }

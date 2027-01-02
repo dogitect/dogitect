@@ -1,0 +1,23 @@
+<section class="publication">
+  <header class="publication__cover">
+    <h1>Insights</h1>
+    <span>Research reports</span>
+  </header>
+  <ol class="publication__items">
+    @for (report of reports; track report.slug) {
+      <li>
+        <a class="publication__link" [routerLink]="['/insights', report.slug]">
+          <div class="publication__meta">
+            <time [attr.datetime]="report.date">{{
+              report.date | date: 'dd MMM yyyy'
+            }}</time>
+            <span>{{ report.topic }}</span>
+            <span>{{ report.pages }} pages</span>
+          </div>
+          <h2>{{ report.title }}</h2>
+          <p>{{ report.summary }}</p>
+        </a>
+      </li>
+    }
+  </ol>
+</section>
